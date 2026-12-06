@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Focus Harbor</string>
+    <string name="accessibility_service_description">ব্লক করা অ্যাপ, শর্ট ভিডিও (Reels ও Shorts), এবং Mindful Scroll-এর বিরতি ডিভাইসেই শনাক্ত করে।</string>
+    <string name="notification_listener_label">Focus Harbor নোটিফিকেশন নিয়ন্ত্রণ</string>
+    <string name="device_admin_label">Focus Harbor আনইনস্টল সুরক্ষা</string>
+    <string name="device_admin_description">সক্রিয় ফোকাস বা তাগিদের সময় Focus Harbor আনইনস্টল করার আগে অতিরিক্ত বাধা যোগ করে।</string>
+    <string name="qs_tile_protection">Focus Harbor</string>
+    <string name="qs_tile_safety">Safety Mode</string>
+
+    <!-- Bottom navigation & top-level screen titles (strings/strings.json, 02_AppFlow.md §0) -->
+    <string name="app_tagline">শান্তি খুঁজুন। ফোকাস রক্ষা করুন।</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_focus">ফোকাস</string>
+    <string name="nav_study">পড়াশোনা</string>
+    <string name="nav_wave">ওয়েভ</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="screen_focus_hub">ফোকাস হাব</string>
+    <string name="screen_study_mode">স্টাডি মোড</string>
+    <string name="screen_wave">ওয়েভ</string>
+    <string name="screen_settings">সেটিংস</string>
+
+    <!-- First-Time Setup (Task 1.6, 02_AppFlow.md §1, views2.js L157-238) -->
+    <string name="setup_step_counter">%1$d / ৭</string>
+    <string name="setup_step_tutorial">টিউটোরিয়াল</string>
+    <string name="setup_step_private_dns">প্রাইভেট DNS</string>
+    <string name="setup_step_display_over">Display over other apps</string>
+    <string name="setup_step_accessibility">Accessibility</string>
+    <string name="setup_step_battery_autostart">ব্যাটারি / অটোস্টার্ট</string>
+    <string name="setup_step_verification">যাচাই</string>
+    <string name="setup_step_enable">চালু করুন</string>
+
+    <string name="setup_title_main">সুরক্ষা চালু করার সেটআপ</string>
+    <string name="setup_steps_footer_prefix">ধাপ: </string>
+    <string name="setup_back">পেছনে</string>
+    <string name="setup_continue">চালিয়ে যান</string>
+    <string name="setup_open">খুলুন</string>
+    <string name="setup_open_settings">সেটিংস খুলুন</string>
+
+    <string name="setup_tutorial_headline">মন রক্ষা করুন, সময় ফিরে পান, মনোযোগ গড়ুন।</string>
+    <string name="setup_tutorial_body">Main Protection Reels ও Shorts, আপনার বাছাই করা অ্যাপ এবং অ্যাডাল্ট কনটেন্ট ব্লক করে — Private DNS ও Accessibility সার্ভিস ব্যবহার করে। সেটআপে ছয়টি ধাপ:</string>
+    <string name="setup_tutorial_adguard_sub">AdGuard Family DNS</string>
+    <string name="setup_tutorial_permission_sub">পারমিশন</string>
+    <string name="setup_tutorial_oem_sub">ফোন অনুযায়ী নির্দেশনা</string>
+
+    <string name="setup_dns_rationale">আপনার ফোন AdGuard Family DNS ব্যবহার করলে অ্যাডাল্ট সাইটগুলো DNS থেকেই ব্লক হয়ে যায়। Focus Harbor শুধু দেখতে পারে এটা চালু আছে কি না — Android কোনো অ্যাপকে এটা বদলাতে দেয় না।</string>
+    <string name="setup_dns_instr_1_prefix">খুলুন </string>
+    <string name="setup_dns_instr_1_bold">Settings → Network &amp; internet → Private DNS</string>
+    <string name="setup_dns_instr_2_prefix">বেছে নিন </string>
+    <string name="setup_dns_instr_2_bold">“Private DNS provider hostname”</string>
+    <string name="setup_dns_instr_3_prefix">লিখুন </string>
+    <string name="setup_dns_instr_3_suffix"> এবং সেভ করুন</string>
+    <string name="setup_dns_instr_4">এরপর এখানে ফিরে আসুন — আমরা নিজে থেকেই যাচাই করে নেব</string>
+    <string name="setup_dns_open_btn">প্রাইভেট DNS সেট করুন</string>
+    <string name="setup_dns_detected">AdGuard Family DNS পাওয়া গেছে</string>
+    <string name="setup_dns_waiting">AdGuard Family DNS-এর জন্য অপেক্ষা…</string>
+    <string name="setup_dns_verified_sub">family.adguard-dns.com · এইমাত্র যাচাই করা</string>
+    <string name="setup_dns_current_auto">এখন: অটোমেটিক / অপারেটর DNS</string>
+    <string name="setup_dns_current_value">বর্তমান: %1$s</string>
+    <string name="setup_dns_unmet">Private DNS এখনো বসানো হয়নি</string>
+    <string name="setup_next_display_over">পরের ধাপ: অন্য অ্যাপের উপরে দেখানো</string>
+
+    <string name="setup_overlay_rationale">হার্ড-লক কাউন্টডাউন, ব্লার ওভারলে ও Mindful Scroll বিরতির জন্য দরকার। Android নিজের পারমিশন স্ক্রিন দেখাবে।</string>
+    <string name="setup_overlay_allowed">অন্য অ্যাপের উপরে দেখাতে পারে</string>
+    <string name="setup_overlay_not_allowed">এখনো দেওয়া হয়নি</string>
+    <string name="setup_badge_granted">দেওয়া</string>
+    <string name="setup_badge_perm_required">পারমিশন দরকার</string>
+    <string name="setup_overlay_grant_btn">Display over apps দিন</string>
+    <string name="setup_next_accessibility">পরের ধাপ: Accessibility</string>
+
+    <string name="setup_acc_rationale">Reels ও Shorts ব্লক, App Blocker এবং ফোনেই পরীক্ষা — সবই Android-এর Accessibility সার্ভিস দিয়ে সামনের অ্যাপ দেখে করে। আপনি যা লেখেন তার কিছুই জমা রাখা বা কোথাও পাঠানো হয় না।</string>
+    <string name="setup_acc_title">Accessibility সার্ভিস</string>
+    <string name="setup_acc_running">দেওয়া আছে এবং চলছে</string>
+    <string name="setup_acc_stopped">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে</string>
+    <string name="setup_acc_not_granted">দেওয়া হয়নি</string>
+    <string name="setup_badge_active">চালু</string>
+    <string name="setup_acc_grant_btn">Accessibility দিন</string>
+    <string name="setup_next_oem">পরের ধাপ: ব্যাটারি / অটোস্টার্ট</string>
+
+    <string name="setup_oem_title">চালু রাখুন</string>
+    <string name="setup_oem_detected_badge">%1$s শনাক্ত</string>
+    <string name="setup_oem_intro_recognized">%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই এই তিনটি অনুমতি দিন — খুব জরুরি।</string>
+    <string name="setup_oem_intro_generic">কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই আনরেস্ট্রিক্টেড ব্যাটারি ও ব্যাকগ্রাউন্ড চলা চালু করুন — খুব জরুরি।</string>
+    <string name="setup_oem_battery_title">ব্যাটারি সাশ্রয় এড়িয়ে যান</string>
+    <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted। ট্যাপ করলে সিস্টেম ডায়ালগ খুলবে।</string>
+    <string name="setup_oem_autostart_title">অটোস্টার্ট</string>
+    <string name="setup_oem_autostart_honor">Settings → Apps → App launch → Focus Harbor → Manage manually → Autostart চালু।</string>
+    <string name="setup_oem_autostart_xiaomi">Settings → Apps → Permissions → Autostart → Focus Harbor চালু।</string>
+    <string name="setup_oem_autostart_oppo">Phone Manager → Privacy Permissions → Startup Manager → Focus Harbor চালু।</string>
+    <string name="setup_oem_autostart_vivo">i Manager → App manager → Autostart → Focus Harbor চালু।</string>
+    <string name="setup_oem_autostart_generic">Settings → Apps → Focus Harbor → স্বয়ংক্রিয় স্টার্টআপ / ব্যাকগ্রাউন্ড লঞ্চ চালু করুন।</string>
+    <string name="setup_oem_bgrun_title">ব্যাকগ্রাউন্ডে চলা / অ্যাক্টিভিটি</string>
+    <string name="setup_oem_bgrun_honor">একই স্ক্রিন → Background running চালু, Secondary launch চালু।</string>
+    <string name="setup_oem_bgrun_samsung">Settings → Apps → Focus Harbor → Battery → Unrestricted; Sleeping apps থেকে Focus Harbor সরান।</string>
+    <string name="setup_oem_bgrun_generic">Settings → Apps → Focus Harbor → Battery / App launch → ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু রাখুন।</string>
+    <string name="setup_oem_ack_title">আমি এটি করেছি।</string>
+    <string name="setup_oem_ack_sub">Android এই ধাপ নিজে যাচাই করতে পারে না — তাই আপনার কথাই বিশ্বাস করা হচ্ছে।</string>
+    <string name="setup_next_verification">পরের ধাপ: যাচাই</string>
+    <string name="setup_oem_note">অচেনা ফোনে সাধারণ নির্দেশনা দেখানো হয়; এই ধাপ নিজে কখনো সেটআপ আটকে রাখে না।</string>
+
+    <string name="setup_verify_desc">Main Protection যে তিনটি জিনিসের উপর নির্ভর করে, সেগুলো যাচাই করা হয়। তিনটিই ঠিক না হওয়া পর্যন্ত কিছুই চালু হয় না।</string>
+    <string name="setup_badge_verified">যাচাই হয়েছে</string>
+    <string name="setup_badge_missing">এখনো নেই</string>
+    <string name="setup_verify_failed_fix">সেটিংস খুলুন</string>
+    <string name="setup_next_enable">পরের ধাপ: Main Protection চালু করা</string>
+
+    <string name="setup_enable_title">Main Protection চালু করুন</string>
+    <string name="setup_enable_desc">সব প্রস্তুত। এখন থেকে Reels ও Shorts, আপনার ব্লক করা অ্যাপ, Focus Profile ও অ্যাডাল্ট কনটেন্ট সুরক্ষিত থাকবে — আর কোনো পারমিশন হারালে সুরক্ষা নিজে থেকেই বন্ধ হয়ে যাবে, চালু থাকার ভান করবে না।</string>
+    <string name="setup_enable_card_title">সুরক্ষা চালু</string>
+    <string name="setup_enable_card_sub">প্রাইভেট DNS · Accessibility · Display over apps</string>
+    <string name="setup_enable_guard_error">আগে যাচাই পাস করতে হবে</string>
+
+    <!-- Main Protection card, tamper banner & toasts (Task 1.7, core.js L302-323, views1.js L103-114) -->
+    <string name="prot_card_title_on">সুরক্ষা চালু</string>
+    <string name="prot_card_title_off">সুরক্ষা বন্ধ</string>
+    <string name="prot_card_sub_on">আপনার ফোকাস স্পেস সুরক্ষিত।</string>
+    <string name="prot_card_sub_off">ফোকাস রক্ষা শুরু করতে ট্যাপ করুন।</string>
+    <string name="prot_status_dns_ok">Private DNS চালু আছে</string>
+    <string name="prot_status_dns_bad">Private DNS এখনো বসানো হয়নি</string>
+    <string name="prot_status_perm_ok">সব পারমিশন দেওয়া আছে</string>
+    <string name="prot_status_perm_bad">সব পারমিশন দেওয়া হয়নি</string>
+
+    <string name="tamper_banner_dns_title">Private DNS বদলে গেছে।</string>
+    <string name="tamper_banner_acc_title">Accessibility সার্ভিস বন্ধ হয়ে গেছে।</string>
+    <string name="tamper_banner_display_title">অন্য অ্যাপের উপরে দেখানোর পারমিশন বাতিল হয়েছে।</string>
+    <string name="tamper_banner_body">তাই সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে — যাতে ভুল বোঝানো না হয়।</string>
+    <string name="action_fix_now">এখনই ঠিক করুন</string>
+
+    <string name="toast_tamper_prefix">সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে: </string>
+    <string name="tamper_reason_dns">Private DNS বদলে গেছে</string>
+    <string name="tamper_reason_accessibility">Accessibility সার্ভিস চলছে না</string>
+    <string name="tamper_reason_display">অন্য অ্যাপের উপরে দেখানোর পারমিশন বাতিল হয়েছে</string>
+    <string name="toast_pause_pending">সুরক্ষা বিরতিতে দিন</string>
+</resources>

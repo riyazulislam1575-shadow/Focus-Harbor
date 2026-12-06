@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Focus Harbor — adaptive icon MONOCHROME layer for Android 13 themed icons (alpha only; the system tints it). Same mark, one flat colour, no shadow, no gradient. -->
+  <g transform="translate(18 18) scale(0.5625)" fill="#FFFFFF">
+    <path d="M45.2 87.4 A29.75 29.75 0 1 1 81.8 87.4" fill="none" stroke="#FFFFFF" stroke-width="13.5"/>
+    <rect x="31" y="92" width="14" height="7" rx="3.5"/>
+    <rect x="83" y="92" width="14" height="7" rx="3.5"/>
+    <circle cx="63.5" cy="58" r="13.5"/>
+  </g>
+</svg>

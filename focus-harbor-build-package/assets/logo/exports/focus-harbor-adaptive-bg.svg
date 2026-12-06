@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Focus Harbor — adaptive icon BACKGROUND layer (108 dp canvas, full bleed; the system mask crops the outer 18 dp). Same gradient as the legacy tile, mapped 128 → the central 72 dp visible area. -->
+  <defs>
+    <radialGradient id="bg" cx="69.75" cy="23.6" r="68.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D4A37"/><stop offset=".33" stop-color="#0F2A1F"/><stop offset=".67" stop-color="#091912"/><stop offset="1" stop-color="#050C09"/>
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+</svg>

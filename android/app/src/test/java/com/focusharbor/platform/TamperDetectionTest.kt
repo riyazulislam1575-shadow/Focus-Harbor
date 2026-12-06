@@ -1,0 +1,216 @@
+package com.focusharbor.platform
+
+import com.focusharbor.data.datastore.StartupPreferences
+import com.focusharbor.data.datastore.StartupPreferencesStore
+import com.focusharbor.data.db.dao.AppPreferencesDao
+import com.focusharbor.data.db.entity.AppPreferencesEntity
+import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.ui.setup.SetupFlowRules
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TamperDetectionTest {
+
+    @Test
+    fun detectTamperCausePrioritizesDnsThenAccessibilityThenDisplay() {
+        val allBad = ProtectionEnvironmentStatus(
+            privateDnsActive = false,
+            privateDnsHostname = null,
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = false,
+            accessibilityGranted = false,
+            accessibilityRunning = false,
+            ignoringBatteryOptimizations = false,
+        )
+        assertEquals(TamperCause.DNS, ProtectionMonitor.detectTamperCause(allBad))
+
+        val accAndDisplayBad = allBad.copy(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+        )
+        assertEquals(TamperCause.ACCESSIBILITY, ProtectionMonitor.detectTamperCause(accAndDisplayBad))
+
+        val displayBadOnly = accAndDisplayBad.copy(
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+        )
+        assertEquals(TamperCause.DISPLAY, ProtectionMonitor.detectTamperCause(displayBadOnly))
+
+        val allHealthy = displayBadOnly.copy(displayOverOtherAppsGranted = true)
+        assertNull(ProtectionMonitor.detectTamperCause(allHealthy))
+    }
+
+    @Test
+    fun resolveToggleActionPreservesHomeFirstAndSetupRecoveryRules() {
+        val healthy = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+            ignoringBatteryOptimizations = true,
+        )
+
+        // Fresh install: tapping Protection OFF card opens setup at stored step without skipping
+        val freshAction = ProtectionMonitor.resolveToggleAction(
+            protectionEnabled = false,
+            setupCompleted = false,
+            setupStep = 3,
+            env = healthy,
+        )
+        assertEquals(ProtectionToggleAction.OpenSetupAtStep(step = 3, recordedTamper = null), freshAction)
+
+        // Setup completed earlier, but Private DNS changed -> records dns tamper & opens step 2
+        val dnsTamperAction = ProtectionMonitor.resolveToggleAction(
+            protectionEnabled = false,
+            setupCompleted = true,
+            setupStep = 7,
+            env = healthy.copy(privateDnsHostname = "dns.google"),
+        )
+        assertEquals(
+            ProtectionToggleAction.OpenSetupAtStep(
+                step = SetupFlowRules.STEP_PRIVATE_DNS,
+                recordedTamper = TamperCause.DNS,
+            ),
+            dnsTamperAction,
+        )
+
+        // Setup completed earlier, Display-over revoked -> records display tamper & opens step 3
+        val displayTamperAction = ProtectionMonitor.resolveToggleAction(
+            protectionEnabled = false,
+            setupCompleted = true,
+            setupStep = 7,
+            env = healthy.copy(displayOverOtherAppsGranted = false),
+        )
+        assertEquals(
+            ProtectionToggleAction.OpenSetupAtStep(
+                step = SetupFlowRules.STEP_OVERLAY,
+                recordedTamper = TamperCause.DISPLAY,
+            ),
+            displayTamperAction,
+        )
+
+        // All checks passing while OFF & setupCompleted -> turns ON directly
+        assertEquals(
+            ProtectionToggleAction.TurnProtectionOn,
+            ProtectionMonitor.resolveToggleAction(
+                protectionEnabled = false,
+                setupCompleted = true,
+                setupStep = 7,
+                env = healthy,
+            ),
+        )
+
+        // Currently ON -> pause flow
+        assertEquals(
+            ProtectionToggleAction.RouteToPauseFlow,
+            ProtectionMonitor.resolveToggleAction(
+                protectionEnabled = true,
+                setupCompleted = true,
+                setupStep = 7,
+                env = healthy,
+            ),
+        )
+    }
+
+    @Test
+    fun monitorFlipsProtectionOffOnTamperAndNeverAutoResumesAfterOsRestoration() = runTest {
+        val dao = InMemoryAppPreferencesDao()
+        val store = InMemoryStartupPreferencesStore()
+        val repo = AppPreferencesRepository(dao, store)
+        repo.ensureDefaultRow()
+        repo.updateSetupState(step = 7, completed = true, batteryAck = true)
+        repo.updateProtectionState(enabled = true, tamperFlag = null)
+
+        var currentEnv = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+            ignoringBatteryOptimizations = true,
+        )
+
+        val monitor = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            statusInspector = { currentEnv },
+        )
+
+        val emitted = mutableListOf<TamperCause>()
+        val collectJob = backgroundScope.launch {
+            emitted.add(monitor.tamperEvents.first())
+        }
+
+        // Healthy initially
+        monitor.checkNow()
+        assertTrue(repo.getSnapshot().protectionEnabled)
+        assertNull(repo.getSnapshot().dnsTamperFlag)
+
+        // User changes Private DNS -> immediately flips Protection OFF and persists tamper = "dns"
+        currentEnv = currentEnv.copy(privateDnsHostname = "one.one.one.one")
+        monitor.checkNow()
+        val tampered = repo.getSnapshot()
+        assertFalse(tampered.protectionEnabled)
+        assertEquals("dns", tampered.dnsTamperFlag)
+        collectJob.join()
+        assertEquals(listOf(TamperCause.DNS), emitted)
+
+        // User restores Private DNS outside the app / across restart -> MUST NOT silently resume!
+        currentEnv = currentEnv.copy(privateDnsHostname = "family.adguard-dns.com")
+        monitor.checkNow()
+        val afterRestore = repo.getSnapshot()
+        assertFalse(afterRestore.protectionEnabled)
+        assertEquals("dns", afterRestore.dnsTamperFlag)
+    }
+
+    private class InMemoryAppPreferencesDao : AppPreferencesDao {
+        private val state = MutableStateFlow<AppPreferencesEntity?>(null)
+        override fun observe(): Flow<AppPreferencesEntity?> = state
+        override suspend fun getOnce(): AppPreferencesEntity? = state.value
+        override suspend fun insertIfAbsent(entity: AppPreferencesEntity): Long {
+            if (state.value != null) return -1L
+            state.value = entity
+            return 1L
+        }
+        override suspend fun update(entity: AppPreferencesEntity) { state.value = entity }
+        override suspend fun updateTheme(theme: String) { state.value = state.value?.copy(theme = theme) }
+        override suspend fun updateLanguage(language: String) { state.value = state.value?.copy(language = language) }
+        override suspend fun updateSplashAnimationEnabled(enabled: Boolean) { state.value = state.value?.copy(splashAnimationEnabled = enabled) }
+        override suspend fun markFirstBootDone() { state.value = state.value?.copy(firstBootDone = true) }
+        override suspend fun updateSetupState(step: Int, completed: Boolean, batteryAck: Boolean) {
+            state.value = state.value?.copy(setupStep = step, setupCompleted = completed, batteryOptimizationAcknowledged = batteryAck)
+        }
+        override suspend fun updateProtectionState(enabled: Boolean, tamperFlag: String?) {
+            state.value = state.value?.copy(protectionEnabled = enabled, dnsTamperFlag = tamperFlag)
+        }
+        override suspend fun saveNewPinAndResetLockout(pinHash: String, fingerprintEnabled: Boolean) {}
+        override suspend fun updateFingerprintUnlockEnabled(enabled: Boolean) {}
+        override suspend fun updatePinLockoutState(retryCount: Int, lockoutUntil: Long?) {}
+        override suspend fun resetPinLockoutOnBoot() {}
+        override suspend fun updateDashboardCardOrder(order: String) {}
+        override suspend fun updateDashboardHeader(topCard: String, greetingJson: String) {}
+        override suspend fun updateHubJson(hubJson: String?) {}
+        override suspend fun updateClockStyleJson(clockStyleJson: String) {}
+    }
+
+    private class InMemoryStartupPreferencesStore : StartupPreferencesStore {
+        override val startupPreferencesFlow = MutableStateFlow(StartupPreferences())
+        override suspend fun syncFromEntity(entity: AppPreferencesEntity) {}
+        override suspend fun setTheme(theme: String) {}
+        override suspend fun setLanguage(language: String) {}
+        override suspend fun setSplashAnimationEnabled(enabled: Boolean) {}
+        override suspend fun markFirstBootDone() {}
+    }
+}

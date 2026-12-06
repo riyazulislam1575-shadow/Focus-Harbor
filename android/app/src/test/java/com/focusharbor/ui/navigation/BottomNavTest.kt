@@ -1,0 +1,83 @@
+package com.focusharbor.ui.navigation
+
+import androidx.compose.ui.unit.dp
+import com.focusharbor.R
+import com.focusharbor.ui.theme.FocusHarborIcons
+import com.focusharbor.ui.theme.FocusHarborMetrics
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BottomNavTest {
+
+    @Test
+    fun tabsFollowExactLockedOrderIconsAndStringResources() {
+        val tabs = FocusHarborTab.entries
+        assertEquals(5, tabs.size)
+        assertEquals(
+            listOf("home", "focus", "study", "wave", "settings"),
+            tabs.map { it.route },
+        )
+        assertEquals(
+            listOf(
+                FocusHarborIcons.NAV_HOME,
+                FocusHarborIcons.NAV_FOCUS,
+                FocusHarborIcons.NAV_STUDY,
+                FocusHarborIcons.NAV_WAVE,
+                FocusHarborIcons.NAV_SETTINGS,
+            ),
+            tabs.map { it.iconKey },
+        )
+        assertEquals(
+            listOf(
+                R.string.nav_home,
+                R.string.nav_focus,
+                R.string.nav_study,
+                R.string.nav_wave,
+                R.string.nav_settings,
+            ),
+            tabs.map { it.labelRes },
+        )
+
+        val bundledKeys = FocusHarborIcons.allKeys()
+        tabs.forEach { tab ->
+            assertTrue("Missing bottom nav glyph ${tab.iconKey}", tab.iconKey in bundledKeys)
+        }
+    }
+
+    @Test
+    fun bottomBarHidesOnlyOnImmersiveScreensAndFullScreenOverlays() {
+        FocusHarborTab.entries.forEach { tab ->
+            assertTrue(
+                "Bottom bar must show on ${tab.route}",
+                FocusHarborRoutes.shouldShowBottomBar(tab.route, isFullScreenOverlayActive = false),
+            )
+            assertFalse(
+                "Bottom bar must hide under full-screen overlay on ${tab.route}",
+                FocusHarborRoutes.shouldShowBottomBar(tab.route, isFullScreenOverlayActive = true),
+            )
+            assertEquals(tab, FocusHarborRoutes.tabForRoute(tab.route))
+        }
+
+        assertTrue(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_SETUP))
+        assertEquals(FocusHarborTab.HOME, FocusHarborRoutes.tabForRoute(FocusHarborRoutes.ROUTE_SETUP))
+
+        assertFalse(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_CLOCK))
+        assertFalse(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_STUDY_SESSION))
+        assertFalse(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_LOCK_SCREEN))
+    }
+
+    @Test
+    fun bottomBarMetricsUseSingleCornerRadiusAndDedicatedFrostedTokens() {
+        val metrics = FocusHarborMetrics()
+        assertEquals(18.dp, metrics.bottomNavCornerRadius)
+        assertEquals(66.dp, metrics.bottomNavHeight)
+        assertEquals(14.dp, metrics.bottomNavHorizontalMargin)
+        assertEquals(20.dp, metrics.bottomNavBottomMargin)
+        assertEquals(22.dp, metrics.bottomNavBlurRadius)
+        assertEquals(1.5f, metrics.bottomNavSaturation, 0.001f)
+        assertEquals(18.dp, metrics.glassBlurRadius)
+        assertEquals(1.3f, metrics.glassSaturation, 0.001f)
+    }
+}

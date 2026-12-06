@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Focus Harbor</string>
+    <string name="accessibility_service_description">Detects blocked apps, short-form video surfaces (Reels and Shorts), and scroll pauses for Mindful Scroll on-device.</string>
+    <string name="notification_listener_label">Focus Harbor Notification Control</string>
+    <string name="device_admin_label">Focus Harbor Uninstall Protection</string>
+    <string name="device_admin_description">Adds friction before Focus Harbor can be uninstalled during a craving or active focus commitment.</string>
+    <string name="qs_tile_protection">Focus Harbor</string>
+    <string name="qs_tile_safety">Safety Mode</string>
+
+    <!-- Bottom navigation & top-level screen titles (strings/strings.json, 02_AppFlow.md §0) -->
+    <string name="app_tagline">Find your calm. Protect your focus.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_study">Study</string>
+    <string name="nav_wave">Wave</string>
+    <string name="nav_settings">Settings</string>
+    <string name="screen_focus_hub">Focus Hub</string>
+    <string name="screen_study_mode">Study Mode</string>
+    <string name="screen_wave">Wave</string>
+    <string name="screen_settings">Settings</string>
+
+    <!-- First-Time Setup (Task 1.6, 02_AppFlow.md §1, views2.js L157-238) -->
+    <string name="setup_step_counter">%1$d of 7</string>
+    <string name="setup_step_tutorial">Tutorial</string>
+    <string name="setup_step_private_dns">Private DNS</string>
+    <string name="setup_step_display_over">Display over other apps</string>
+    <string name="setup_step_accessibility">Accessibility</string>
+    <string name="setup_step_battery_autostart">Battery / Autostart</string>
+    <string name="setup_step_verification">Verification</string>
+    <string name="setup_step_enable">Enable</string>
+
+    <string name="setup_title_main">Set up protection</string>
+    <string name="setup_steps_footer_prefix">Steps: </string>
+    <string name="setup_back">Back</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_open">Open</string>
+    <string name="setup_open_settings">Open settings</string>
+
+    <string name="setup_tutorial_headline">Protect Your Mind, Reclaim Your Time, Build Your Focus.</string>
+    <string name="setup_tutorial_body">Main Protection blocks Reels &amp; Shorts, apps you choose, and adult content — using Private DNS and the Accessibility service. Setup takes six steps:</string>
+    <string name="setup_tutorial_adguard_sub">AdGuard Family DNS</string>
+    <string name="setup_tutorial_permission_sub">Permission</string>
+    <string name="setup_tutorial_oem_sub">Device-specific guide</string>
+
+    <string name="setup_dns_rationale">Points your phone at AdGuard Family DNS so adult sites are blocked at the DNS level. Focus Harbor can only verify this — Android doesn\'t let an app set it for you.</string>
+    <string name="setup_dns_instr_1_prefix">Open </string>
+    <string name="setup_dns_instr_1_bold">Settings → Network &amp; internet → Private DNS</string>
+    <string name="setup_dns_instr_2_prefix">Choose </string>
+    <string name="setup_dns_instr_2_bold">“Private DNS provider hostname”</string>
+    <string name="setup_dns_instr_3_prefix">Enter </string>
+    <string name="setup_dns_instr_3_suffix"> and save</string>
+    <string name="setup_dns_instr_4">Come back here — we check automatically</string>
+    <string name="setup_dns_open_btn">Set Private DNS</string>
+    <string name="setup_dns_detected">AdGuard Family DNS detected</string>
+    <string name="setup_dns_waiting">Waiting for AdGuard Family DNS…</string>
+    <string name="setup_dns_verified_sub">family.adguard-dns.com · verified just now</string>
+    <string name="setup_dns_current_auto">Current: automatic / operator DNS</string>
+    <string name="setup_dns_current_value">Current: %1$s</string>
+    <string name="setup_dns_unmet">Private DNS not set</string>
+    <string name="setup_next_display_over">Next: Display over apps</string>
+
+    <string name="setup_overlay_rationale">Needed for the hard-lock countdown, the blur overlay and the Mindful Scroll pause. Android shows its own permission screen.</string>
+    <string name="setup_overlay_allowed">Allowed to display over other apps</string>
+    <string name="setup_overlay_not_allowed">Not allowed</string>
+    <string name="setup_badge_granted">Granted</string>
+    <string name="setup_badge_perm_required">Permission Required</string>
+    <string name="setup_overlay_grant_btn">Grant Display over apps</string>
+    <string name="setup_next_accessibility">Next: Accessibility</string>
+
+    <string name="setup_acc_rationale">Reels &amp; Shorts blocking, App Blocker and on-device scanning all read the app in front of you through Android\'s Accessibility service. Nothing you type is stored or sent anywhere.</string>
+    <string name="setup_acc_title">Accessibility Service</string>
+    <string name="setup_acc_running">Granted and running</string>
+    <string name="setup_acc_stopped">Granted, but the system stopped it</string>
+    <string name="setup_acc_not_granted">Not granted</string>
+    <string name="setup_badge_active">Active</string>
+    <string name="setup_acc_grant_btn">Grant Accessibility</string>
+    <string name="setup_next_oem">Next: Battery / Autostart</string>
+
+    <string name="setup_oem_title">Keep it running</string>
+    <string name="setup_oem_detected_badge">%1$s detected</string>
+    <string name="setup_oem_intro_recognized">%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please allow these three things — strongly recommended.</string>
+    <string name="setup_oem_intro_generic">Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please allow unrestricted battery and background activity — strongly recommended.</string>
+    <string name="setup_oem_battery_title">Ignore battery optimizations</string>
+    <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted. Tapping opens the system dialog.</string>
+    <string name="setup_oem_autostart_title">Autostart</string>
+    <string name="setup_oem_autostart_honor">Settings → Apps → App launch → Focus Harbor → Manage manually → Autostart on.</string>
+    <string name="setup_oem_autostart_xiaomi">Settings → Apps → Permissions → Autostart → Focus Harbor on.</string>
+    <string name="setup_oem_autostart_oppo">Phone Manager → Privacy Permissions → Startup Manager → Focus Harbor on.</string>
+    <string name="setup_oem_autostart_vivo">i Manager → App manager → Autostart → Focus Harbor on.</string>
+    <string name="setup_oem_autostart_generic">Settings → Apps → Focus Harbor → Allow automatic startup / background launch.</string>
+    <string name="setup_oem_bgrun_title">Background running / activity</string>
+    <string name="setup_oem_bgrun_honor">Same screen → Run in background on, Secondary launch on.</string>
+    <string name="setup_oem_bgrun_samsung">Settings → Apps → Focus Harbor → Battery → Unrestricted; remove Focus Harbor from Sleeping apps.</string>
+    <string name="setup_oem_bgrun_generic">Settings → Apps → Focus Harbor → Battery / App launch → Allow background activity.</string>
+    <string name="setup_oem_ack_title">I\'ve done this.</string>
+    <string name="setup_oem_ack_sub">Android can\'t verify this step, so we trust your confirmation.</string>
+    <string name="setup_next_verification">Next: Verification</string>
+    <string name="setup_oem_note">Generic instructions are shown on unrecognized devices; this step never blocks the flow on its own.</string>
+
+    <string name="setup_verify_desc">We check the three things Main Protection depends on. Nothing is enabled until all of them pass.</string>
+    <string name="setup_badge_verified">Verified</string>
+    <string name="setup_badge_missing">Missing</string>
+    <string name="setup_verify_failed_fix">Open settings</string>
+    <string name="setup_next_enable">Next: Enable Main Protection</string>
+
+    <string name="setup_enable_title">Enable Main Protection</string>
+    <string name="setup_enable_desc">Everything is in place. From now on Reels &amp; Shorts, the apps you block, your focus profiles and adult content are protected — and if any permission is lost, protection turns itself off instead of pretending.</string>
+    <string name="setup_enable_card_title">Protection ON</string>
+    <string name="setup_enable_card_sub">Private DNS · Accessibility · Display over apps</string>
+    <string name="setup_enable_guard_error">Verification must pass first</string>
+
+    <!-- Main Protection card, tamper banner & toasts (Task 1.7, core.js L302-323, views1.js L103-114) -->
+    <string name="prot_card_title_on">Protection ON</string>
+    <string name="prot_card_title_off">Protection OFF</string>
+    <string name="prot_card_sub_on">Your focus space is protected.</string>
+    <string name="prot_card_sub_off">Tap to start protecting your focus.</string>
+    <string name="prot_status_dns_ok">Private DNS active</string>
+    <string name="prot_status_dns_bad">Private DNS not set</string>
+    <string name="prot_status_perm_ok">Permissions complete</string>
+    <string name="prot_status_perm_bad">Permissions incomplete</string>
+
+    <string name="tamper_banner_dns_title">Private DNS was changed.</string>
+    <string name="tamper_banner_acc_title">Accessibility service stopped.</string>
+    <string name="tamper_banner_display_title">Display-over permission was revoked.</string>
+    <string name="tamper_banner_body">Protection turned itself off so it can\'t pretend to protect you.</string>
+    <string name="action_fix_now">Fix now</string>
+
+    <string name="toast_tamper_prefix">Protection turned itself off: </string>
+    <string name="tamper_reason_dns">Private DNS changed</string>
+    <string name="tamper_reason_accessibility">Accessibility service not running</string>
+    <string name="tamper_reason_display">Display-over permission revoked</string>
+    <string name="toast_pause_pending">Pause protection</string>
+</resources>

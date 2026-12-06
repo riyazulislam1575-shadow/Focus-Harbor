@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <!-- No destructive policies (no wipe/lock/password reset). Used solely for Uninstall Protection friction (04_TRD.md §4a). -->
+    </uses-policies>
+</device-admin>

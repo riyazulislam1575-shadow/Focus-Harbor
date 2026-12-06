@@ -1,0 +1,181 @@
+package com.focusharbor.platform
+
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
+import com.focusharbor.data.repository.PrototypeDefaults
+import com.focusharbor.service.accessibility.FocusAccessibilityService
+
+data class ProtectionEnvironmentStatus(
+    val privateDnsActive: Boolean,
+    val privateDnsHostname: String?,
+    val hasActiveNetwork: Boolean,
+    val displayOverOtherAppsGranted: Boolean,
+    val accessibilityGranted: Boolean,
+    val accessibilityRunning: Boolean,
+    val ignoringBatteryOptimizations: Boolean,
+) {
+    val isPrivateDnsValid: Boolean
+        get() = ProtectionStatusChecker.isExpectedAdGuardDns(privateDnsActive, privateDnsHostname)
+
+    val isAccessibilityOperational: Boolean
+        get() = accessibilityGranted && accessibilityRunning
+
+    val allVerificationChecksPass: Boolean
+        get() = isPrivateDnsValid && displayOverOtherAppsGranted && isAccessibilityOperational
+}
+
+/**
+ * Reads genuine Android OS states for Main Protection verification (`02_AppFlow.md` §1, `04_TRD.md` §2).
+ * Never fakes permission grants; exposes real OS Settings intents for each step.
+ */
+object ProtectionStatusChecker {
+
+    fun inspect(context: Context): ProtectionEnvironmentStatus {
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val activeNetwork = connectivityManager?.activeNetwork
+        val linkProperties = activeNetwork?.let { connectivityManager.getLinkProperties(it) }
+
+        val privateDnsActive = linkProperties?.isPrivateDnsActive == true
+        val privateDnsHostname = linkProperties?.privateDnsServerName
+
+        val displayOverApps = Settings.canDrawOverlays(context)
+        val accessibilityGranted = isAccessibilityServiceEnabled(context)
+        val accessibilityRunning = accessibilityGranted && FocusAccessibilityService.isConnected.value
+
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val ignoringBattery = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+
+        return ProtectionEnvironmentStatus(
+            privateDnsActive = privateDnsActive,
+            privateDnsHostname = privateDnsHostname,
+            hasActiveNetwork = activeNetwork != null,
+            displayOverOtherAppsGranted = displayOverApps,
+            accessibilityGranted = accessibilityGranted,
+            accessibilityRunning = accessibilityRunning,
+            ignoringBatteryOptimizations = ignoringBattery,
+        )
+    }
+
+    fun isExpectedAdGuardDns(
+        isPrivateDnsActive: Boolean,
+        serverName: String?,
+    ): Boolean = isPrivateDnsActive &&
+        !serverName.isNullOrBlank() &&
+        serverName.trim().equals(PrototypeDefaults.REQUIRED_PRIVATE_DNS_HOST, ignoreCase = true)
+
+    fun isAccessibilityServiceEnabled(context: Context): Boolean {
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+            ?: return false
+        val expectedComponent = ComponentName(context, FocusAccessibilityService::class.java)
+        val enabledServices = manager.getEnabledAccessibilityServiceList(
+            AccessibilityServiceInfo.FEEDBACK_ALL_MASK,
+        )
+        return enabledServices.any { info ->
+            val serviceInfo = info.resolveInfo?.serviceInfo ?: return@any false
+            ComponentName(serviceInfo.packageName, serviceInfo.name) == expectedComponent
+        }
+    }
+
+    fun openPrivateDnsSettings(context: Context) {
+        val candidates = listOf(
+            Intent("android.settings.PRIVATE_DNS_SETTINGS"),
+            Intent(Settings.ACTION_WIRELESS_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        launchFirstResolvable(context, candidates)
+    }
+
+    fun openOverlayPermissionSettings(context: Context) {
+        val candidates = listOf(
+            Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:${context.packageName}"),
+            ),
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+            appDetailsIntent(context),
+        )
+        launchFirstResolvable(context, candidates)
+    }
+
+    fun openAccessibilitySettings(context: Context) {
+        val candidates = listOf(
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        launchFirstResolvable(context, candidates)
+    }
+
+    fun openBatteryOptimizationDialog(context: Context) {
+        val candidates = listOf(
+            Intent(
+                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:${context.packageName}"),
+            ),
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            appDetailsIntent(context),
+        )
+        launchFirstResolvable(context, candidates)
+    }
+
+    fun openOemBackgroundSettings(context: Context, family: OemFamily) {
+        val oemIntents = when (family) {
+            OemFamily.HONOR -> listOf(
+                componentIntent("com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+                componentIntent("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+                componentIntent("com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"),
+            )
+            OemFamily.XIAOMI -> listOf(
+                componentIntent("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+            )
+            OemFamily.OPPO, OemFamily.ONEPLUS -> listOf(
+                componentIntent("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+                componentIntent("com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity"),
+                componentIntent("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+            )
+            OemFamily.VIVO -> listOf(
+                componentIntent("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+                componentIntent("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
+            )
+            OemFamily.SAMSUNG -> listOf(
+                componentIntent("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+            )
+            OemFamily.GENERIC -> emptyList()
+        }
+        launchFirstResolvable(
+            context,
+            oemIntents + listOf(
+                appDetailsIntent(context),
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            ),
+        )
+    }
+
+    private fun appDetailsIntent(context: Context): Intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.parse("package:${context.packageName}"),
+    )
+
+    private fun componentIntent(pkg: String, cls: String): Intent =
+        Intent().setComponent(ComponentName(pkg, cls))
+
+    private fun launchFirstResolvable(context: Context, intents: List<Intent>) {
+        val packageManager = context.packageManager
+        for (intent in intents) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (intent.resolveActivity(packageManager) != null) {
+                runCatching {
+                    context.startActivity(intent)
+                    return
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "focus-harbor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('focus-harbor-build-package/prototype/index.html','dist/index.html')\"",
+    "preview": "node server.mjs",
+    "lint": "node --check server.mjs"
+  }
+}

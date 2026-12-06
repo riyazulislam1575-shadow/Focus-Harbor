@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Focus Harbor — adaptive icon FOREGROUND layer (108 dp canvas, transparent). The mark sits in the central 66 dp safe zone: the legacy 128 px artwork scaled 72/128 and centred. -->
+  <defs>
+    <linearGradient id="arc" x1="27" y1="0" x2="100" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset=".5" stop-color="#55D99E"/><stop offset=".5" stop-color="#2C966E"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <g transform="translate(18 18) scale(0.5625)">
+    <g filter="url(#sh)" opacity=".6" transform="translate(-1 3)" fill="#000" stroke="#000">
+      <path d="M45.2 87.4 A29.75 29.75 0 1 1 81.8 87.4" fill="none" stroke-width="13.5"/>
+      <rect x="31" y="92" width="14" height="7" rx="3.5"/><rect x="83" y="92" width="14" height="7" rx="3.5"/>
+    </g>
+    <path d="M45.2 87.4 A29.75 29.75 0 1 1 81.8 87.4" fill="none" stroke="url(#arc)" stroke-width="13.5"/>
+    <rect x="31" y="92" width="14" height="7" rx="3.5" fill="#96F6CA" opacity=".96"/>
+    <rect x="83" y="92" width="14" height="7" rx="3.5" fill="#96F6CA" opacity=".96"/>
+    <circle cx="63.5" cy="58" r="13.5" fill="#96F6CA"/>
+  </g>
+</svg>

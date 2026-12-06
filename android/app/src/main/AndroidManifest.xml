@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        Permissions mapped 1:1 to 04_TRD.md §4a (the 8 user-facing permissions / special accesses):
+          1. Accessibility Service -> declared via <service> (BIND_ACCESSIBILITY_SERVICE)
+          2. Display over other apps -> SYSTEM_ALERT_WINDOW
+          3. Usage access -> PACKAGE_USAGE_STATS
+          4. Notification access -> declared via <service> (BIND_NOTIFICATION_LISTENER_SERVICE)
+          5. Device Admin -> declared via <receiver> (BIND_DEVICE_ADMIN)
+          6. POST_NOTIFICATIONS -> POST_NOTIFICATIONS
+          7. Ignore battery optimisations -> REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+          8. Background running / activity -> OEM manual settings link (no manifest permission)
+
+        Technical Android 14+ declarations strictly required by documented features:
+          - INTERNET: Quran live stream when user presses play (09_PrivacyPolicy.md)
+          - FOREGROUND_SERVICE / FOREGROUND_SERVICE_MEDIA_PLAYBACK: Media3 MediaSessionService (04_TRD.md §2)
+          - RECEIVE_BOOT_COMPLETED: Reset PIN retry/lockout on full phone restart (02_AppFlow.md §16a)
+
+        Explicitly excluded: CAMERA, RECORD_AUDIO, LOCATION, CONTACTS, CALL_LOG, PHONE, SMS,
+        READ_MEDIA_AUDIO, READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE (My Audio uses SAF only).
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Technical OS requirements for Media3 background playback, Quran stream, and boot PIN-counter reset -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Package visibility for user-installed launcher apps (App Blocker, Focus Profiles, Mindful Scroll, Reels & Shorts) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".FocusHarborApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="false"
+        android:theme="@style/Theme.FocusHarbor">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.FocusHarbor"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 1. Accessibility Service -->
+        <service
+            android:name=".service.accessibility.FocusAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- 4. Notification Listener Service -->
+        <service
+            android:name=".service.notification.FocusNotificationListenerService"
+            android:exported="true"
+            android:label="@string/notification_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- 5. Device Admin Receiver (Uninstall Protection) -->
+        <receiver
+            android:name=".service.admin.FocusDeviceAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Wave Media3 MediaSessionService -->
+        <service
+            android:name=".service.media.WaveMediaSessionService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <!-- Full phone restart receiver (resets Self-Lock PIN retry counter & lockout per 02_AppFlow.md §16a) -->
+        <receiver
+            android:name=".service.boot.BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Quick Settings Tiles (02_AppFlow.md §3f) -->
+        <service
+            android:name=".service.tiles.ProtectionTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_monochrome"
+            android:label="@string/qs_tile_protection"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".service.tiles.SafetyModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_monochrome"
+            android:label="@string/qs_tile_safety"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
