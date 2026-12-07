@@ -61,16 +61,16 @@ class SetupFlowTest {
             accessibilityRunning = false,
             ignoringBatteryOptimizations = false,
         )
-        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_TUTORIAL, emptyEnv, false))
-        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_PRIVATE_DNS, emptyEnv, false))
+        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_TUTORIAL, emptyEnv))
+        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_PRIVATE_DNS, emptyEnv))
         assertEquals(SetupFlowRules.STEP_PRIVATE_DNS, SetupFlowRules.firstFailingVerificationStep(emptyEnv))
 
         val dnsOnly = emptyEnv.copy(
             privateDnsActive = true,
             privateDnsHostname = "family.adguard-dns.com",
         )
-        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_PRIVATE_DNS, dnsOnly, false))
-        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OVERLAY, dnsOnly, false))
+        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_PRIVATE_DNS, dnsOnly))
+        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OVERLAY, dnsOnly))
         assertEquals(SetupFlowRules.STEP_OVERLAY, SetupFlowRules.firstFailingVerificationStep(dnsOnly))
 
         // Granted in Settings but killed by OEM must still fail step 4 & Verification
@@ -79,17 +79,16 @@ class SetupFlowTest {
             accessibilityGranted = true,
             accessibilityRunning = false,
         )
-        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_ACCESSIBILITY, accessibilityDead, false))
+        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_ACCESSIBILITY, accessibilityDead))
         assertEquals(SetupFlowRules.STEP_ACCESSIBILITY, SetupFlowRules.firstFailingVerificationStep(accessibilityDead))
 
-        // Step 5 relies solely on acknowledgment checkbox, never OS battery API alone
-        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OEM_BATTERY, accessibilityDead, batteryAck = false))
-        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OEM_BATTERY, accessibilityDead, batteryAck = true))
+        // D-117: Step 5 is informational and allows advancing immediately
+        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OEM_BATTERY, accessibilityDead))
 
         val allPassing = accessibilityDead.copy(accessibilityRunning = true)
         assertNull(SetupFlowRules.firstFailingVerificationStep(allPassing))
-        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_VERIFICATION, allPassing, true))
-        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_ENABLE, allPassing, true))
+        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_VERIFICATION, allPassing))
+        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_ENABLE, allPassing))
     }
 
     @Test
@@ -135,5 +134,34 @@ class SetupFlowTest {
         val spec = ProtectionStatusChecker.appInfoIntentSpec("com.focusharbor")
         assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, spec.action)
         assertEquals("package:com.focusharbor", spec.dataUriString)
+    }
+
+    @Test
+    fun step5IntentCandidatesMatchSystemBatteryDialogAndOemBackgroundSpecs() {
+        val actions = ProtectionStatusChecker.batteryOptimizationIntentActions("com.focusharbor")
+        assertEquals(
+            listOf(
+                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS,
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            ),
+            actions,
+        )
+
+        val honorSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.HONOR)
+        assertEquals(3, honorSpecs.size)
+        assertEquals("com.hihonor.systemmanager", honorSpecs[0].packageName)
+        assertEquals("com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity", honorSpecs[0].className)
+
+        val xiaomiSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.XIAOMI)
+        assertEquals("com.miui.securitycenter", xiaomiSpecs[0].packageName)
+        assertEquals("com.miui.permcenter.autostart.AutoStartManagementActivity", xiaomiSpecs[0].className)
+
+        val samsungSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.SAMSUNG)
+        assertEquals("com.samsung.android.lool", samsungSpecs[0].packageName)
+        assertEquals("com.samsung.android.sm.ui.battery.BatteryActivity", samsungSpecs[0].className)
+
+        val genericSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.GENERIC)
+        assertTrue(genericSpecs.isEmpty())
     }
 }

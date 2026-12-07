@@ -28,7 +28,6 @@ object PrototypeDefaults {
     // ---- Setup and protection (core.js L85-87) ----
     const val SETUP_STEP: Int = 1
     const val SETUP_COMPLETED: Boolean = false
-    const val BATTERY_OPTIMIZATION_ACKNOWLEDGED: Boolean = false
     const val PROTECTION_ENABLED: Boolean = false
     val DNS_TAMPER_FLAG: String? = null
     const val REQUIRED_PRIVATE_DNS_HOST: String = "family.adguard-dns.com"
@@ -381,7 +380,6 @@ object PrototypeDefaults {
         firstBootDone = FIRST_BOOT_DONE,
         setupStep = SETUP_STEP,
         setupCompleted = SETUP_COMPLETED,
-        batteryOptimizationAcknowledged = BATTERY_OPTIMIZATION_ACKNOWLEDGED,
         protectionEnabled = PROTECTION_ENABLED,
         dnsTamperFlag = DNS_TAMPER_FLAG,
         pinHash = PIN_HASH,

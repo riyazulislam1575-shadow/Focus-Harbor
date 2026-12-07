@@ -33,7 +33,6 @@ class AppPreferencesDefaultsTest {
         assertFalse(entity.firstBootDone)
         assertEquals(1, entity.setupStep)
         assertFalse(entity.setupCompleted)
-        assertFalse(entity.batteryOptimizationAcknowledged)
         assertFalse(entity.protectionEnabled)
         assertNull(entity.dnsTamperFlag)
         assertNull(entity.pinHash)
@@ -263,11 +262,10 @@ class AppPreferencesDefaultsTest {
             state.value = state.value?.copy(firstBootDone = true)
         }
 
-        override suspend fun updateSetupState(step: Int, completed: Boolean, batteryAck: Boolean) {
+        override suspend fun updateSetupState(step: Int, completed: Boolean) {
             state.value = state.value?.copy(
                 setupStep = step,
                 setupCompleted = completed,
-                batteryOptimizationAcknowledged = batteryAck,
             )
         }
 

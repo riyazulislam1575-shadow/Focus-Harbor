@@ -30,14 +30,12 @@ class UsageAccessTest {
             SetupFlowRules.canAdvanceFromStep(
                 step = SetupFlowRules.STEP_VERIFICATION,
                 environment = allRequiredPassWithoutUsage,
-                batteryAck = true,
             ),
         )
         assertTrue(
             SetupFlowRules.canAdvanceFromStep(
                 step = SetupFlowRules.STEP_ENABLE,
                 environment = allRequiredPassWithoutUsage,
-                batteryAck = true,
             ),
         )
     }

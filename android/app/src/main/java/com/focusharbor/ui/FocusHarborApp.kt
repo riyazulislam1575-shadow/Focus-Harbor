@@ -205,7 +205,6 @@ fun FocusHarborApp(
             preferencesRepository.updateSetupState(
                 step = step,
                 completed = preferences.setupCompleted,
-                batteryAck = preferences.batteryOptimizationAcknowledged,
             )
             navController.navigate(FocusHarborRoutes.ROUTE_SETUP) {
                 launchSingleTop = true

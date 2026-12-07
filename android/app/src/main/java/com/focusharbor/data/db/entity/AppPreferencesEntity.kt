@@ -17,7 +17,6 @@ data class AppPreferencesEntity(
     // Setup and protection
     val setupStep: Int = 1,
     val setupCompleted: Boolean = false,
-    val batteryOptimizationAcknowledged: Boolean = false,
     val protectionEnabled: Boolean = false,
     val dnsTamperFlag: String? = null,
 

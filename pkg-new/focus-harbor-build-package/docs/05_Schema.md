@@ -53,7 +53,6 @@ Standing rules that cross every table:
 |---|---|---|
 | `setupStep` | `Int` | default `1` — how far the seven-step first-time setup got (1 … 7) |
 | `setupCompleted` (= `onboardingCompleted`) | `Boolean` | default `false` |
-| `batteryOptimizationAcknowledged` | `Boolean` | default `false` — the user tapped "I've done this" on the OEM battery / Autostart / background-running guide. An acknowledgment flag, not a verified system state |
 | `protectionEnabled` | `Boolean` | Main Protection's current state |
 | `dnsTamperFlag` | `String?` | null, or a note of the detected Private-DNS tamper (shown on the Protection Card) |
 

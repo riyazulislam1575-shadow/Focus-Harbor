@@ -93,8 +93,6 @@
     <string name="setup_oem_bgrun_honor">একই স্ক্রিন → Background running চালু, Secondary launch চালু।</string>
     <string name="setup_oem_bgrun_samsung">Settings → Apps → Focus Harbor → Battery → Unrestricted; Sleeping apps থেকে Focus Harbor সরান।</string>
     <string name="setup_oem_bgrun_generic">Settings → Apps → Focus Harbor → Battery / App launch → ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু রাখুন।</string>
-    <string name="setup_oem_ack_title">আমি এটি করেছি।</string>
-    <string name="setup_oem_ack_sub">Android এই ধাপ নিজে যাচাই করতে পারে না — তাই আপনার কথাই বিশ্বাস করা হচ্ছে।</string>
     <string name="setup_next_verification">পরের ধাপ: যাচাই</string>
     <string name="setup_oem_note">অচেনা ফোনে সাধারণ নির্দেশনা দেখানো হয়; এই ধাপ নিজে কখনো সেটআপ আটকে রাখে না।</string>
 

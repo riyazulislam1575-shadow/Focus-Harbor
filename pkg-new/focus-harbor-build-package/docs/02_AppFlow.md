@@ -71,7 +71,7 @@ On OEM skins with aggressive battery management (Xiaomi / MIUI, Oppo / ColorOS, 
 
 - The app detects the manufacturer (`Build.MANUFACTURER`) and shows manufacturer-specific instructions (menu paths differ by OEM and Android version) for **three** things: disabling battery optimisation for Focus Harbor, enabling **Autostart**, and enabling **Background Running / Background Activity** (a separate OEM toggle on some skins — without it the service can still be throttled even with the other two granted; `04_TRD.md` §4a).
 - **Manufacturer not recognised** → a generic Android battery-optimisation-exemption instruction set; the flow never fails outright for an unknown device.
-- This step cannot be verified (Android exposes no reliable API for it), so it is a **strongly recommended, user-acknowledged step** — an "I've done this" checkbox (`AppPreferences.batteryOptimizationAcknowledged`) — not a hard gate. Protection Verification still checks what it can (DNS, permissions).
+- This step cannot be verified (Android exposes no reliable API for it), so it is a **strongly recommended, informational step** (D-117): three instruction rows — title · menu path · an **Open** button that launches the relevant system page or dialog (row 1 = the system "Ignore battery optimizations" dialog) — with **no checkboxes and no "I've done this" acknowledgment**; **Next is always enabled**. On stock Android the row-1 dialog grants the exemption; on OEM skins the Autostart / Background-running rows point at separate OEM toggles that the dialog does not change — which is why the rows stay. Protection Verification still checks what it can (DNS, permissions).
 - Settings keeps a persistent link back to this OEM guide (under Protection settings), because an OS update can re-enable battery optimisation.
 
 ### Sideloaded installs — the "restricted settings" hint on the permission steps (D-116)
@@ -81,7 +81,7 @@ Android 13+ blocks **Display over other apps** and **Accessibility** (on some sk
 - **Nothing else changes:** the hint is informational; the step's Next gating and Protection Verification decide as before (Android exposes no API that tells "restricted" from "not yet granted", which is why the hint is tied to a failed return, not to a detected state).
 
 ### Step states
-- **Step incomplete** — Next is disabled; inline copy says exactly which requirement is unmet (DNS not set to AdGuard Family DNS / permission not granted / …).
+- **Step incomplete** — Next is disabled; inline copy says exactly which requirement is unmet (DNS not set to AdGuard Family DNS / permission not granted / …). The battery / Autostart / Background Running step is informational only (D-117): nothing to tick, Next always enabled.
 - **Verification failed** — the user returns to the specific failing step, not to step 1.
 - **All verified** — "Enable Main Protection" becomes tappable; on tap protection turns ON and the user lands on Home.
 - **Tamper state, any time after setup** — if Private DNS is changed / removed or a required permission is revoked, Protection flips to OFF by itself, Home shows the OFF composition (grey shield on a red circle — `#A5AAA2` / `#B54743`) and a banner explaining what was detected.

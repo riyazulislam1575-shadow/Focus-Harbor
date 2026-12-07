@@ -129,7 +129,7 @@ class TamperDetectionTest {
         val store = InMemoryStartupPreferencesStore()
         val repo = AppPreferencesRepository(dao, store)
         repo.ensureDefaultRow()
-        repo.updateSetupState(step = 7, completed = true, batteryAck = true)
+        repo.updateSetupState(step = 7, completed = true)
         repo.updateProtectionState(enabled = true, tamperFlag = null)
 
         var currentEnv = ProtectionEnvironmentStatus(
@@ -187,8 +187,8 @@ class TamperDetectionTest {
         override suspend fun updateLanguage(language: String) { state.value = state.value?.copy(language = language) }
         override suspend fun updateSplashAnimationEnabled(enabled: Boolean) { state.value = state.value?.copy(splashAnimationEnabled = enabled) }
         override suspend fun markFirstBootDone() { state.value = state.value?.copy(firstBootDone = true) }
-        override suspend fun updateSetupState(step: Int, completed: Boolean, batteryAck: Boolean) {
-            state.value = state.value?.copy(setupStep = step, setupCompleted = completed, batteryOptimizationAcknowledged = batteryAck)
+        override suspend fun updateSetupState(step: Int, completed: Boolean) {
+            state.value = state.value?.copy(setupStep = step, setupCompleted = completed)
         }
         override suspend fun updateProtectionState(enabled: Boolean, tamperFlag: String?) {
             state.value = state.value?.copy(protectionEnabled = enabled, dnsTamperFlag = tamperFlag)

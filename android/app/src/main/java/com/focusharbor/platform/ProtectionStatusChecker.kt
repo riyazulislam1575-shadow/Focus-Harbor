@@ -181,29 +181,44 @@ object ProtectionStatusChecker {
         launchFirstResolvable(context, candidates)
     }
 
+    data class ComponentIntentSpec(
+        val packageName: String,
+        val className: String,
+    )
+
+    fun batteryOptimizationIntentActions(packageName: String): List<String> = listOf(
+        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS,
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+    )
+
+    fun oemBackgroundComponents(family: OemFamily): List<ComponentIntentSpec> = when (family) {
+        OemFamily.HONOR -> listOf(
+            ComponentIntentSpec("com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+            ComponentIntentSpec("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+            ComponentIntentSpec("com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"),
+        )
+        OemFamily.XIAOMI -> listOf(
+            ComponentIntentSpec("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        )
+        OemFamily.OPPO, OemFamily.ONEPLUS -> listOf(
+            ComponentIntentSpec("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+            ComponentIntentSpec("com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity"),
+            ComponentIntentSpec("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+        )
+        OemFamily.VIVO -> listOf(
+            ComponentIntentSpec("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+            ComponentIntentSpec("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
+        )
+        OemFamily.SAMSUNG -> listOf(
+            ComponentIntentSpec("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+        )
+        OemFamily.GENERIC -> emptyList()
+    }
+
     fun openOemBackgroundSettings(context: Context, family: OemFamily) {
-        val oemIntents = when (family) {
-            OemFamily.HONOR -> listOf(
-                componentIntent("com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
-                componentIntent("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
-                componentIntent("com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"),
-            )
-            OemFamily.XIAOMI -> listOf(
-                componentIntent("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
-            )
-            OemFamily.OPPO, OemFamily.ONEPLUS -> listOf(
-                componentIntent("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
-                componentIntent("com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity"),
-                componentIntent("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
-            )
-            OemFamily.VIVO -> listOf(
-                componentIntent("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
-                componentIntent("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
-            )
-            OemFamily.SAMSUNG -> listOf(
-                componentIntent("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
-            )
-            OemFamily.GENERIC -> emptyList()
+        val oemIntents = oemBackgroundComponents(family).map { spec ->
+            componentIntent(spec.packageName, spec.className)
         }
         launchFirstResolvable(
             context,

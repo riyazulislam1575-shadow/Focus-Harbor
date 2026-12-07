@@ -35,8 +35,8 @@ interface AppPreferencesDao {
     @Query("UPDATE app_preferences SET firstBootDone = 1 WHERE id = 1")
     suspend fun markFirstBootDone()
 
-    @Query("UPDATE app_preferences SET setupStep = :step, setupCompleted = :completed, batteryOptimizationAcknowledged = :batteryAck WHERE id = 1")
-    suspend fun updateSetupState(step: Int, completed: Boolean, batteryAck: Boolean)
+    @Query("UPDATE app_preferences SET setupStep = :step, setupCompleted = :completed WHERE id = 1")
+    suspend fun updateSetupState(step: Int, completed: Boolean)
 
     @Query("UPDATE app_preferences SET protectionEnabled = :enabled, dnsTamperFlag = :tamperFlag WHERE id = 1")
     suspend fun updateProtectionState(enabled: Boolean, tamperFlag: String?)

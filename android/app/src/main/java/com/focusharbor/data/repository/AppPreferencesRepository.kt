@@ -83,9 +83,9 @@ class AppPreferencesRepository(
         dataStore.markFirstBootDone()
     }
 
-    suspend fun updateSetupState(step: Int, completed: Boolean, batteryAck: Boolean) {
+    suspend fun updateSetupState(step: Int, completed: Boolean) {
         ensureDefaultRow()
-        dao.updateSetupState(step.coerceIn(1, 7), completed, batteryAck)
+        dao.updateSetupState(step.coerceIn(1, 7), completed)
     }
 
     suspend fun updateProtectionState(enabled: Boolean, tamperFlag: String?) {

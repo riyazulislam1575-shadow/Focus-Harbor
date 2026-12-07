@@ -164,7 +164,6 @@ fun SetupScreen(
                 SetupFlowRules.STEP_OEM_BATTERY -> OemBatteryStepContent(
                     state = state,
                     context = context,
-                    onToggleAck = viewModel::toggleBatteryAcknowledged,
                     onNext = { viewModel.goToNextStep(context) },
                 )
                 SetupFlowRules.STEP_VERIFICATION -> VerificationStepContent(
@@ -794,7 +793,6 @@ private fun RestrictedSettingsHintCard(
 private fun OemBatteryStepContent(
     state: SetupUiState,
     context: Context,
-    onToggleAck: () -> Unit,
     onNext: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
@@ -842,8 +840,7 @@ private fun OemBatteryStepContent(
     }
 
     SetupSurfaceCard {
-        OemCheckLineRow(
-            checked = state.environment.ignoringBatteryOptimizations,
+        OemInstructionLineRow(
             title = stringResource(R.string.setup_oem_battery_title),
             subtitle = stringResource(R.string.setup_oem_battery_sub),
             onOpen = { ProtectionStatusChecker.openBatteryOptimizationDialog(context) },
@@ -852,8 +849,7 @@ private fun OemBatteryStepContent(
             color = colors.outline.copy(alpha = 0.6f),
             modifier = Modifier.padding(vertical = 8.dp),
         )
-        OemCheckLineRow(
-            checked = state.batteryAck,
+        OemInstructionLineRow(
             title = stringResource(R.string.setup_oem_autostart_title),
             subtitle = autostartText,
             onOpen = { ProtectionStatusChecker.openOemBackgroundSettings(context, oem.family) },
@@ -862,46 +858,18 @@ private fun OemBatteryStepContent(
             color = colors.outline.copy(alpha = 0.6f),
             modifier = Modifier.padding(vertical = 8.dp),
         )
-        OemCheckLineRow(
-            checked = state.batteryAck,
+        OemInstructionLineRow(
             title = stringResource(R.string.setup_oem_bgrun_title),
             subtitle = bgRunText,
             onOpen = { ProtectionStatusChecker.openOemBackgroundSettings(context, oem.family) },
         )
     }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(16.dp))
 
-    val ackBorderColor = if (state.batteryAck) colors.primaryForest else colors.outline
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .border(2.dp, ackBorderColor, RoundedCornerShape(14.dp))
-            .clickable(onClick = onToggleAck)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        CheckSquare(checked = state.batteryAck)
-        Text(
-            text = buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.primaryText)) {
-                    append(stringResource(R.string.setup_oem_ack_title))
-                }
-                append(" ")
-                withStyle(SpanStyle(color = colors.secondaryText)) {
-                    append(stringResource(R.string.setup_oem_ack_sub))
-                }
-            },
-            style = FocusHarborTheme.typography.sm,
-        )
-    }
-
-    Spacer(modifier = Modifier.height(12.dp))
     PrimarySetupButton(
         text = stringResource(R.string.setup_next_verification),
-        enabled = state.batteryAck,
+        enabled = true,
         onClick = onNext,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -1092,70 +1060,35 @@ private fun EnableProtectionStepContent(
 }
 
 @Composable
-private fun OemCheckLineRow(
-    checked: Boolean,
+private fun OemInstructionLineRow(
     title: String,
     subtitle: String,
     onOpen: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        CheckSquare(checked = checked)
-        Column(modifier = Modifier.weight(1f)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = FocusHarborTheme.typography.sm.copy(fontWeight = FontWeight.Bold),
+            color = colors.primaryText,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = subtitle,
+            style = FocusHarborTheme.typography.xs,
+            color = colors.secondaryText,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = onOpen,
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, colors.outline),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        ) {
             Text(
-                text = title,
-                style = FocusHarborTheme.typography.sm.copy(fontWeight = FontWeight.Bold),
+                text = stringResource(R.string.setup_open),
+                style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
                 color = colors.primaryText,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = FocusHarborTheme.typography.xs,
-                color = colors.secondaryText,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onOpen,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, colors.outline),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.setup_open),
-                    style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
-                    color = colors.primaryText,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CheckSquare(checked: Boolean) {
-    val colors = FocusHarborTheme.colors
-    Box(
-        modifier = Modifier
-            .padding(top = 2.dp)
-            .size(20.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (checked) colors.primaryForest else Color.Transparent)
-            .border(
-                width = 2.dp,
-                color = if (checked) colors.primaryForest else colors.outline,
-                shape = RoundedCornerShape(6.dp),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (checked) {
-            FocusHarborIcon(
-                key = FocusHarborIcons.ACTION_CHECK,
-                contentDescription = null,
-                size = 13.dp,
-                tint = Color.White,
             )
         }
     }
