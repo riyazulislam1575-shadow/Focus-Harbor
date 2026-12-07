@@ -143,26 +143,26 @@ class SetupViewModel(
     private val oemGuideFlow = MutableStateFlow(initialOemGuide)
     private val guardStepFlow = MutableStateFlow<Int?>(null)
     private val batteryPromptOpenedFlow = MutableStateFlow(false)
+    private val transientSetupFlow = combine(
+        guardStepFlow,
+        visitedSettingsStepsFlow,
+        batteryPromptOpenedFlow,
+    ) { guardStep, visitedSteps, batteryOpened -> Triple(guardStep, visitedSteps, batteryOpened) }
 
     val uiState: StateFlow<SetupUiState> = combine(
         preferencesRepository.preferencesFlow,
         environmentFlow,
         oemGuideFlow,
-        guardStepFlow,
-        visitedSettingsStepsFlow,
-        batteryPromptOpenedFlow,
-    ) { prefs, env, oem, guardStep, visitedSteps, batteryOpened ->
+        transientSetupFlow,
+    ) { prefs, env, oem, transient ->
         SetupUiState(
-            currentStep = prefs.setupStep.coerceIn(
-                SetupFlowRules.STEP_TUTORIAL,
-                SetupFlowRules.STEP_ENABLE,
-            ),
+            currentStep = prefs.setupStep.coerceIn(SetupFlowRules.STEP_TUTORIAL, SetupFlowRules.STEP_ENABLE),
             setupCompleted = prefs.setupCompleted,
             environment = env,
             oemGuide = oem,
-            guardMessageStep = guardStep,
-            visitedSettingsSteps = visitedSteps,
-            batteryPromptOpened = batteryOpened,
+            guardMessageStep = transient.first,
+            visitedSettingsSteps = transient.second,
+            batteryPromptOpened = transient.third,
         )
     }.stateIn(
         scope = viewModelScope,
