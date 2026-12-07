@@ -164,6 +164,10 @@ fun SetupScreen(
                 SetupFlowRules.STEP_OEM_BATTERY -> OemBatteryStepContent(
                     state = state,
                     context = context,
+                    onOpenBattery = {
+                        viewModel.markBatteryPromptOpened()
+                        ProtectionStatusChecker.openBatteryOptimizationDialog(context)
+                    },
                     onNext = { viewModel.goToNextStep(context) },
                 )
                 SetupFlowRules.STEP_VERIFICATION -> VerificationStepContent(
@@ -793,6 +797,7 @@ private fun RestrictedSettingsHintCard(
 private fun OemBatteryStepContent(
     state: SetupUiState,
     context: Context,
+    onOpenBattery: () -> Unit,
     onNext: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
@@ -826,58 +831,30 @@ private fun OemBatteryStepContent(
     )
     Spacer(modifier = Modifier.height(12.dp))
 
-    val autostartText = when (oem.family) {
-        OemFamily.HONOR -> stringResource(R.string.setup_oem_autostart_honor)
-        OemFamily.XIAOMI -> stringResource(R.string.setup_oem_autostart_xiaomi)
-        OemFamily.OPPO, OemFamily.ONEPLUS -> stringResource(R.string.setup_oem_autostart_oppo)
-        OemFamily.VIVO -> stringResource(R.string.setup_oem_autostart_vivo)
-        OemFamily.SAMSUNG, OemFamily.GENERIC -> stringResource(R.string.setup_oem_autostart_generic)
-    }
-    val bgRunText = when (oem.family) {
-        OemFamily.HONOR -> stringResource(R.string.setup_oem_bgrun_honor)
-        OemFamily.SAMSUNG -> stringResource(R.string.setup_oem_bgrun_samsung)
-        else -> stringResource(R.string.setup_oem_bgrun_generic)
-    }
-
     SetupSurfaceCard {
         OemInstructionLineRow(
             title = stringResource(R.string.setup_oem_battery_title),
             subtitle = stringResource(R.string.setup_oem_battery_sub),
-            onOpen = { ProtectionStatusChecker.openBatteryOptimizationDialog(context) },
+            onOpen = onOpenBattery,
         )
-        HorizontalDivider(
-            color = colors.outline.copy(alpha = 0.6f),
-            modifier = Modifier.padding(vertical = 8.dp),
-        )
-        OemInstructionLineRow(
-            title = stringResource(R.string.setup_oem_autostart_title),
-            subtitle = autostartText,
-            onOpen = { ProtectionStatusChecker.openOemBackgroundSettings(context, oem.family) },
-        )
-        HorizontalDivider(
-            color = colors.outline.copy(alpha = 0.6f),
-            modifier = Modifier.padding(vertical = 8.dp),
-        )
-        OemInstructionLineRow(
-            title = stringResource(R.string.setup_oem_bgrun_title),
-            subtitle = bgRunText,
-            onOpen = { ProtectionStatusChecker.openOemBackgroundSettings(context, oem.family) },
+    }
+
+    if (!state.batteryPromptOpened) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.setup_oem_open_first_hint),
+            style = FocusHarborTheme.typography.xs,
+            color = colors.secondaryText,
         )
     }
 
     Spacer(modifier = Modifier.height(16.dp))
 
     PrimarySetupButton(
-        text = stringResource(R.string.setup_next_verification),
-        enabled = true,
+        text = stringResource(R.string.setup_next_oem),
+        enabled = state.batteryPromptOpened,
         onClick = onNext,
         modifier = Modifier.fillMaxWidth(),
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(
-        text = stringResource(R.string.setup_oem_note),
-        style = FocusHarborTheme.typography.xs,
-        color = colors.secondaryText,
     )
 }
 

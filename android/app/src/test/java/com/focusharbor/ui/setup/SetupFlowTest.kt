@@ -137,7 +137,7 @@ class SetupFlowTest {
     }
 
     @Test
-    fun step5IntentCandidatesMatchSystemBatteryDialogAndOemBackgroundSpecs() {
+    fun step5IntentCandidatesMatchSystemBatteryDialog() {
         val actions = ProtectionStatusChecker.batteryOptimizationIntentActions("com.focusharbor")
         assertEquals(
             listOf(
@@ -147,21 +147,20 @@ class SetupFlowTest {
             ),
             actions,
         )
+    }
 
-        val honorSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.HONOR)
-        assertEquals(3, honorSpecs.size)
-        assertEquals("com.hihonor.systemmanager", honorSpecs[0].packageName)
-        assertEquals("com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity", honorSpecs[0].className)
-
-        val xiaomiSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.XIAOMI)
-        assertEquals("com.miui.securitycenter", xiaomiSpecs[0].packageName)
-        assertEquals("com.miui.permcenter.autostart.AutoStartManagementActivity", xiaomiSpecs[0].className)
-
-        val samsungSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.SAMSUNG)
-        assertEquals("com.samsung.android.lool", samsungSpecs[0].packageName)
-        assertEquals("com.samsung.android.sm.ui.battery.BatteryActivity", samsungSpecs[0].className)
-
-        val genericSpecs = ProtectionStatusChecker.oemBackgroundComponents(OemFamily.GENERIC)
-        assertTrue(genericSpecs.isEmpty())
+    @Test
+    fun step5BatteryPromptGatingRequiresOpenTap() {
+        val env = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+            ignoringBatteryOptimizations = false,
+        )
+        assertFalse(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OEM_BATTERY, env, batteryPromptOpened = false))
+        assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_OEM_BATTERY, env, batteryPromptOpened = true))
     }
 }

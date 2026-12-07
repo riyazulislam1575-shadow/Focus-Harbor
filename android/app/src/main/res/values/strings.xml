@@ -75,26 +75,15 @@
     <string name="setup_acc_not_granted">Not granted</string>
     <string name="setup_badge_active">Active</string>
     <string name="setup_acc_grant_btn">Grant Accessibility</string>
-    <string name="setup_next_oem">Next: Battery / Autostart</string>
+    <string name="setup_next_oem">Next: Battery</string>
 
     <string name="setup_oem_title">Keep it running</string>
     <string name="setup_oem_detected_badge">%1$s detected</string>
-    <string name="setup_oem_intro_recognized">%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please allow these three things — strongly recommended.</string>
-    <string name="setup_oem_intro_generic">Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please allow unrestricted battery and background activity — strongly recommended.</string>
+    <string name="setup_oem_intro_recognized">%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.</string>
+    <string name="setup_oem_intro_generic">Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.</string>
     <string name="setup_oem_battery_title">Ignore battery optimizations</string>
     <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted. Tapping opens the system dialog.</string>
-    <string name="setup_oem_autostart_title">Autostart</string>
-    <string name="setup_oem_autostart_honor">Settings → Apps → App launch → Focus Harbor → Manage manually → Autostart on.</string>
-    <string name="setup_oem_autostart_xiaomi">Settings → Apps → Permissions → Autostart → Focus Harbor on.</string>
-    <string name="setup_oem_autostart_oppo">Phone Manager → Privacy Permissions → Startup Manager → Focus Harbor on.</string>
-    <string name="setup_oem_autostart_vivo">i Manager → App manager → Autostart → Focus Harbor on.</string>
-    <string name="setup_oem_autostart_generic">Settings → Apps → Focus Harbor → Allow automatic startup / background launch.</string>
-    <string name="setup_oem_bgrun_title">Background running / activity</string>
-    <string name="setup_oem_bgrun_honor">Same screen → Run in background on, Secondary launch on.</string>
-    <string name="setup_oem_bgrun_samsung">Settings → Apps → Focus Harbor → Battery → Unrestricted; remove Focus Harbor from Sleeping apps.</string>
-    <string name="setup_oem_bgrun_generic">Settings → Apps → Focus Harbor → Battery / App launch → Allow background activity.</string>
-    <string name="setup_next_verification">Next: Verification</string>
-    <string name="setup_oem_note">Generic instructions are shown on unrecognized devices; this step never blocks the flow on its own.</string>
+    <string name="setup_oem_open_first_hint">Tap Open first — Next unlocks afterwards. Cancel in the dialog is fine.</string>
 
     <string name="setup_verify_desc">We check the three things Main Protection depends on. Nothing is enabled until all of them pass.</string>
     <string name="setup_badge_verified">Verified</string>

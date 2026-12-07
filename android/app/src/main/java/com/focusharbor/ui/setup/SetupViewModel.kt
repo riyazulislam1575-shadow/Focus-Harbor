@@ -31,11 +31,13 @@ data class SetupUiState(
     val oemGuide: OemGuideSpec = OemBatteryGuide.detectOemProfile("", ""),
     val guardMessageStep: Int? = null,
     val visitedSettingsSteps: Set<Int> = emptySet(),
+    val batteryPromptOpened: Boolean = false,
 ) {
     val canAdvanceCurrentStep: Boolean
         get() = SetupFlowRules.canAdvanceFromStep(
             step = currentStep,
             environment = environment,
+            batteryPromptOpened = batteryPromptOpened,
         )
 
     val firstFailingStep: Int?
@@ -64,12 +66,13 @@ object SetupFlowRules {
     fun canAdvanceFromStep(
         step: Int,
         environment: ProtectionEnvironmentStatus,
+        batteryPromptOpened: Boolean = true,
     ): Boolean = when (step) {
         STEP_TUTORIAL -> true
         STEP_PRIVATE_DNS -> environment.isPrivateDnsValid
         STEP_OVERLAY -> environment.displayOverOtherAppsGranted
         STEP_ACCESSIBILITY -> environment.isAccessibilityOperational
-        STEP_OEM_BATTERY -> true
+        STEP_OEM_BATTERY -> batteryPromptOpened
         STEP_VERIFICATION -> environment.allVerificationChecksPass
         STEP_ENABLE -> environment.allVerificationChecksPass
         else -> false
@@ -139,6 +142,7 @@ class SetupViewModel(
     )
     private val oemGuideFlow = MutableStateFlow(initialOemGuide)
     private val guardStepFlow = MutableStateFlow<Int?>(null)
+    private val batteryPromptOpenedFlow = MutableStateFlow(false)
 
     val uiState: StateFlow<SetupUiState> = combine(
         preferencesRepository.preferencesFlow,
@@ -146,7 +150,8 @@ class SetupViewModel(
         oemGuideFlow,
         guardStepFlow,
         visitedSettingsStepsFlow,
-    ) { prefs, env, oem, guardStep, visitedSteps ->
+        batteryPromptOpenedFlow,
+    ) { prefs, env, oem, guardStep, visitedSteps, batteryOpened ->
         SetupUiState(
             currentStep = prefs.setupStep.coerceIn(
                 SetupFlowRules.STEP_TUTORIAL,
@@ -157,6 +162,7 @@ class SetupViewModel(
             oemGuide = oem,
             guardMessageStep = guardStep,
             visitedSettingsSteps = visitedSteps,
+            batteryPromptOpened = batteryOpened,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -166,6 +172,10 @@ class SetupViewModel(
             visitedSettingsSteps = visitedSettingsStepsFlow.value,
         ),
     )
+
+    fun markBatteryPromptOpened() {
+        batteryPromptOpenedFlow.value = true
+    }
 
     fun refreshEnvironment(context: Context) {
         oemGuideFlow.value = OemBatteryGuide.detectCurrentDevice()

@@ -75,26 +75,15 @@
     <string name="setup_acc_not_granted">দেওয়া হয়নি</string>
     <string name="setup_badge_active">চালু</string>
     <string name="setup_acc_grant_btn">Accessibility দিন</string>
-    <string name="setup_next_oem">পরের ধাপ: ব্যাটারি / অটোস্টার্ট</string>
+    <string name="setup_next_oem">পরের ধাপ: ব্যাটারি</string>
 
     <string name="setup_oem_title">চালু রাখুন</string>
     <string name="setup_oem_detected_badge">%1$s শনাক্ত</string>
-    <string name="setup_oem_intro_recognized">%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই এই তিনটি অনুমতি দিন — খুব জরুরি।</string>
-    <string name="setup_oem_intro_generic">কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই আনরেস্ট্রিক্টেড ব্যাটারি ও ব্যাকগ্রাউন্ড চলা চালু করুন — খুব জরুরি।</string>
+    <string name="setup_oem_intro_recognized">%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।</string>
+    <string name="setup_oem_intro_generic">কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।</string>
     <string name="setup_oem_battery_title">ব্যাটারি সাশ্রয় এড়িয়ে যান</string>
     <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted। ট্যাপ করলে সিস্টেম ডায়ালগ খুলবে।</string>
-    <string name="setup_oem_autostart_title">অটোস্টার্ট</string>
-    <string name="setup_oem_autostart_honor">Settings → Apps → App launch → Focus Harbor → Manage manually → Autostart চালু।</string>
-    <string name="setup_oem_autostart_xiaomi">Settings → Apps → Permissions → Autostart → Focus Harbor চালু।</string>
-    <string name="setup_oem_autostart_oppo">Phone Manager → Privacy Permissions → Startup Manager → Focus Harbor চালু।</string>
-    <string name="setup_oem_autostart_vivo">i Manager → App manager → Autostart → Focus Harbor চালু।</string>
-    <string name="setup_oem_autostart_generic">Settings → Apps → Focus Harbor → স্বয়ংক্রিয় স্টার্টআপ / ব্যাকগ্রাউন্ড লঞ্চ চালু করুন।</string>
-    <string name="setup_oem_bgrun_title">ব্যাকগ্রাউন্ডে চলা / অ্যাক্টিভিটি</string>
-    <string name="setup_oem_bgrun_honor">একই স্ক্রিন → Background running চালু, Secondary launch চালু।</string>
-    <string name="setup_oem_bgrun_samsung">Settings → Apps → Focus Harbor → Battery → Unrestricted; Sleeping apps থেকে Focus Harbor সরান।</string>
-    <string name="setup_oem_bgrun_generic">Settings → Apps → Focus Harbor → Battery / App launch → ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু রাখুন।</string>
-    <string name="setup_next_verification">পরের ধাপ: যাচাই</string>
-    <string name="setup_oem_note">অচেনা ফোনে সাধারণ নির্দেশনা দেখানো হয়; এই ধাপ নিজে কখনো সেটআপ আটকে রাখে না।</string>
+    <string name="setup_oem_open_first_hint">আগে Open চাপুন — এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই.</string>
 
     <string name="setup_verify_desc">Main Protection যে তিনটি জিনিসের উপর নির্ভর করে, সেগুলো যাচাই করা হয়। তিনটিই ঠিক না হওয়া পর্যন্ত কিছুই চালু হয় না।</string>
     <string name="setup_badge_verified">যাচাই হয়েছে</string>
