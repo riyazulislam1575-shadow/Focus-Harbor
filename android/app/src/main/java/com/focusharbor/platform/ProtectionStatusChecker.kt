@@ -1,12 +1,15 @@
 package com.focusharbor.platform
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import com.focusharbor.data.repository.PrototypeDefaults
@@ -20,6 +23,7 @@ data class ProtectionEnvironmentStatus(
     val accessibilityGranted: Boolean,
     val accessibilityRunning: Boolean,
     val ignoringBatteryOptimizations: Boolean,
+    val usageAccessGranted: Boolean = false,
 ) {
     val isPrivateDnsValid: Boolean
         get() = ProtectionStatusChecker.isExpectedAdGuardDns(privateDnsActive, privateDnsHostname)
@@ -27,12 +31,17 @@ data class ProtectionEnvironmentStatus(
     val isAccessibilityOperational: Boolean
         get() = accessibilityGranted && accessibilityRunning
 
+    /**
+     * Setup & Main Protection verification depends ONLY on Private DNS, Display over apps, and
+     * Accessibility (`02_AppFlow.md` §1, §2h). Usage Access is never part of this gate.
+     */
     val allVerificationChecksPass: Boolean
         get() = isPrivateDnsValid && displayOverOtherAppsGranted && isAccessibilityOperational
 }
 
 /**
- * Reads genuine Android OS states for Main Protection verification (`02_AppFlow.md` §1, `04_TRD.md` §2).
+ * Reads genuine Android OS states for Main Protection verification and optional stats
+ * (`02_AppFlow.md` §1, §2h, `04_TRD.md` §2).
  * Never fakes permission grants; exposes real OS Settings intents for each step.
  */
 object ProtectionStatusChecker {
@@ -52,6 +61,7 @@ object ProtectionStatusChecker {
 
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val ignoringBattery = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+        val usageAccess = isUsageAccessGranted(context)
 
         return ProtectionEnvironmentStatus(
             privateDnsActive = privateDnsActive,
@@ -61,6 +71,7 @@ object ProtectionStatusChecker {
             accessibilityGranted = accessibilityGranted,
             accessibilityRunning = accessibilityRunning,
             ignoringBatteryOptimizations = ignoringBattery,
+            usageAccessGranted = usageAccess,
         )
     }
 
@@ -83,6 +94,27 @@ object ProtectionStatusChecker {
             ComponentName(serviceInfo.packageName, serviceInfo.name) == expectedComponent
         }
     }
+
+    /**
+     * Checks `PACKAGE_USAGE_STATS` app-op (`02_AppFlow.md` §2h).
+     * Never used in First-Time Setup verification or tamper monitoring.
+     */
+    fun isUsageAccessGranted(context: Context): Boolean = runCatching {
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
+            ?: return@runCatching false
+        val mode = appOps.unsafeCheckOpNoThrow(
+            AppOpsManager.OPSTR_GET_USAGE_STATS,
+            Process.myUid(),
+            context.packageName,
+        )
+        when (mode) {
+            AppOpsManager.MODE_ALLOWED -> true
+            AppOpsManager.MODE_DEFAULT ->
+                context.checkCallingOrSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) ==
+                    PackageManager.PERMISSION_GRANTED
+            else -> false
+        }
+    }.getOrDefault(false)
 
     fun openPrivateDnsSettings(context: Context) {
         val candidates = listOf(
@@ -108,6 +140,19 @@ object ProtectionStatusChecker {
     fun openAccessibilitySettings(context: Context) {
         val candidates = listOf(
             Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        launchFirstResolvable(context, candidates)
+    }
+
+    fun openUsageAccessSettings(context: Context) {
+        val candidates = listOf(
+            Intent(
+                Settings.ACTION_USAGE_ACCESS_SETTINGS,
+                Uri.parse("package:${context.packageName}"),
+            ),
+            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
+            appDetailsIntent(context),
             Intent(Settings.ACTION_SETTINGS),
         )
         launchFirstResolvable(context, candidates)

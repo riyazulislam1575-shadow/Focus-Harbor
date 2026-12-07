@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,20 +54,32 @@ import androidx.navigation.compose.rememberNavController
 import com.focusharbor.R
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.platform.AccessibilityGateState
+import com.focusharbor.platform.DailyUsageBreakdown
+import com.focusharbor.platform.HomeUsageSummary
 import com.focusharbor.platform.ProtectionEnvironmentStatus
 import com.focusharbor.platform.ProtectionMonitor
+import com.focusharbor.platform.ProtectionStatusChecker
 import com.focusharbor.platform.ProtectionToggleAction
 import com.focusharbor.platform.TamperCause
+import com.focusharbor.platform.UsageStatsReader
+import com.focusharbor.ui.components.AccessibilityRevokedBanner
+import com.focusharbor.ui.health.ProtectionHealthRouteScreen
+import com.focusharbor.ui.home.HomeHeroStatRow
 import com.focusharbor.ui.home.HomeProtectionSection
+import com.focusharbor.ui.home.UsageAccessRationaleDialog
 import com.focusharbor.ui.navigation.FocusHarborBottomBar
 import com.focusharbor.ui.navigation.FocusHarborRoutes
 import com.focusharbor.ui.navigation.FocusHarborTab
+import com.focusharbor.ui.reports.ReportsRouteScreen
 import com.focusharbor.ui.setup.SetupFlowRules
 import com.focusharbor.ui.setup.SetupScreen
 import com.focusharbor.ui.setup.SetupViewModel
 import com.focusharbor.ui.theme.FocusHarborTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Root Compose shell (`06_Plan.md` Task 1.5–1.7):
@@ -92,9 +107,41 @@ fun FocusHarborApp(
     val environment by protectionMonitor.environmentFlow.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
 
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var toastToken by remember { mutableStateOf(0) }
+    var showUsageRationaleDialog by remember { mutableStateOf(false) }
+    var usageRefreshTick by remember { mutableStateOf(0) }
+    var heroUsageSummary by remember {
+        mutableStateOf(
+            UsageStatsReader.computeHeroUsageSummary(
+                usageAccessGranted = environment.usageAccessGranted,
+                todaySeconds = 0L,
+                yesterdaySeconds = 0L,
+                timeSavedTodaySeconds = 0L,
+                hasAnyRecordedUsage = false,
+            ),
+        )
+    }
+    var dailyUsageBreakdown by remember {
+        mutableStateOf(
+            DailyUsageBreakdown(
+                usageAccessGranted = environment.usageAccessGranted,
+                todayTotalSeconds = 0L,
+                yesterdayTotalSeconds = 0L,
+                topApps = emptyList(),
+            ),
+        )
+    }
+
+    LaunchedEffect(environment.usageAccessGranted, usageRefreshTick) {
+        val (hero, breakdown) = withContext(Dispatchers.IO) {
+            UsageStatsReader.readTodayAndYesterdayUsage(context = context)
+        }
+        heroUsageSummary = hero
+        dailyUsageBreakdown = breakdown
+    }
 
     fun showCapsuleToast(message: String) {
         toastMessage = message
@@ -129,6 +176,7 @@ fun FocusHarborApp(
             if (event == Lifecycle.Event.ON_RESUME) {
                 coroutineScope.launch {
                     protectionMonitor.checkNow()
+                    usageRefreshTick += 1
                 }
             }
         }
@@ -141,6 +189,8 @@ fun FocusHarborApp(
     val guardToastText = stringResource(R.string.setup_enable_guard_error)
     val protectionOnToastText = stringResource(R.string.prot_card_title_on)
     val pausePendingToastText = stringResource(R.string.toast_pause_pending)
+    val recheckedToastText = stringResource(R.string.toast_rechecked_now)
+    val repairToastText = stringResource(R.string.toast_repair_rechecked)
 
     fun openSetupAt(step: Int, recordedTamper: TamperCause? = null) {
         coroutineScope.launch {
@@ -233,10 +283,48 @@ fun FocusHarborApp(
                         bottomContentPadding = if (showBottomBar) contentBottomPadding else 28.dp,
                     )
                 }
+                composable(FocusHarborRoutes.ROUTE_HEALTH) {
+                    ProtectionHealthRouteScreen(
+                        protectionEnabled = preferences.protectionEnabled,
+                        environment = environment,
+                        contentBottomPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onRecheck = {
+                            coroutineScope.launch {
+                                protectionMonitor.checkNow()
+                                showCapsuleToast(recheckedToastText)
+                            }
+                        },
+                        onRepairAccessibility = {
+                            coroutineScope.launch {
+                                showCapsuleToast(repairToastText)
+                                delay(700)
+                                protectionMonitor.checkNow()
+                            }
+                        },
+                        onOpenSetupStep = { step -> openSetupAt(step) },
+                    )
+                }
+                composable(FocusHarborRoutes.ROUTE_REPORTS) {
+                    ReportsRouteScreen(
+                        summary = heroUsageSummary,
+                        breakdown = dailyUsageBreakdown,
+                        contentPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onRequestUsageAccess = { showUsageRationaleDialog = true },
+                    )
+                }
                 composable(FocusHarborTab.HOME.route) {
                     HomeTabDestinationHost(
                         preferences = preferences,
                         environment = environment,
+                        usageSummary = heroUsageSummary,
+                        onRequestUsageAccess = { showUsageRationaleDialog = true },
+                        onOpenReports = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_REPORTS) {
+                                launchSingleTop = true
+                            }
+                        },
                         onToggleProtection = ::handleProtectionCardToggle,
                         onClickDnsStatus = {
                             openSetupAt(SetupFlowRules.STEP_PRIVATE_DNS)
@@ -253,20 +341,28 @@ fun FocusHarborApp(
                                 openSetupAt(SetupFlowRules.STEP_VERIFICATION)
                             }
                         },
-                        onFixTamper = { cause ->
-                            val step = when (cause) {
-                                TamperCause.DNS -> SetupFlowRules.STEP_PRIVATE_DNS
-                                TamperCause.DISPLAY -> SetupFlowRules.STEP_OVERLAY
-                                TamperCause.ACCESSIBILITY -> SetupFlowRules.STEP_ACCESSIBILITY
+                        onFixTamper = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_HEALTH) {
+                                launchSingleTop = true
                             }
-                            openSetupAt(step)
                         },
                         contentPadding = contentInsets,
                     )
                 }
                 composable(FocusHarborTab.FOCUS.route) {
-                    StandardTabDestinationHost(
-                        title = stringResource(R.string.screen_focus_hub),
+                    FocusTabDestinationHost(
+                        environment = environment,
+                        onFixAccessibility = { gate ->
+                            when (gate) {
+                                AccessibilityGateState.PERMISSION_REVOKED ->
+                                    openSetupAt(SetupFlowRules.STEP_ACCESSIBILITY)
+                                AccessibilityGateState.SERVICE_STOPPED ->
+                                    navController.navigate(FocusHarborRoutes.ROUTE_HEALTH) {
+                                        launchSingleTop = true
+                                    }
+                                AccessibilityGateState.OPERATIONAL -> Unit
+                            }
+                        },
                         contentPadding = contentInsets,
                     )
                 }
@@ -344,6 +440,15 @@ fun FocusHarborApp(
                     )
                 }
             }
+            if (showUsageRationaleDialog) {
+                UsageAccessRationaleDialog(
+                    onOpenSettings = {
+                        showUsageRationaleDialog = false
+                        ProtectionStatusChecker.openUsageAccessSettings(context)
+                    },
+                    onDismiss = { showUsageRationaleDialog = false },
+                )
+            }
         }
     }
 }
@@ -352,17 +457,29 @@ fun FocusHarborApp(
 private fun HomeTabDestinationHost(
     preferences: AppPreferencesEntity,
     environment: ProtectionEnvironmentStatus,
+    usageSummary: HomeUsageSummary,
+    onRequestUsageAccess: () -> Unit,
+    onOpenReports: () -> Unit,
     onToggleProtection: () -> Unit,
     onClickDnsStatus: () -> Unit,
     onClickPermissionsStatus: () -> Unit,
     onFixTamper: (TamperCause) -> Unit,
     contentPadding: PaddingValues,
 ) {
+    val tamperCause = TamperCause.fromFlag(preferences.dnsTamperFlag)
+    val bannerVisible = tamperCause != null && !preferences.protectionEnabled
+    val scrollModifier = if (bannerVisible) {
+        Modifier.verticalScroll(rememberScrollState())
+    } else {
+        Modifier
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
+            .then(scrollModifier)
             .padding(contentPadding)
             .padding(top = 12.dp),
     ) {
@@ -377,15 +494,49 @@ private fun HomeTabDestinationHost(
             style = FocusHarborTheme.typography.tagline,
             color = FocusHarborTheme.colors.secondaryText,
         )
+        Spacer(modifier = Modifier.height(12.dp))
+        HomeHeroStatRow(
+            summary = usageSummary,
+            onRequestUsageAccess = onRequestUsageAccess,
+            onOpenReports = onOpenReports,
+        )
         Spacer(modifier = Modifier.height(16.dp))
         HomeProtectionSection(
             protectionEnabled = preferences.protectionEnabled,
-            tamperCause = TamperCause.fromFlag(preferences.dnsTamperFlag),
+            tamperCause = tamperCause,
             environment = environment,
             onToggleProtection = onToggleProtection,
             onClickDnsStatus = onClickDnsStatus,
             onClickPermissionsStatus = onClickPermissionsStatus,
             onFixTamper = onFixTamper,
+        )
+    }
+}
+
+@Composable
+private fun FocusTabDestinationHost(
+    environment: ProtectionEnvironmentStatus,
+    onFixAccessibility: (AccessibilityGateState) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(contentPadding)
+            .padding(top = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.screen_focus_hub),
+            style = FocusHarborTheme.typography.h2,
+            color = FocusHarborTheme.colors.primaryText,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        AccessibilityRevokedBanner(
+            environment = environment,
+            onFixAction = onFixAccessibility,
         )
     }
 }

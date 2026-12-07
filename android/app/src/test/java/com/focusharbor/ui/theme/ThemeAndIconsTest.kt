@@ -95,8 +95,10 @@ class ThemeAndIconsTest {
     @Test
     fun allFeatureAndWaveSoundIconsExistInBundledRegistry() {
         val keys = FocusHarborIcons.allKeys()
-        // 174 assignments in prototype/parts/icons.js minus 2 overwritten duplicates (users, camera) = 172 unique runtime keys, 0 unparseable.
-        assertEquals(172, keys.size)
+        // 172 prototype unique glyphs + vertical-video (D-115) + arrow-down-to-line (D-113) = 174 total keys.
+        assertEquals(174, keys.size)
+        assertEquals("vertical-video", FocusHarborIcons.REELS_SHORTS)
+        assertEquals("arrow-down-to-line", FocusHarborIcons.WAVE_QURAN_DOWNLOAD)
 
         val featureIcons = listOf(
             FocusHarborIcons.NAV_HOME,
@@ -133,6 +135,9 @@ class ThemeAndIconsTest {
             FocusHarborIcons.SETUP_DNS,
             FocusHarborIcons.SETUP_OVERLAY,
             FocusHarborIcons.SETUP_ACCESSIBILITY,
+            FocusHarborIcons.TRENDING_DOWN,
+            FocusHarborIcons.TRENDING_UP,
+            FocusHarborIcons.WAVE_QURAN_DOWNLOAD,
         )
         featureIcons.forEach { key ->
             assertTrue("Missing feature icon key: $key", key in keys)

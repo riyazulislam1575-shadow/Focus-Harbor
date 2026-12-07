@@ -3,18 +3,70 @@ package com.focusharbor.service.accessibility
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
+import com.focusharbor.FocusHarborApplication
+import com.focusharbor.data.db.entity.AppPreferencesEntity
+import com.focusharbor.platform.AccessibilityBlockingGuard
+import com.focusharbor.platform.BlockingGateDecision
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
+/**
+ * Accessibility service backbone with Task 1.8 fail-safe enforcement:
+ * - Tracks live bind/connection state (`isConnected`) for `ProtectionStatusChecker` and `ProtectionMonitor`.
+ * - Before evaluating any future Phase 2 blocker/scroll trigger, consults [AccessibilityBlockingGuard];
+ *   if Accessibility permission is revoked or the service was stopped, blocking strictly no-ops.
+ */
 class FocusAccessibilityService : AccessibilityService() {
+
+    private var serviceScope: CoroutineScope? = null
+    private var prefsCollectorJob: Job? = null
+
+    @Volatile
+    private var latestPreferences: AppPreferencesEntity? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         _isConnected.value = true
+
+        val app = applicationContext as? FocusHarborApplication ?: return
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO).also { serviceScope = it }
+        prefsCollectorJob = scope.launch {
+            app.appPreferencesRepository.preferencesFlow.collect { prefs ->
+                latestPreferences = prefs
+            }
+        }
+        scope.launch {
+            app.protectionMonitor.checkNow()
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null) return
+        val targetPackage = event.packageName?.toString() ?: return
+        if (targetPackage == packageName) return
+
+        val app = applicationContext as? FocusHarborApplication ?: return
+        val env = app.protectionMonitor.environmentFlow.value
+        val prefs = latestPreferences ?: return
+
+        val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
+            protectionEnabled = prefs.protectionEnabled,
+            env = env,
+            isPaused = false,
+            packageName = targetPackage,
+        )
+        if (gate !is BlockingGateDecision.Enforce) {
+            // Fail-safe no-op whenever permission is revoked, service is disconnected, or Protection is off.
+            return
+        }
+
         // TODO(Task 2.1): Foreground app, Reels & Shorts, Stories, Mindful Scroll, and NSFW triggers.
     }
 
@@ -24,12 +76,22 @@ class FocusAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         _isConnected.value = false
+        clearRuntimeScope()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         _isConnected.value = false
+        clearRuntimeScope()
         super.onDestroy()
+    }
+
+    private fun clearRuntimeScope() {
+        prefsCollectorJob?.cancel()
+        prefsCollectorJob = null
+        serviceScope?.cancel()
+        serviceScope = null
+        latestPreferences = null
     }
 
     companion object {

@@ -131,4 +131,65 @@
     <string name="tamper_reason_accessibility">Accessibility service not running</string>
     <string name="tamper_reason_display">Display-over permission revoked</string>
     <string name="toast_pause_pending">Pause protection</string>
+
+    <!-- Accessibility fail-safe banner & Protection Health route (Task 1.8, 02_AppFlow.md §15 & §20) -->
+    <string name="banner_blocking_not_working_title">Blocking is not working.</string>
+    <string name="banner_acc_revoked_body">The Accessibility service isn\'t running — rules are saved but not enforced.</string>
+    <string name="banner_acc_stopped_body">Granted, but the system stopped it — blocking is not enforced until it runs again.</string>
+    <string name="action_fix_in_setup">Fix in setup</string>
+
+    <string name="health_title">Protection Health</string>
+    <string name="health_tier_healthy">Healthy</string>
+    <string name="health_tier_attention">Needs attention</string>
+    <string name="health_tier_error">Error</string>
+    <string name="health_summary_ok">Every required component is working</string>
+    <string name="health_summary_issues">%1$d core component(s) need attention</string>
+    <string name="health_recheck">Re-check now</string>
+    <string name="toast_rechecked_now">Re-checked just now</string>
+    <string name="health_main_protection">Main Protection</string>
+    <string name="health_main_on_sub">All required components working together</string>
+    <string name="health_main_off_sub">Off</string>
+    <string name="health_overlay_sub">Hard-lock screen and overlays</string>
+    <string name="health_acc_stopped_title">Accessibility Service — Service Not Running</string>
+    <string name="health_acc_repair_body">Granted, but the system stopped it (often the OEM battery policy). Repair re-registers Focus Harbor\'s own listeners and clears stuck state — it can\'t change an Android permission or your phone\'s battery settings.</string>
+    <string name="health_repair">Repair</string>
+    <string name="toast_repair_rechecked">Listeners re-registered · re-checking…</string>
+    <string name="health_badge_inactive">Inactive</string>
+
+    <!-- Usage Access lazy request, Hero Stat Row & Reports usage prompt (Task 1.8a, 02_AppFlow.md §2h & §13) -->
+    <string name="hero_screen_time">Screen time</string>
+    <string name="hero_enable_usage_access">Enable Usage Access to see this ›</string>
+    <string name="hero_first_day">Your first day — stats appear as you use apps</string>
+    <string name="hero_no_usage_yesterday">No usage yesterday</string>
+    <string name="hero_vs_yesterday">vs yesterday</string>
+    <string name="hero_time_saved">Time saved</string>
+    <string name="hero_today">today</string>
+    <string name="usage_dialog_title">Usage Access</string>
+    <string name="usage_dialog_body">Screen time, daily app usage, Reports · requested lazily on Home</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="reports_title">Productivity Overview</string>
+    <string name="reports_daily_app_usage">Per-app usage</string>
+    <string name="reports_empty_period">No activity yet in this period.</string>
+
+    <!-- strings/strings-docs-only.json (20 Android-only pairs: D-113 Quran offline downloads, D-114 Data & Storage, My Audio error) -->
+    <string name="quran_download">Download</string>
+    <string name="quran_downloading">Downloading · %1$d %%</string>
+    <string name="quran_downloaded">Downloaded</string>
+    <string name="quran_download_done_toast">Surah downloaded · %1$s</string>
+    <string name="quran_download_failed_toast">Download failed. Check your connection and try again.</string>
+    <string name="quran_source_live">Live stream</string>
+    <string name="quran_source_offline">Offline</string>
+    <string name="quran_offline_empty">No surah downloaded yet. Download one from the Live stream list.</string>
+    <string name="quran_offline_remove">Remove</string>
+    <string name="quran_offline_remove_confirm">Remove this downloaded surah? %1$s (%2$s)</string>
+    <string name="quran_offline_removed_toast">Removed</string>
+    <string name="storage_quran_row">Quran audio</string>
+    <string name="storage_quran_row_sub">Downloaded surahs · %1$d files</string>
+    <string name="storage_quran_none">None</string>
+    <string name="storage_clear_quran">Clear Quran audio</string>
+    <string name="storage_clear_quran_confirm_title">Clear Quran audio?</string>
+    <string name="storage_clear_quran_confirm_body">All downloaded surahs (%1$s) are removed. Settings, profiles, study log, mixes and pause history stay.</string>
+    <string name="storage_clear_quran_toast">Quran audio cleared</string>
+    <string name="storage_clear_cache_hint">Temporary files only — downloaded Quran audio stays.</string>
+    <string name="my_audio_play_error_toast">This audio file could not be played.</string>
 </resources>

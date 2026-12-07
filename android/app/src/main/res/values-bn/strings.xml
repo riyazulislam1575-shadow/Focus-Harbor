@@ -131,4 +131,65 @@
     <string name="tamper_reason_accessibility">Accessibility সার্ভিস চলছে না</string>
     <string name="tamper_reason_display">অন্য অ্যাপের উপরে দেখানোর পারমিশন বাতিল হয়েছে</string>
     <string name="toast_pause_pending">সুরক্ষা বিরতিতে দিন</string>
+
+    <!-- Accessibility fail-safe banner & Protection Health route (Task 1.8, 02_AppFlow.md §15 & §20) -->
+    <string name="banner_blocking_not_working_title">ব্লকিং এখন কাজ করছে না।</string>
+    <string name="banner_acc_revoked_body">Accessibility সার্ভিস চলছে না — নিয়মগুলো সেভ থাকে কিন্তু প্রয়োগ হয় না।</string>
+    <string name="banner_acc_stopped_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে — আবার চালু না হওয়া পর্যন্ত ব্লকিং প্রয়োগ হবে না।</string>
+    <string name="action_fix_in_setup">সেটআপ থেকে ঠিক করুন</string>
+
+    <string name="health_title">সুরক্ষার অবস্থা</string>
+    <string name="health_tier_healthy">সব ঠিক</string>
+    <string name="health_tier_attention">খেয়াল দরকার</string>
+    <string name="health_tier_error">ত্রুটি</string>
+    <string name="health_summary_ok">যা যা দরকার, সব ঠিকঠাক চলছে</string>
+    <string name="health_summary_issues">মূল %1$dটি অংশ ঠিক করা দরকার</string>
+    <string name="health_recheck">আবার যাচাই করুন</string>
+    <string name="toast_rechecked_now">এইমাত্র আবার যাচাই</string>
+    <string name="health_main_protection">মূল সুরক্ষা</string>
+    <string name="health_main_on_sub">দরকারি সব অংশ একসাথে কাজ করছে</string>
+    <string name="health_main_off_sub">বন্ধ</string>
+    <string name="health_overlay_sub">হার্ড-লক স্ক্রিন ও ওভারলে</string>
+    <string name="health_acc_stopped_title">Accessibility সার্ভিস — সার্ভিস চলছে না</string>
+    <string name="health_acc_repair_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে (প্রায়ই OEM ব্যাটারি নীতির কারণে)। মেরামত Focus Harbor-এর নিজস্ব লিসেনার আবার নিবন্ধন করে আটকে থাকা অবস্থা পরিষ্কার করে — এটি Android পারমিশন বা আপনার ফোনের ব্যাটারি সেটিংস বদলাতে পারে না।</string>
+    <string name="health_repair">মেরামত</string>
+    <string name="toast_repair_rechecked">লিসেনার আবার নিবন্ধিত · আবার যাচাই…</string>
+    <string name="health_badge_inactive">নিষ্ক্রিয়</string>
+
+    <!-- Usage Access lazy request, Hero Stat Row & Reports usage prompt (Task 1.8a, 02_AppFlow.md §2h & §13) -->
+    <string name="hero_screen_time">স্ক্রিন টাইম</string>
+    <string name="hero_enable_usage_access">এটি দেখতে Usage Access দিন ›</string>
+    <string name="hero_first_day">আপনার প্রথম দিন — অ্যাপ ব্যবহার করলে পরিসংখ্যান আসবে</string>
+    <string name="hero_no_usage_yesterday">গতকালের ব্যবহার নেই</string>
+    <string name="hero_vs_yesterday">গতকালের তুলনায়</string>
+    <string name="hero_time_saved">সময় সাশ্রয়</string>
+    <string name="hero_today">আজ</string>
+    <string name="usage_dialog_title">Usage Access</string>
+    <string name="usage_dialog_body">স্ক্রিন টাইম, দৈনিক অ্যাপ ব্যবহার, Reports · হোমে প্রয়োজনে চাওয়া হয়</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="reports_title">প্রোডাক্টিভিটি ওভারভিউ</string>
+    <string name="reports_daily_app_usage">অ্যাপভিত্তিক ব্যবহার</string>
+    <string name="reports_empty_period">এই সময়ে এখনো কোনো কার্যকলাপ নেই</string>
+
+    <!-- strings/strings-docs-only.json (20 Android-only pairs: D-113 Quran offline downloads, D-114 Data & Storage, My Audio error) -->
+    <string name="quran_download">ডাউনলোড</string>
+    <string name="quran_downloading">ডাউনলোড হচ্ছে · %1$d %%</string>
+    <string name="quran_downloaded">ডাউনলোড হয়েছে</string>
+    <string name="quran_download_done_toast">সুরাহ ডাউনলোড হয়েছে · %1$s</string>
+    <string name="quran_download_failed_toast">ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="quran_source_live">লাইভ স্ট্রিম</string>
+    <string name="quran_source_offline">অফলাইন</string>
+    <string name="quran_offline_empty">এখনো কোনো সুরাহ ডাউনলোড হয়নি। Live stream তালিকা থেকে একটি ডাউনলোড করুন।</string>
+    <string name="quran_offline_remove">সরানো</string>
+    <string name="quran_offline_remove_confirm">এই ডাউনলোড করা সুরাহ সরাবেন? %1$s (%2$s)</string>
+    <string name="quran_offline_removed_toast">সরানো হয়েছে</string>
+    <string name="storage_quran_row">কুরআন অডিও</string>
+    <string name="storage_quran_row_sub">ডাউনলোড করা সুরাহ · %1$dটি ফাইল</string>
+    <string name="storage_quran_none">নেই</string>
+    <string name="storage_clear_quran">কুরআন অডিও মুছুন</string>
+    <string name="storage_clear_quran_confirm_title">কুরআন অডিও মুছবেন?</string>
+    <string name="storage_clear_quran_confirm_body">ডাউনলোড করা সব সুরাহ (%1$s) মুছে যাবে। আপনার সেটিংস, প্রোফাইল, পড়ার হিসাব, মিক্স ও বিরতির ইতিহাস থাকবে।</string>
+    <string name="storage_clear_quran_toast">কুরআন অডিও মুছে ফেলা হয়েছে</string>
+    <string name="storage_clear_cache_hint">শুধু অস্থায়ী ফাইল — ডাউনলোড করা কুরআন অডিও থাকবে।</string>
+    <string name="my_audio_play_error_toast">এই অডিও ফাইলটি চালানো যায়নি।</string>
 </resources>

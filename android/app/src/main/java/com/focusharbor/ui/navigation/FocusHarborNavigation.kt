@@ -75,6 +75,8 @@ enum class FocusHarborTab(
 
 object FocusHarborRoutes {
     const val ROUTE_SETUP = "setup"
+    const val ROUTE_HEALTH = "health"
+    const val ROUTE_REPORTS = "reports"
     const val ROUTE_CLOCK = "clock"
     const val ROUTE_STUDY_SESSION = "session"
     const val ROUTE_LOCK_SCREEN = "lockscreen"
@@ -92,6 +94,8 @@ object FocusHarborRoutes {
         FocusHarborTab.WAVE.route to FocusHarborTab.WAVE,
         FocusHarborTab.SETTINGS.route to FocusHarborTab.SETTINGS,
         ROUTE_SETUP to FocusHarborTab.HOME,
+        ROUTE_HEALTH to FocusHarborTab.FOCUS,
+        ROUTE_REPORTS to FocusHarborTab.HOME,
     )
 
     fun tabForRoute(route: String?): FocusHarborTab =

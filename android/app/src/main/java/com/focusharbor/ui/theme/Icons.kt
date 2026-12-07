@@ -32,7 +32,7 @@ object FocusHarborIcons {
     // ---- Features & Hub (locked + human exceptions) ----
     const val FOCUS_PROFILE = "layers"
     const val FOCUS_PROFILE_CARD_CLOCK = "clock"
-    const val REELS_SHORTS = "tv-minimal-play"
+    const val REELS_SHORTS = "vertical-video" // D-115 human pick (option A); replaces tv-minimal-play
     const val APP_BLOCKER = "apps-off" // Tabler outline (locked D-106)
     const val CALM_SPACE = "mdi-sprout" // MDI filled (locked D-107)
     const val CALM_BREATHING = "wind"
@@ -60,11 +60,16 @@ object FocusHarborIcons {
     // ---- Shared actions, states & setup glyphs (`03_UI_Spec.md` §5.1) ----
     const val ACTION_BACK = "arrow-left"
     const val ACTION_CHECK = "check"
+    const val ACTION_RECHECK = "refresh-cw"
+    const val ACTION_EXTERNAL = "external-link"
     const val STATE_WARNING = "alert-triangle"
     const val STATUS_DNS_LOCK = "lock"
+    const val HEALTH = "heart-pulse"
     const val SETUP_DNS = "wifi"
     const val SETUP_OVERLAY = "monitor"
     const val SETUP_ACCESSIBILITY = "accessibility"
+    const val TRENDING_DOWN = "trending-down"
+    const val TRENDING_UP = "trending-up"
 
     // ---- Settings rows (`03_UI_Spec.md` §5.1) ----
     const val SETTINGS_PROTECTION_OVERVIEW = "shield-check"
@@ -95,6 +100,7 @@ object FocusHarborIcons {
     const val WAVE_PLAY_FILLED = "tb-player-play-filled"
     const val WAVE_PAUSE_FILLED = "tb-player-pause-filled"
     const val WAVE_QURAN_BADGE = "book"
+    const val WAVE_QURAN_DOWNLOAD = "arrow-down-to-line"
     const val WAVE_MY_AUDIO_BADGE = "music"
     const val WAVE_VOLUME = "volume"
 
