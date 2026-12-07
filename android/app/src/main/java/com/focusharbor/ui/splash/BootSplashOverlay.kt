@@ -146,7 +146,7 @@ private fun LogoWithSweep(elapsedMs: Float) {
                 val left = travelStart + (travelEnd - travelStart) * sweepProgress
 
                 withTransform({
-                    skew(degreesX = -14f, degreesY = 0f)
+                    rotate(degrees = 14f, pivot = center)
                 }) {
                     drawRect(
                         brush = Brush.horizontalGradient(
