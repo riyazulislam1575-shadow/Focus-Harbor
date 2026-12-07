@@ -851,7 +851,7 @@ private fun OemBatteryStepContent(
     Spacer(modifier = Modifier.height(16.dp))
 
     PrimarySetupButton(
-        text = stringResource(R.string.setup_next_oem),
+        text = stringResource(R.string.setup_next_verification),
         enabled = state.batteryPromptOpened,
         onClick = onNext,
         modifier = Modifier.fillMaxWidth(),

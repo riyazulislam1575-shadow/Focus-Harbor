@@ -76,6 +76,7 @@
     <string name="setup_badge_active">চালু</string>
     <string name="setup_acc_grant_btn">Accessibility দিন</string>
     <string name="setup_next_oem">পরের ধাপ: ব্যাটারি</string>
+    <string name="setup_next_verification">পরের ধাপ: যাচাই</string>
 
     <string name="setup_oem_title">চালু রাখুন</string>
     <string name="setup_oem_detected_badge">%1$s শনাক্ত</string>
@@ -83,7 +84,7 @@
     <string name="setup_oem_intro_generic">কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।</string>
     <string name="setup_oem_battery_title">ব্যাটারি সাশ্রয় এড়িয়ে যান</string>
     <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted। ট্যাপ করলে সিস্টেম ডায়ালগ খুলবে।</string>
-    <string name="setup_oem_open_first_hint">আগে Open চাপুন — এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই.</string>
+    <string name="setup_oem_open_first_hint">আগে Open চাপুন — এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই।</string>
 
     <string name="setup_verify_desc">Main Protection যে তিনটি জিনিসের উপর নির্ভর করে, সেগুলো যাচাই করা হয়। তিনটিই ঠিক না হওয়া পর্যন্ত কিছুই চালু হয় না।</string>
     <string name="setup_badge_verified">যাচাই হয়েছে</string>

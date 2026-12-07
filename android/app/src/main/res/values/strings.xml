@@ -76,6 +76,7 @@
     <string name="setup_badge_active">Active</string>
     <string name="setup_acc_grant_btn">Grant Accessibility</string>
     <string name="setup_next_oem">Next: Battery</string>
+    <string name="setup_next_verification">Next: Verification</string>
 
     <string name="setup_oem_title">Keep it running</string>
     <string name="setup_oem_detected_badge">%1$s detected</string>
