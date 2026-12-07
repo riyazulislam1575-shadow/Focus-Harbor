@@ -40,9 +40,10 @@ import kotlin.math.abs
 
 /**
  * Home Hero Stat Row (`views1.js` L93–101, `app.css` L255–257 & L282–292):
- * - Left box (flex 1.1): Screen time — shows real today figure + day-over-day trend pill when
- *   Usage Access is granted, or the inline `"Enable Usage Access to see this ›"` prompt when not.
- * - Right box (flex 1.0): Time saved today.
+ * - Equal two-column layout (`weight(1f)` / `weight(1f)`):
+ *   - Left box: Screen time — real today figure + day-over-day trend pill when Usage Access is
+ *     granted, or the inline `"Enable Usage Access to see this ›"` prompt when not.
+ *   - Right box: Time saved today.
  */
 @Composable
 fun HomeHeroStatRow(
@@ -75,7 +76,7 @@ fun HomeHeroStatRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
-                modifier = Modifier.weight(1.22f),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
@@ -101,7 +102,7 @@ fun HomeHeroStatRow(
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             text = UsageStatsReader.formatHoursMinutes(summary.todayScreenTimeSeconds),
@@ -123,7 +124,7 @@ fun HomeHeroStatRow(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(pillColor.copy(alpha = 0.16f))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    .padding(horizontal = 5.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
@@ -134,7 +135,7 @@ fun HomeHeroStatRow(
                                         FocusHarborIcons.TRENDING_UP
                                     },
                                     contentDescription = null,
-                                    size = 12.dp,
+                                    size = 11.dp,
                                     tint = pillColor,
                                 )
                                 Text(
@@ -185,7 +186,7 @@ fun HomeHeroStatRow(
             )
 
             Column(
-                modifier = Modifier.weight(0.95f),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
@@ -203,6 +204,7 @@ fun HomeHeroStatRow(
                     ),
                     color = colors.primaryText,
                     maxLines = 1,
+                    softWrap = false,
                 )
                 Text(
                     text = stringResource(R.string.hero_today),
