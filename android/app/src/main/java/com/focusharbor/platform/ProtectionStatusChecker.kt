@@ -96,13 +96,16 @@ object ProtectionStatusChecker {
     }
 
     /**
-     * Checks `PACKAGE_USAGE_STATS` app-op (`02_AppFlow.md` §2h).
-     * Never used in First-Time Setup verification or tamper monitoring.
+     * Checks Android Usage Access (`PACKAGE_USAGE_STATS` / `AppOpsManager.OPSTR_GET_USAGE_STATS`)
+     * for optional Home Screen Time & Daily App Usage (`02_AppFlow.md` §2b, §2h).
+     * Android has no dedicated `Settings.can*` public helper for Usage Access; API 36
+     * un-deprecated `checkOpNoThrow` and deprecated `unsafeCheckOpNoThrow`. Failures safely
+     * evaluate to `false` (unknown/not granted) and Usage Access is never used in Setup or tamper checks.
      */
     fun isUsageAccessGranted(context: Context): Boolean = runCatching {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
             ?: return@runCatching false
-        val mode = appOps.unsafeCheckOpNoThrow(
+        val mode = appOps.checkOpNoThrow(
             AppOpsManager.OPSTR_GET_USAGE_STATS,
             Process.myUid(),
             context.packageName,

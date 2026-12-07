@@ -6,10 +6,11 @@ import com.focusharbor.data.db.dao.AppPreferencesDao
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.repository.AppPreferencesRepository
 import com.focusharbor.ui.setup.SetupFlowRules
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -148,11 +149,6 @@ class TamperDetectionTest {
             statusInspector = { currentEnv },
         )
 
-        val emitted = mutableListOf<TamperCause>()
-        val collectJob = backgroundScope.launch {
-            emitted.add(monitor.tamperEvents.first())
-        }
-
         // Healthy initially
         monitor.checkNow()
         assertTrue(repo.getSnapshot().protectionEnabled)
@@ -160,12 +156,14 @@ class TamperDetectionTest {
 
         // User changes Private DNS -> immediately flips Protection OFF and persists tamper = "dns"
         currentEnv = currentEnv.copy(privateDnsHostname = "one.one.one.one")
+        val firstTamperEvent = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
+            monitor.tamperEvents.first()
+        }
         monitor.checkNow()
         val tampered = repo.getSnapshot()
         assertFalse(tampered.protectionEnabled)
         assertEquals("dns", tampered.dnsTamperFlag)
-        collectJob.join()
-        assertEquals(listOf(TamperCause.DNS), emitted)
+        assertEquals(TamperCause.DNS, firstTamperEvent.await())
 
         // User restores Private DNS outside the app / across restart -> MUST NOT silently resume!
         currentEnv = currentEnv.copy(privateDnsHostname = "family.adguard-dns.com")

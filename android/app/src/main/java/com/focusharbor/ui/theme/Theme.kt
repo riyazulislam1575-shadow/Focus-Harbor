@@ -233,7 +233,7 @@ fun FocusHarborTheme(
 
     val targetLocale = remember(language) {
         when (language) {
-            "bn" -> Locale("bn")
+            "bn" -> Locale.forLanguageTag("bn")
             "en" -> Locale.ENGLISH
             else -> Locale.getDefault()
         }
