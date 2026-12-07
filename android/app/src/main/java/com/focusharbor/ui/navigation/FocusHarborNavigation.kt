@@ -102,6 +102,17 @@ object FocusHarborRoutes {
         TAB_BY_ROUTE[route] ?: FocusHarborTab.HOME
 
     /**
+     * Returns `true` when tapping [targetTab] should pop sub-screens (e.g. `ROUTE_REPORTS`,
+     * `ROUTE_SETUP`, `ROUTE_HEALTH`) back to [targetTab]'s root instead of running a cross-tab
+     * `navigate(..., restoreState = true)` which would keep or restore the child route.
+     */
+    fun shouldPopCurrentTabToRoot(
+        selectedTab: FocusHarborTab,
+        currentRoute: String?,
+        targetTab: FocusHarborTab,
+    ): Boolean = selectedTab == targetTab && currentRoute != targetTab.route
+
+    /**
      * Per `03_UI_Spec.md` §4 and `02_AppFlow.md` §0: the bottom navigation bar hides only
      * on immersive Clock / Study session / Lock My Phone screens or full-screen block overlays.
      */

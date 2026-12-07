@@ -1,5 +1,6 @@
 package com.focusharbor.ui.setup
 
+import android.provider.Settings
 import com.focusharbor.platform.OemBatteryGuide
 import com.focusharbor.platform.OemFamily
 import com.focusharbor.platform.ProtectionEnvironmentStatus
@@ -89,5 +90,50 @@ class SetupFlowTest {
         assertNull(SetupFlowRules.firstFailingVerificationStep(allPassing))
         assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_VERIFICATION, allPassing, true))
         assertTrue(SetupFlowRules.canAdvanceFromStep(SetupFlowRules.STEP_ENABLE, allPassing, true))
+    }
+
+    @Test
+    fun restrictedSettingsHintShowsOnlyAfterFailedReturnPerStepAndHidesOnceGranted() {
+        val ungranted = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = false,
+            accessibilityGranted = false,
+            accessibilityRunning = false,
+            ignoringBatteryOptimizations = false,
+        )
+
+        // Never shown before the first settings visit
+        var visited = emptySet<Int>()
+        assertFalse(SetupUiState(environment = ungranted, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_OVERLAY))
+        assertFalse(SetupUiState(environment = ungranted, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY))
+        assertFalse(SetupUiState(environment = ungranted, visitedSettingsSteps = setOf(SetupFlowRules.STEP_PRIVATE_DNS)).shouldShowRestrictedHintFor(SetupFlowRules.STEP_PRIVATE_DNS))
+
+        // Visiting Display-over settings and returning without permission -> hint shows on Step 3 only
+        visited = SetupFlowRules.recordFailedSettingsReturn(visited, SetupFlowRules.STEP_OVERLAY, ungranted)
+        assertTrue(SetupUiState(environment = ungranted, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_OVERLAY))
+        assertFalse(SetupUiState(environment = ungranted, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY))
+
+        // Once Display-over permission is granted -> Step 3 hint hides immediately
+        val overlayGranted = ungranted.copy(displayOverOtherAppsGranted = true)
+        assertFalse(SetupUiState(environment = overlayGranted, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_OVERLAY))
+
+        // Returning from Accessibility settings WITH permission already granted does not trigger hint
+        val accGrantedOnly = overlayGranted.copy(accessibilityGranted = true)
+        visited = SetupFlowRules.recordFailedSettingsReturn(visited, SetupFlowRules.STEP_ACCESSIBILITY, accGrantedOnly)
+        assertFalse(SetupUiState(environment = accGrantedOnly, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY))
+
+        // Returning from Accessibility settings WITHOUT permission shows Step 4 hint, then hides once granted
+        visited = SetupFlowRules.recordFailedSettingsReturn(visited, SetupFlowRules.STEP_ACCESSIBILITY, overlayGranted)
+        assertTrue(SetupUiState(environment = overlayGranted, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY))
+        assertFalse(SetupUiState(environment = accGrantedOnly, visitedSettingsSteps = visited).shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY))
+    }
+
+    @Test
+    fun appInfoIntentSpecUsesApplicationDetailsSettingsWithPackageUri() {
+        val spec = ProtectionStatusChecker.appInfoIntentSpec("com.focusharbor")
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, spec.action)
+        assertEquals("package:com.focusharbor", spec.dataUriString)
     }
 }

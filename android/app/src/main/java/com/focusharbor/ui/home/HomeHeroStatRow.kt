@@ -70,12 +70,12 @@ fun HomeHeroStatRow(
                 .fillMaxWidth()
                 .heightIn(min = 76.dp)
                 .height(IntrinsicSize.Min)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
-                modifier = Modifier.weight(1.1f),
+                modifier = Modifier.weight(1.22f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
@@ -101,7 +101,7 @@ fun HomeHeroStatRow(
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Text(
                             text = UsageStatsReader.formatHoursMinutes(summary.todayScreenTimeSeconds),
@@ -113,6 +113,7 @@ fun HomeHeroStatRow(
                             ),
                             color = colors.primaryText,
                             maxLines = 1,
+                            softWrap = false,
                         )
                         val trend = summary.trendPercent
                         if (!summary.isFirstRun && trend != null) {
@@ -122,9 +123,9 @@ fun HomeHeroStatRow(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(pillColor.copy(alpha = 0.16f))
-                                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 FocusHarborIcon(
                                     key = if (improved) {
@@ -137,7 +138,7 @@ fun HomeHeroStatRow(
                                     tint = pillColor,
                                 )
                                 Text(
-                                    text = "${abs(trend)}%",
+                                    text = formatTrendPillLabel(trend),
                                     style = typography.tinyLabel.copy(
                                         fontFamily = typography.numericFamily,
                                         fontSize = 11.sp,
@@ -147,6 +148,7 @@ fun HomeHeroStatRow(
                                     ),
                                     color = pillColor,
                                     maxLines = 1,
+                                    softWrap = false,
                                 )
                             }
                         }
@@ -183,7 +185,7 @@ fun HomeHeroStatRow(
             )
 
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(0.95f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
@@ -271,3 +273,6 @@ fun UsageAccessRationaleDialog(
         },
     )
 }
+
+internal fun formatTrendPillLabel(trendPercent: Int): String = "${abs(trendPercent)}%"
+

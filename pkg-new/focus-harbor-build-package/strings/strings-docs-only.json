@@ -1,5 +1,5 @@
 {
- "_about": "EN ↔ BN pairs for the directives received after the hand-off package was built (08 rows D-112 – D-114; RECONCILIATION §6). The prototype does not contain these strings — the Bengali column is agent-written and needs the human's review before any store listing, exactly like the rest of the Bengali copy. Use them verbatim in values/ and values-bn/.",
+ "_about": "EN ↔ BN pairs for the directives received after the hand-off package was built (08 rows D-112 – D-116; RECONCILIATION §6). The prototype does not contain these strings — the Bengali column is agent-written and needs the human's review before any store listing, exactly like the rest of the Bengali copy. Use them verbatim in values/ and values-bn/.",
  "pairs": [
   {
    "id": "quran_download",
@@ -120,6 +120,24 @@
    "en": "This audio file could not be played.",
    "bn": "এই অডিও ফাইলটি চালানো যায়নি।",
    "where": "02 §10 My Audio — replaces the prototype's browser-worded error (prototypeOnly)"
+  },
+  {
+   "id": "setup_restricted_hint_title",
+   "en": "Toggle greyed out? \"Controlled by restricted setting\"",
+   "bn": "টগল ধূসর? \"Controlled by restricted setting\" লেখা আছে?",
+   "where": "02 §1 — title of the conditional hint card on the Display over apps and Accessibility setup steps (D-116)"
+  },
+  {
+   "id": "setup_restricted_hint_body",
+   "en": "Android blocks these permissions for apps installed from a file. Allow them once: App info → ⋮ (top right) → Allow restricted settings, then come back and switch the toggle on.",
+   "bn": "ফাইল থেকে ইনস্টল করা অ্যাপের এই পারমিশন Android আটকে রাখে। একবার অনুমতি দিন: App info → ⋮ (উপরে ডানে) → Allow restricted settings, তারপর ফিরে এসে টগল চালু করুন।",
+   "where": "02 §1 — body of the hint card"
+  },
+  {
+   "id": "setup_restricted_hint_action",
+   "en": "Open App info",
+   "bn": "App info খুলুন",
+   "where": "02 §1 — the hint card's button; opens Settings.ACTION_APPLICATION_DETAILS_SETTINGS for the app's package"
   }
  ]
 }

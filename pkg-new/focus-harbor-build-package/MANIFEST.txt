@@ -1,11 +1,11 @@
 FOCUS HARBOR — BUILD PACKAGE · MANIFEST (every file · bytes · SHA-256)
-Built 2026-12-01, last rebuilt 2026-12-07 (directives D-112 – D-115, the prototype-only clarification and the H-01 date correction applied) from the approved prototype index.html (SHA-256 a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f, 2,252,617 bytes = prototype/index.html).
+Built 2026-12-01, last rebuilt 2026-12-07 (directives D-112 – D-116, the prototype-only clarification and the H-01 date correction applied) from the approved prototype index.html (SHA-256 a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f, 2,252,617 bytes = prototype/index.html).
 Layout: 00_START_HERE.md · PROMPT_FOR_BUILDER_AI.md · RECONCILIATION.md · docs/ (clean) · docs-original-amended/ (backup) · reference/ · prototype/ · assets/ · strings/
 
 path                                                              bytes  sha-256                                                           role
 00_START_HERE.md                                                   7852  a6a9af795bcd441e37752feefa6c20cb9ee4fd115f0f4ce9e0eaf14d215a8812  package
 PROMPT_FOR_BUILDER_AI.md                                           6367  d8b6224cec178477f9bdf71b45cff2c3b1ad1c2ecbf29bcb590d0be7720a9215  package
-RECONCILIATION.md                                                 21558  a349c886e85021a77171738038f89e2869b0ae5c37368cf93b2e26635b1982b7  package
+RECONCILIATION.md                                                 22441  052ab907619d29d8893abdc0bfda0d9fc73118a953c38802494ba64c2acaa705  package
 assets/logo/exports/adaptive-preview.png                          76095  598209d890cf974f07ce6197a51e793b0d92fb93c3ec056705fcc07f985cbf9d  logo
 assets/logo/exports/focus-harbor-adaptive-bg-324.png              33097  532d14fd87ec9e15a166d6623b443c89bc4164072fec2273be5d1499ae6fb582  logo
 assets/logo/exports/focus-harbor-adaptive-bg-432.png              55840  a96a0c3724683d4fbf1b44360c5d896a72d048065610151d37ba30422a7856e7  logo
@@ -129,13 +129,13 @@ docs-original-amended/08_DecisionLog.md                          270290  f8b6742
 docs-original-amended/09_PrivacyPolicy.md                         12401  c5129be3cc4212efc886eb8c666840036f9663cc91f065156dafa901a9cb6b1e  backup — the original doc, amended in place
 docs-original-amended/CLAUDE.md                                    5119  d34ad8e93ed38e9c808fa90e85a502ee950b8f8a4a6ed08b9a7aaf1287a790e6  backup — the original doc, amended in place
 docs/01_PRD.md                                                    30970  ef58820f8aa2965ca27415c381ad55e771040621b82153726884096b54bc1eec  clean final-state doc
-docs/02_AppFlow.md                                               128605  28535adb68548d741cf3ea14c97722b0aafeabfc1594ec92c6d93acc7ad3da9b  clean final-state doc
+docs/02_AppFlow.md                                               130150  5d132cd6b805d8d2ca0fa9de224f14da2a70053082a17ef11dfe7ccbf46e64dc  clean final-state doc
 docs/03_UI_Spec.md                                                49700  5fa22bf052df298678789f420953f74c99bf9ebcf5dceb97db5259dcce56c0ea  clean final-state doc
 docs/04_TRD.md                                                    17572  82be8e8e4945601e84e2b67ba90dc9f13275a51de2bad6e756dfbf50431ddf10  clean final-state doc
 docs/05_Schema.md                                                 30130  ca8faa0e68ae822b1df57eefa170e66246e9e21dda984cd01728ce0fbd3d375b  clean final-state doc
-docs/06_Plan.md                                                   19916  fe2ef8012b75473e80ee41f53e0ebaf96fab540d1ffc653410a2ecf4f843b3cd  clean final-state doc
+docs/06_Plan.md                                                   20001  de57fe283b8c32de98595d728346ed901a45c72929b5fe7d8a473385292bf5da  clean final-state doc
 docs/07_BugFixes.md                                               10687  62ece92c04eaf742d197fc5c8523851108eaacaf6bc4106065f1c4d21e4a249d  clean final-state doc
-docs/08_DecisionLog.md                                           275041  066c4fb5cdf20c271068325e51e491108c59ac6012cadeffaa54e5ee70a45509  clean final-state doc
+docs/08_DecisionLog.md                                           276121  c792f44c2d0b5f3bb48136d10c4329b30c2ac648698bbae744ba1de801bd9dde  clean final-state doc
 docs/09_PrivacyPolicy.md                                          14430  f975aac6a85c7d94689fcfbf4987603d976fc1634094f08d7b19d503cbba962b  clean final-state doc
 docs/10_Assets.md                                                  6084  2d75378e5920c766f675b900eb1a32f4232e7c8cecce820306906a3889b3cdd8  clean final-state doc
 docs/CLAUDE.md                                                     7987  c670e335ad88efa8c6a7230754e6a6b704f4e34e896d776e3f916fd7e4e73b0b  clean final-state doc
@@ -215,8 +215,8 @@ reference/icon-options/reels-shorts-options-1.svg                 19238  4ed89d3
 reference/icon-options/reels-shorts-options-2.svg                 19095  05e55c1ef46edfa8fa0e3aa2128b6f3ebdd256e7a48be6812cf790ff37c84c1a  Reels & Shorts icon options, sheet 2
 reference/photos-MANIFEST.txt                                     43084  a2e596d5cd45bf6be6c29b778e926f82258fc1ec73a3a3c12baf4c244601b2e3  reference
 reference/sound-sources.md                                        10759  84febc7ea7571272a5902a56771001ba3020c641a6c55ea272de6ed36cd2ede0  sound ↔ Moodist source map (licence tracker seed)
-strings/strings-docs-only.json                                     5013  f4baa717a6fb4a8d58c514f61209e1e8c44438d685983ed91a3b12846bde1a85  EN/BN pairs of the post-package directives D-112 – D-114 (not in the prototype)
+strings/strings-docs-only.json                                     6231  7991775ded821fa0042adf822ffd8a02cb9bffd6cd332be96f29a148e59df4f3  EN/BN pairs of the post-package directives D-112 – D-114 (not in the prototype)
 strings/strings.json                                             217428  c92b047e0b0c7f931b19cd6438ca80b0ce2813184b503e13dd4248887271141f  EN↔BN strings
 strings/strings.md                                               169185  63b3df9814cf23dd85b6f163475375e55e1dd2cb6e99d1f5a8114a1efdad6789  EN↔BN strings
 
-FILES: 215   BYTES: 22,814,460
+FILES: 215   BYTES: 22,819,271

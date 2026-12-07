@@ -171,7 +171,7 @@
     <string name="reports_daily_app_usage">অ্যাপভিত্তিক ব্যবহার</string>
     <string name="reports_empty_period">এই সময়ে এখনো কোনো কার্যকলাপ নেই</string>
 
-    <!-- strings/strings-docs-only.json (20 Android-only pairs: D-113 Quran offline downloads, D-114 Data & Storage, My Audio error) -->
+    <!-- strings/strings-docs-only.json (23 Android-only pairs: D-113 Quran offline downloads, D-114 Data & Storage, My Audio error, D-116 Restricted settings hint) -->
     <string name="quran_download">ডাউনলোড</string>
     <string name="quran_downloading">ডাউনলোড হচ্ছে · %1$d %%</string>
     <string name="quran_downloaded">ডাউনলোড হয়েছে</string>
@@ -192,4 +192,7 @@
     <string name="storage_clear_quran_toast">কুরআন অডিও মুছে ফেলা হয়েছে</string>
     <string name="storage_clear_cache_hint">শুধু অস্থায়ী ফাইল — ডাউনলোড করা কুরআন অডিও থাকবে।</string>
     <string name="my_audio_play_error_toast">এই অডিও ফাইলটি চালানো যায়নি।</string>
+    <string name="setup_restricted_hint_title">টগল ধূসর? \"Controlled by restricted setting\" লেখা আছে?</string>
+    <string name="setup_restricted_hint_body">ফাইল থেকে ইনস্টল করা অ্যাপের এই পারমিশন Android আটকে রাখে। একবার অনুমতি দিন: App info → ⋮ (উপরে ডানে) → Allow restricted settings, তারপর ফিরে এসে টগল চালু করুন।</string>
+    <string name="setup_restricted_hint_action">App info খুলুন</string>
 </resources>

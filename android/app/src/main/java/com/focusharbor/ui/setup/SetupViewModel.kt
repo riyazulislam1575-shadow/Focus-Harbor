@@ -31,6 +31,7 @@ data class SetupUiState(
     ),
     val oemGuide: OemGuideSpec = OemBatteryGuide.detectOemProfile("", ""),
     val guardMessageStep: Int? = null,
+    val visitedSettingsSteps: Set<Int> = emptySet(),
 ) {
     val canAdvanceCurrentStep: Boolean
         get() = SetupFlowRules.canAdvanceFromStep(
@@ -41,6 +42,13 @@ data class SetupUiState(
 
     val firstFailingStep: Int?
         get() = SetupFlowRules.firstFailingVerificationStep(environment)
+
+    fun shouldShowRestrictedHintFor(step: Int): Boolean =
+        SetupFlowRules.shouldShowRestrictedHint(
+            step = step,
+            hasVisitedSettingsForStep = step in visitedSettingsSteps,
+            environment = environment,
+        )
 }
 
 /**
@@ -80,12 +88,46 @@ object SetupFlowRules {
         !environment.isAccessibilityOperational -> STEP_ACCESSIBILITY
         else -> null
     }
+    /**
+     * D-116 (`02_AppFlow.md` §1): shows the sideloaded-install "Allow restricted settings" hint
+     * only on Display-over and Accessibility steps, only after returning from that step's system
+     * settings at least once during the session without the permission granted.
+     */
+    fun shouldShowRestrictedHint(
+        step: Int,
+        hasVisitedSettingsForStep: Boolean,
+        environment: ProtectionEnvironmentStatus,
+    ): Boolean {
+        if (!hasVisitedSettingsForStep) return false
+        return when (step) {
+            STEP_OVERLAY -> !environment.displayOverOtherAppsGranted
+            STEP_ACCESSIBILITY -> !environment.accessibilityGranted
+            else -> false
+        }
+    }
+
+    fun recordFailedSettingsReturn(
+        currentVisitedSteps: Set<Int>,
+        returnedStep: Int?,
+        environment: ProtectionEnvironmentStatus,
+    ): Set<Int> {
+        if (returnedStep == null) return currentVisitedSteps
+        val grantedOnReturn = when (returnedStep) {
+            STEP_OVERLAY -> environment.displayOverOtherAppsGranted
+            STEP_ACCESSIBILITY -> environment.accessibilityGranted
+            else -> return currentVisitedSteps
+        }
+        return if (!grantedOnReturn) currentVisitedSteps + returnedStep else currentVisitedSteps
+    }
 }
 
 class SetupViewModel(
     private val preferencesRepository: AppPreferencesRepository,
     initialOemGuide: OemGuideSpec = OemBatteryGuide.detectCurrentDevice(),
+    private val visitedSettingsStepsFlow: MutableStateFlow<Set<Int>> = MutableStateFlow(emptySet()),
 ) : ViewModel() {
+
+    private var pendingSettingsReturnStep: Int? = null
 
     private val environmentFlow = MutableStateFlow(
         ProtectionEnvironmentStatus(
@@ -106,7 +148,8 @@ class SetupViewModel(
         environmentFlow,
         oemGuideFlow,
         guardStepFlow,
-    ) { prefs, env, oem, guardStep ->
+        visitedSettingsStepsFlow,
+    ) { prefs, env, oem, guardStep, visitedSteps ->
         SetupUiState(
             currentStep = prefs.setupStep.coerceIn(
                 SetupFlowRules.STEP_TUTORIAL,
@@ -117,16 +160,38 @@ class SetupViewModel(
             environment = env,
             oemGuide = oem,
             guardMessageStep = guardStep,
+            visitedSettingsSteps = visitedSteps,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = SetupUiState(oemGuide = initialOemGuide),
+        initialValue = SetupUiState(
+            oemGuide = initialOemGuide,
+            visitedSettingsSteps = visitedSettingsStepsFlow.value,
+        ),
     )
 
     fun refreshEnvironment(context: Context) {
         oemGuideFlow.value = OemBatteryGuide.detectCurrentDevice()
-        environmentFlow.value = ProtectionStatusChecker.inspect(context.applicationContext)
+        val env = ProtectionStatusChecker.inspect(context.applicationContext)
+        environmentFlow.value = env
+        onReturnedFromSettings(env)
+    }
+
+    fun onOpenStepSettings(step: Int) {
+        if (step == SetupFlowRules.STEP_OVERLAY || step == SetupFlowRules.STEP_ACCESSIBILITY) {
+            pendingSettingsReturnStep = step
+        }
+    }
+
+    fun onReturnedFromSettings(env: ProtectionEnvironmentStatus) {
+        val returnedStep = pendingSettingsReturnStep ?: return
+        pendingSettingsReturnStep = null
+        visitedSettingsStepsFlow.value = SetupFlowRules.recordFailedSettingsReturn(
+            currentVisitedSteps = visitedSettingsStepsFlow.value,
+            returnedStep = returnedStep,
+            environment = env,
+        )
     }
 
     fun goToNextStep(context: Context) {
@@ -214,10 +279,14 @@ class SetupViewModel(
 
     class Factory(
         private val preferencesRepository: AppPreferencesRepository,
+        private val visitedSettingsStepsFlow: MutableStateFlow<Set<Int>> = MutableStateFlow(emptySet()),
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return SetupViewModel(preferencesRepository = preferencesRepository) as T
+            return SetupViewModel(
+                preferencesRepository = preferencesRepository,
+                visitedSettingsStepsFlow = visitedSettingsStepsFlow,
+            ) as T
         }
     }
 }

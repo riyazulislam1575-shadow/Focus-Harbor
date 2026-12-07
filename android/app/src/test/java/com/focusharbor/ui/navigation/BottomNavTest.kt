@@ -86,4 +86,40 @@ class BottomNavTest {
         assertEquals(18.dp, metrics.glassBlurRadius)
         assertEquals(1.3f, metrics.glassSaturation, 0.001f)
     }
+
+    @Test
+    fun tappingSelectedTabFromSubScreenPopsBackToTabRoot() {
+        // On Reports (Home tab selected), tapping Home pops back to Home root
+        assertTrue(
+            FocusHarborRoutes.shouldPopCurrentTabToRoot(
+                selectedTab = FocusHarborTab.HOME,
+                currentRoute = FocusHarborRoutes.ROUTE_REPORTS,
+                targetTab = FocusHarborTab.HOME,
+            ),
+        )
+        // On Home root, tapping Home does not pop
+        assertFalse(
+            FocusHarborRoutes.shouldPopCurrentTabToRoot(
+                selectedTab = FocusHarborTab.HOME,
+                currentRoute = FocusHarborTab.HOME.route,
+                targetTab = FocusHarborTab.HOME,
+            ),
+        )
+        // On Reports, tapping another tab uses normal tab navigation
+        assertFalse(
+            FocusHarborRoutes.shouldPopCurrentTabToRoot(
+                selectedTab = FocusHarborTab.HOME,
+                currentRoute = FocusHarborRoutes.ROUTE_REPORTS,
+                targetTab = FocusHarborTab.FOCUS,
+            ),
+        )
+        // On Protection Health (Focus tab selected), tapping Focus pops back to Focus root
+        assertTrue(
+            FocusHarborRoutes.shouldPopCurrentTabToRoot(
+                selectedTab = FocusHarborTab.FOCUS,
+                currentRoute = FocusHarborRoutes.ROUTE_HEALTH,
+                targetTab = FocusHarborTab.FOCUS,
+            ),
+        )
+    }
 }

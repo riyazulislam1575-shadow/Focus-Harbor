@@ -1,5 +1,6 @@
 package com.focusharbor.platform
 
+import com.focusharbor.ui.home.formatTrendPillLabel
 import com.focusharbor.ui.setup.SetupFlowRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,5 +137,12 @@ class UsageAccessTest {
         assertEquals("1h 50m", UsageStatsReader.formatHoursMinutes(6_600L))
         assertEquals("2h", UsageStatsReader.formatHoursMinutes(7_200L))
         assertEquals("1h", UsageStatsReader.formatHoursMinutes(3_590L))
+    }
+
+    @Test
+    fun formatTrendPillLabelAlwaysIncludesPercentSign() {
+        assertEquals("61%", formatTrendPillLabel(61))
+        assertEquals("12%", formatTrendPillLabel(-12))
+        assertEquals("0%", formatTrendPillLabel(0))
     }
 }

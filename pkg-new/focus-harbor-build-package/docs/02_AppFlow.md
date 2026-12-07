@@ -74,6 +74,12 @@ On OEM skins with aggressive battery management (Xiaomi / MIUI, Oppo / ColorOS, 
 - This step cannot be verified (Android exposes no reliable API for it), so it is a **strongly recommended, user-acknowledged step** — an "I've done this" checkbox (`AppPreferences.batteryOptimizationAcknowledged`) — not a hard gate. Protection Verification still checks what it can (DNS, permissions).
 - Settings keeps a persistent link back to this OEM guide (under Protection settings), because an OS update can re-enable battery optimisation.
 
+### Sideloaded installs — the "restricted settings" hint on the permission steps (D-116)
+Android 13+ blocks **Display over other apps** and **Accessibility** (on some skins also Usage Access) for an app installed from a file rather than from a store: the system toggle stays greyed — *Controlled by restricted setting* — and the dialog *App was denied access* appears. Store installs are not affected. The **Display Over Other Apps** and **Accessibility Permission** steps therefore carry a **conditional hint card** (`setup_restricted_hint_*` in `strings/strings-docs-only.json`):
+- **When it shows:** only after the user has opened that step's system settings page at least once and come back **without** the permission (remembered per step for the session). Never before that first visit and never once the permission is granted.
+- **What it says:** *Toggle greyed out? "Controlled by restricted setting"* · *Android blocks these permissions for apps installed from a file. Allow them once: App info → ⋮ (top right) → Allow restricted settings, then come back and switch the toggle on.* · one button **Open App info** (opens the app's own App info page — `Settings.ACTION_APPLICATION_DETAILS_SETTINGS` with the package URI — where the ⋮ menu lives).
+- **Nothing else changes:** the hint is informational; the step's Next gating and Protection Verification decide as before (Android exposes no API that tells "restricted" from "not yet granted", which is why the hint is tied to a failed return, not to a detected state).
+
 ### Step states
 - **Step incomplete** — Next is disabled; inline copy says exactly which requirement is unmet (DNS not set to AdGuard Family DNS / permission not granted / …).
 - **Verification failed** — the user returns to the specific failing step, not to step 1.

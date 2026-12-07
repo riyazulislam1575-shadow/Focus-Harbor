@@ -161,6 +161,14 @@ object ProtectionStatusChecker {
         launchFirstResolvable(context, candidates)
     }
 
+    fun openAppInfoSettings(context: Context) {
+        val candidates = listOf(
+            appDetailsIntent(context),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        launchFirstResolvable(context, candidates)
+    }
+
     fun openBatteryOptimizationDialog(context: Context) {
         val candidates = listOf(
             Intent(
@@ -206,10 +214,20 @@ object ProtectionStatusChecker {
         )
     }
 
-    private fun appDetailsIntent(context: Context): Intent = Intent(
-        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-        Uri.parse("package:${context.packageName}"),
+    data class AppInfoIntentSpec(
+        val action: String,
+        val dataUriString: String,
     )
+
+    fun appInfoIntentSpec(packageName: String): AppInfoIntentSpec = AppInfoIntentSpec(
+        action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        dataUriString = "package:$packageName",
+    )
+
+    private fun appDetailsIntent(context: Context): Intent {
+        val spec = appInfoIntentSpec(context.packageName)
+        return Intent(spec.action, Uri.parse(spec.dataUriString))
+    }
 
     private fun componentIntent(pkg: String, cls: String): Intent =
         Intent().setComponent(ComponentName(pkg, cls))

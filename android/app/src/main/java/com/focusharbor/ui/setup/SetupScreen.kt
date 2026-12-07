@@ -139,13 +139,25 @@ fun SetupScreen(
                 )
                 SetupFlowRules.STEP_OVERLAY -> DisplayOverAppsStepContent(
                     state = state,
-                    context = context,
+                    onOpenOverlaySettings = {
+                        viewModel.onOpenStepSettings(SetupFlowRules.STEP_OVERLAY)
+                        ProtectionStatusChecker.openOverlayPermissionSettings(context)
+                    },
+                    onOpenAppInfo = {
+                        ProtectionStatusChecker.openAppInfoSettings(context)
+                    },
                     onBack = viewModel::goBackStep,
                     onNext = { viewModel.goToNextStep(context) },
                 )
                 SetupFlowRules.STEP_ACCESSIBILITY -> AccessibilityStepContent(
                     state = state,
-                    context = context,
+                    onOpenAccessibilitySettings = {
+                        viewModel.onOpenStepSettings(SetupFlowRules.STEP_ACCESSIBILITY)
+                        ProtectionStatusChecker.openAccessibilitySettings(context)
+                    },
+                    onOpenAppInfo = {
+                        ProtectionStatusChecker.openAppInfoSettings(context)
+                    },
                     onBack = viewModel::goBackStep,
                     onNext = { viewModel.goToNextStep(context) },
                 )
@@ -537,12 +549,14 @@ private fun PrivateDnsStepContent(
 @Composable
 private fun DisplayOverAppsStepContent(
     state: SetupUiState,
-    context: Context,
+    onOpenOverlaySettings: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
     val ok = state.environment.displayOverOtherAppsGranted
+    val showRestrictedHint = state.shouldShowRestrictedHintFor(SetupFlowRules.STEP_OVERLAY)
 
     Text(
         text = stringResource(R.string.setup_step_display_over),
@@ -595,7 +609,7 @@ private fun DisplayOverAppsStepContent(
             SecondarySetupButton(
                 text = stringResource(R.string.setup_overlay_grant_btn),
                 iconKey = FocusHarborIcons.SETUP_OVERLAY,
-                onClick = { ProtectionStatusChecker.openOverlayPermissionSettings(context) },
+                onClick = onOpenOverlaySettings,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -610,6 +624,11 @@ private fun DisplayOverAppsStepContent(
         )
     }
 
+    if (showRestrictedHint) {
+        Spacer(modifier = Modifier.height(12.dp))
+        RestrictedSettingsHintCard(onOpenAppInfo = onOpenAppInfo)
+    }
+
     SetupNavButtons(
         canProceed = ok,
         nextLabel = stringResource(R.string.setup_next_accessibility),
@@ -622,13 +641,15 @@ private fun DisplayOverAppsStepContent(
 @Composable
 private fun AccessibilityStepContent(
     state: SetupUiState,
-    context: Context,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
     val granted = state.environment.accessibilityGranted
     val operational = state.environment.isAccessibilityOperational
+    val showRestrictedHint = state.shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY)
 
     Text(
         text = stringResource(R.string.setup_step_accessibility),
@@ -682,7 +703,7 @@ private fun AccessibilityStepContent(
             SecondarySetupButton(
                 text = stringResource(R.string.setup_acc_grant_btn),
                 iconKey = FocusHarborIcons.SETUP_ACCESSIBILITY,
-                onClick = { ProtectionStatusChecker.openAccessibilitySettings(context) },
+                onClick = onOpenAccessibilitySettings,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -701,6 +722,11 @@ private fun AccessibilityStepContent(
         )
     }
 
+    if (showRestrictedHint) {
+        Spacer(modifier = Modifier.height(12.dp))
+        RestrictedSettingsHintCard(onOpenAppInfo = onOpenAppInfo)
+    }
+
     SetupNavButtons(
         canProceed = operational,
         nextLabel = stringResource(R.string.setup_next_oem),
@@ -708,6 +734,60 @@ private fun AccessibilityStepContent(
         onNext = onNext,
     )
     SetupStepsFooter()
+}
+
+@Composable
+private fun RestrictedSettingsHintCard(
+    onOpenAppInfo: () -> Unit,
+) {
+    val colors = FocusHarborTheme.colors
+    val shape = RoundedCornerShape(FocusHarborTheme.metrics.cardCornerRadius)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = colors.warning.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+        border = BorderStroke(1.dp, colors.warning.copy(alpha = 0.45f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FocusHarborIcon(
+                    key = FocusHarborIcons.STATE_WARNING,
+                    contentDescription = null,
+                    size = 18.dp,
+                    tint = colors.warning,
+                )
+                Text(
+                    text = stringResource(R.string.setup_restricted_hint_title),
+                    style = FocusHarborTheme.typography.sm.copy(fontWeight = FontWeight.Bold),
+                    color = colors.primaryText,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                text = stringResource(R.string.setup_restricted_hint_body),
+                style = FocusHarborTheme.typography.xs,
+                color = colors.secondaryText,
+            )
+            OutlinedButton(
+                onClick = onOpenAppInfo,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, colors.outline),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.setup_restricted_hint_action),
+                    style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                    color = colors.primaryText,
+                )
+            }
+        }
+    }
 }
 
 @Composable

@@ -171,7 +171,7 @@
     <string name="reports_daily_app_usage">Per-app usage</string>
     <string name="reports_empty_period">No activity yet in this period.</string>
 
-    <!-- strings/strings-docs-only.json (20 Android-only pairs: D-113 Quran offline downloads, D-114 Data & Storage, My Audio error) -->
+    <!-- strings/strings-docs-only.json (23 Android-only pairs: D-113 Quran offline downloads, D-114 Data & Storage, My Audio error, D-116 Restricted settings hint) -->
     <string name="quran_download">Download</string>
     <string name="quran_downloading">Downloading · %1$d %%</string>
     <string name="quran_downloaded">Downloaded</string>
@@ -192,4 +192,7 @@
     <string name="storage_clear_quran_toast">Quran audio cleared</string>
     <string name="storage_clear_cache_hint">Temporary files only — downloaded Quran audio stays.</string>
     <string name="my_audio_play_error_toast">This audio file could not be played.</string>
+    <string name="setup_restricted_hint_title">Toggle greyed out? \"Controlled by restricted setting\"</string>
+    <string name="setup_restricted_hint_body">Android blocks these permissions for apps installed from a file. Allow them once: App info → ⋮ (top right) → Allow restricted settings, then come back and switch the toggle on.</string>
+    <string name="setup_restricted_hint_action">Open App info</string>
 </resources>

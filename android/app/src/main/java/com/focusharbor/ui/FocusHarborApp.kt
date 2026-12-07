@@ -78,6 +78,7 @@ import com.focusharbor.ui.setup.SetupViewModel
 import com.focusharbor.ui.theme.FocusHarborTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -113,6 +114,7 @@ fun FocusHarborApp(
     var toastToken by remember { mutableStateOf(0) }
     var showUsageRationaleDialog by remember { mutableStateOf(false) }
     var usageRefreshTick by remember { mutableStateOf(0) }
+    val restrictedHintVisitedStepsFlow = remember { MutableStateFlow<Set<Int>>(emptySet()) }
     var heroUsageSummary by remember {
         mutableStateOf(
             UsageStatsReader.computeHeroUsageSummary(
@@ -263,7 +265,10 @@ fun FocusHarborApp(
             ) {
                 composable(FocusHarborRoutes.ROUTE_SETUP) {
                     val setupViewModel: SetupViewModel = viewModel(
-                        factory = SetupViewModel.Factory(preferencesRepository),
+                        factory = SetupViewModel.Factory(
+                            preferencesRepository = preferencesRepository,
+                            visitedSettingsStepsFlow = restrictedHintVisitedStepsFlow,
+                        ),
                     )
                     SetupScreen(
                         viewModel = setupViewModel,
@@ -390,12 +395,24 @@ fun FocusHarborApp(
                 FocusHarborBottomBar(
                     selectedTab = selectedTab,
                     onSelectTab = { target ->
-                        navController.navigate(target.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+                        if (FocusHarborRoutes.shouldPopCurrentTabToRoot(selectedTab, currentRoute, target)) {
+                            val popped = navController.popBackStack(target.route, inclusive = false)
+                            if (!popped) {
+                                navController.navigate(target.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
+                                }
                             }
-                            launchSingleTop = true
-                            restoreState = true
+                        } else if (currentRoute != target.route) {
+                            navController.navigate(target.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     },
                     modifier = Modifier.align(Alignment.BottomCenter),
