@@ -173,6 +173,97 @@ class TamperDetectionTest {
         assertEquals("dns", afterRestore.dnsTamperFlag)
     }
 
+    @Test
+    fun protectionMonitorBootGraceAndOfflineDnsHandling() = runTest {
+        val dao = InMemoryAppPreferencesDao()
+        val store = InMemoryStartupPreferencesStore()
+        val repo = AppPreferencesRepository(dao, store)
+        repo.ensureDefaultRow()
+        repo.updateSetupState(step = 7, completed = true)
+        repo.updateProtectionState(enabled = true, tamperFlag = null)
+
+        var currentTime = 1000L
+        val healthyEnv = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = false,
+            ignoringBatteryOptimizations = true,
+        )
+
+        val monitor = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            accessibilityGraceMs = 5_000L,
+            elapsedRealtime = { currentTime },
+            statusInspector = { healthyEnv },
+        )
+        monitor.start()
+
+        // (a) Within grace period -> stays enabled, no flip
+        monitor.checkNow()
+        assertTrue(repo.getSnapshot().protectionEnabled)
+
+        // (b) When grace elapses -> flips to false with "accessibility"
+        currentTime = 7_000L
+        monitor.checkNow()
+        assertFalse(repo.getSnapshot().protectionEnabled)
+        assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
+
+        // Reset protection for next scenarios
+        repo.updateProtectionState(enabled = true, tamperFlag = null)
+
+        // (c) accessibilityGranted = false -> flips immediately even inside grace
+        currentTime = 8_000L
+        val noPermEnv = healthyEnv.copy(accessibilityGranted = false)
+        val monitor2 = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            accessibilityGraceMs = 5_000L,
+            elapsedRealtime = { currentTime },
+            statusInspector = { noPermEnv },
+        )
+        monitor2.start()
+        monitor2.checkNow()
+        assertFalse(repo.getSnapshot().protectionEnabled)
+        assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
+
+        // (d) DNS wrong with hasActiveNetwork = false -> no flip
+        repo.updateProtectionState(enabled = true, tamperFlag = null)
+        currentTime = 9_000L
+        val offlineBadDns = healthyEnv.copy(
+            privateDnsActive = false,
+            privateDnsHostname = "dns.google",
+            hasActiveNetwork = false,
+        )
+        val monitor3 = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            statusInspector = { offlineBadDns },
+        )
+        monitor3.start()
+        monitor3.checkNow()
+        assertTrue(repo.getSnapshot().protectionEnabled)
+
+        // (e) DNS wrong with hasActiveNetwork = true -> flips immediately with "dns"
+        val onlineBadDns = offlineBadDns.copy(hasActiveNetwork = true)
+        val monitor4 = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            statusInspector = { onlineBadDns },
+        )
+        monitor4.start()
+        monitor4.checkNow()
+        assertFalse(repo.getSnapshot().protectionEnabled)
+        assertEquals("dns", repo.getSnapshot().dnsTamperFlag)
+    }
+
     private class InMemoryAppPreferencesDao : AppPreferencesDao {
         private val state = MutableStateFlow<AppPreferencesEntity?>(null)
         override fun observe(): Flow<AppPreferencesEntity?> = state

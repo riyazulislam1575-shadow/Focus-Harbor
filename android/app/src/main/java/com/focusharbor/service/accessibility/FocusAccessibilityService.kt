@@ -71,7 +71,6 @@ class FocusAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        _isConnected.value = false
     }
 
     override fun onUnbind(intent: Intent?): Boolean {

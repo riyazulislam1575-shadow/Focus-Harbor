@@ -49,6 +49,8 @@ class ProtectionMonitor(
     context: Context? = null,
     private val preferencesRepository: AppPreferencesRepository,
     private val scope: CoroutineScope,
+    private val accessibilityGraceMs: Long = 20_000L,
+    private val elapsedRealtime: () -> Long = { android.os.SystemClock.elapsedRealtime() },
     private val statusInspector: () -> ProtectionEnvironmentStatus = {
         val safeContext = requireNotNull(context?.applicationContext ?: context) {
             "Context is required when default statusInspector is used"
@@ -59,6 +61,9 @@ class ProtectionMonitor(
     private val appContext: Context? = context?.applicationContext ?: context
     private val checkMutex = Mutex()
     private val started = AtomicBoolean(false)
+    private var startedAtMs: Long = 0L
+    private val serviceEverConnected = AtomicBoolean(false)
+    private val graceScheduled = AtomicBoolean(false)
 
     private val _environmentFlow = MutableStateFlow(statusInspector())
     val environmentFlow: StateFlow<ProtectionEnvironmentStatus> = _environmentFlow.asStateFlow()
@@ -82,6 +87,9 @@ class ProtectionMonitor(
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
+        if (startedAtMs == 0L) {
+            startedAtMs = elapsedRealtime()
+        }
 
         val connectivityManager =
             appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -92,7 +100,10 @@ class ProtectionMonitor(
         scope.launch {
             FocusAccessibilityService.isConnected
                 .drop(1)
-                .collect {
+                .collect { connected ->
+                    if (connected) {
+                        serviceEverConnected.set(true)
+                    }
                     checkNow()
                 }
         }
@@ -110,6 +121,23 @@ class ProtectionMonitor(
         if (prefs.protectionEnabled) {
             val cause = detectTamperCause(env)
             if (cause != null) {
+                if (cause == TamperCause.DNS && !env.hasActiveNetwork) {
+                    return@withLock env
+                }
+                if (cause == TamperCause.ACCESSIBILITY && env.accessibilityGranted && !serviceEverConnected.get()) {
+                    val elapsed = elapsedRealtime() - startedAtMs
+                    if (elapsed < accessibilityGraceMs) {
+                        if (graceScheduled.compareAndSet(false, true)) {
+                            val remaining = accessibilityGraceMs - elapsed
+                            scope.launch {
+                                kotlinx.coroutines.delay(remaining)
+                                graceScheduled.set(false)
+                                checkNow()
+                            }
+                        }
+                        return@withLock env
+                    }
+                }
                 preferencesRepository.updateProtectionState(
                     enabled = false,
                     tamperFlag = cause.flag,
