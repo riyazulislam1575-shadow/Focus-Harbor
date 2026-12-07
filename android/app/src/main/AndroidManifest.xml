@@ -14,7 +14,7 @@
           8. Background running / activity -> OEM manual settings link (no manifest permission)
 
         Technical Android 14+ declarations strictly required by documented features:
-          - INTERNET: Quran live stream when user presses play (09_PrivacyPolicy.md)
+          - INTERNET: Quran audio when user streams or downloads a surah (04_TRD.md §4a, 09_PrivacyPolicy.md)
           - FOREGROUND_SERVICE / FOREGROUND_SERVICE_MEDIA_PLAYBACK: Media3 MediaSessionService (04_TRD.md §2)
           - RECEIVE_BOOT_COMPLETED: Reset PIN retry/lockout on full phone restart (02_AppFlow.md §16a)
 
@@ -28,7 +28,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Technical OS requirements for Media3 background playback, Quran stream, and boot PIN-counter reset -->
+    <!-- Technical OS requirements for Media3 background playback, Quran stream/download, and boot PIN-counter reset -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />

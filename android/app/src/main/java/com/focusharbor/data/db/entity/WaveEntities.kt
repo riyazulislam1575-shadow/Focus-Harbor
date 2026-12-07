@@ -49,3 +49,15 @@ data class QuranProgressEntity(
     val positionMs: Long = 0L,
     val updatedAt: Long,
 )
+
+@Entity(tableName = "quran_offline_audio")
+data class QuranOfflineAudioEntity(
+    @PrimaryKey
+    val trackId: String,
+    val surahNumber: Int,
+    val reciterId: String,
+    val fileName: String,
+    val bytes: Long,
+    val downloadedAt: Long,
+    val sourceUrl: String,
+)

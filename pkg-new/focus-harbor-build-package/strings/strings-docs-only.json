@@ -1,0 +1,125 @@
+{
+ "_about": "EN ↔ BN pairs for the directives received after the hand-off package was built (08 rows D-112 – D-114; RECONCILIATION §6). The prototype does not contain these strings — the Bengali column is agent-written and needs the human's review before any store listing, exactly like the rest of the Bengali copy. Use them verbatim in values/ and values-bn/.",
+ "pairs": [
+  {
+   "id": "quran_download",
+   "en": "Download",
+   "bn": "ডাউনলোড",
+   "where": "02 §10j — the glyph button on each Live-stream surah row (contentDescription / label)"
+  },
+  {
+   "id": "quran_downloading",
+   "en": "Downloading · {n} %",
+   "bn": "ডাউনলোড হচ্ছে · {n} %",
+   "where": "02 §10j — while the file downloads"
+  },
+  {
+   "id": "quran_downloaded",
+   "en": "Downloaded",
+   "bn": "ডাউনলোড হয়েছে",
+   "where": "02 §10j — the row state after a complete download"
+  },
+  {
+   "id": "quran_download_done_toast",
+   "en": "Surah downloaded · {name}",
+   "bn": "সুরাহ ডাউনলোড হয়েছে · {name}",
+   "where": "02 §10j — toast on completion"
+  },
+  {
+   "id": "quran_download_failed_toast",
+   "en": "Download failed. Check your connection and try again.",
+   "bn": "ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+   "where": "02 §10j — toast on failure (sheet open)"
+  },
+  {
+   "id": "quran_source_live",
+   "en": "Live stream",
+   "bn": "লাইভ স্ট্রিম",
+   "where": "02 §10j — source segment, first option (already in strings.json as the player label)"
+  },
+  {
+   "id": "quran_source_offline",
+   "en": "Offline",
+   "bn": "অফলাইন",
+   "where": "02 §10j — source segment, second option (replaces the prototype's demo source)"
+  },
+  {
+   "id": "quran_offline_empty",
+   "en": "No surah downloaded yet. Download one from the Live stream list.",
+   "bn": "এখনো কোনো সুরাহ ডাউনলোড হয়নি। Live stream তালিকা থেকে একটি ডাউনলোড করুন।",
+   "where": "02 §10j — Offline list empty state"
+  },
+  {
+   "id": "quran_offline_remove",
+   "en": "Remove",
+   "bn": "সরানো",
+   "where": "02 §10j — the remove glyph on an Offline row"
+  },
+  {
+   "id": "quran_offline_remove_confirm",
+   "en": "Remove this downloaded surah? {name} ({size})",
+   "bn": "এই ডাউনলোড করা সুরাহ সরাবেন? {name} ({size})",
+   "where": "02 §10j — confirm box"
+  },
+  {
+   "id": "quran_offline_removed_toast",
+   "en": "Removed",
+   "bn": "সরানো হয়েছে",
+   "where": "02 §10j — toast"
+  },
+  {
+   "id": "storage_quran_row",
+   "en": "Quran audio",
+   "bn": "কুরআন অডিও",
+   "where": "02 §16d — the third storage row title"
+  },
+  {
+   "id": "storage_quran_row_sub",
+   "en": "Downloaded surahs · {n} files",
+   "bn": "ডাউনলোড করা সুরাহ · {n}টি ফাইল",
+   "where": "02 §16d — row sub-line when n ≥ 1"
+  },
+  {
+   "id": "storage_quran_none",
+   "en": "None",
+   "bn": "নেই",
+   "where": "02 §16d — row sub-line when nothing is downloaded"
+  },
+  {
+   "id": "storage_clear_quran",
+   "en": "Clear Quran audio",
+   "bn": "কুরআন অডিও মুছুন",
+   "where": "02 §16d — the second button (beside Clear cache)"
+  },
+  {
+   "id": "storage_clear_quran_confirm_title",
+   "en": "Clear Quran audio?",
+   "bn": "কুরআন অডিও মুছবেন?",
+   "where": "02 §16d — confirm box title"
+  },
+  {
+   "id": "storage_clear_quran_confirm_body",
+   "en": "All downloaded surahs ({size}) are removed. Settings, profiles, study log, mixes and pause history stay.",
+   "bn": "ডাউনলোড করা সব সুরাহ ({size}) মুছে যাবে। আপনার সেটিংস, প্রোফাইল, পড়ার হিসাব, মিক্স ও বিরতির ইতিহাস থাকবে।",
+   "where": "02 §16d — confirm box body"
+  },
+  {
+   "id": "storage_clear_quran_toast",
+   "en": "Quran audio cleared",
+   "bn": "কুরআন অডিও মুছে ফেলা হয়েছে",
+   "where": "02 §16d — toast"
+  },
+  {
+   "id": "storage_clear_cache_hint",
+   "en": "Temporary files only — downloaded Quran audio stays.",
+   "bn": "শুধু অস্থায়ী ফাইল — ডাউনলোড করা কুরআন অডিও থাকবে।",
+   "where": "02 §16d — one-line hint under the two buttons (agent addition)"
+  },
+  {
+   "id": "my_audio_play_error_toast",
+   "en": "This audio file could not be played.",
+   "bn": "এই অডিও ফাইলটি চালানো যায়নি।",
+   "where": "02 §10 My Audio — replaces the prototype's browser-worded error (prototypeOnly)"
+  }
+ ]
+}

@@ -2,6 +2,7 @@ package com.focusharbor.data.db
 
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.db.entity.EmergencyAllowanceStateEntity
+import com.focusharbor.data.db.entity.QuranOfflineAudioEntity
 import com.focusharbor.data.db.entity.ScheduleEntity
 import com.focusharbor.data.db.entity.SoundAssetEntity
 import com.focusharbor.data.db.entity.StudyGoalEntity
@@ -108,5 +109,17 @@ class SchemaDefaultsTest {
             setOf("rain-on-a-window", "frogs", "village-at-night", "vinyl-crackle"),
             PrototypeDefaults.WAVE_SOUND_ASSETS.filter { it.isNearMatch }.map { it.id }.toSet(),
         )
+
+        val offlineAudio = QuranOfflineAudioEntity(
+            trackId = "alafasy_067",
+            surahNumber = 67,
+            reciterId = "alafasy",
+            fileName = "quran/alafasy/067.mp3",
+            bytes = 1_234_567L,
+            downloadedAt = 100L,
+            sourceUrl = "https://everyayah.com/data/Alafasy_128kbps/067.mp3",
+        )
+        assertEquals(67, offlineAudio.surahNumber)
+        assertEquals("quran/alafasy/067.mp3", offlineAudio.fileName)
     }
 }

@@ -1,0 +1,222 @@
+FOCUS HARBOR — BUILD PACKAGE · MANIFEST (every file · bytes · SHA-256)
+Built 2026-12-01, last rebuilt 2026-12-07 (directives D-112 – D-115, the prototype-only clarification and the H-01 date correction applied) from the approved prototype index.html (SHA-256 a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f, 2,252,617 bytes = prototype/index.html).
+Layout: 00_START_HERE.md · PROMPT_FOR_BUILDER_AI.md · RECONCILIATION.md · docs/ (clean) · docs-original-amended/ (backup) · reference/ · prototype/ · assets/ · strings/
+
+path                                                              bytes  sha-256                                                           role
+00_START_HERE.md                                                   7852  a6a9af795bcd441e37752feefa6c20cb9ee4fd115f0f4ce9e0eaf14d215a8812  package
+PROMPT_FOR_BUILDER_AI.md                                           6367  d8b6224cec178477f9bdf71b45cff2c3b1ad1c2ecbf29bcb590d0be7720a9215  package
+RECONCILIATION.md                                                 21558  a349c886e85021a77171738038f89e2869b0ae5c37368cf93b2e26635b1982b7  package
+assets/logo/exports/adaptive-preview.png                          76095  598209d890cf974f07ce6197a51e793b0d92fb93c3ec056705fcc07f985cbf9d  logo
+assets/logo/exports/focus-harbor-adaptive-bg-324.png              33097  532d14fd87ec9e15a166d6623b443c89bc4164072fec2273be5d1499ae6fb582  logo
+assets/logo/exports/focus-harbor-adaptive-bg-432.png              55840  a96a0c3724683d4fbf1b44360c5d896a72d048065610151d37ba30422a7856e7  logo
+assets/logo/exports/focus-harbor-adaptive-bg.svg                    627  efb349750f5a3a7aabb3e0c5f459a5c89c5baee76efd024377a23e95df2a4db2  logo
+assets/logo/exports/focus-harbor-adaptive-fg-324.png              10692  7771d9dc5025de64a68fe3e89509dd5d1acdbcf9989994d21176e3e6c09d2b42  logo
+assets/logo/exports/focus-harbor-adaptive-fg-432.png              14801  4deae435fd20c69c3344488a95be9b874bee04521f038b489abf401fb0f04741  logo
+assets/logo/exports/focus-harbor-adaptive-fg.svg                   1281  fe67e2d2838a4bb63f3e137fb32ae15300758ce159eba53f74da7ef27f829b4f  logo
+assets/logo/exports/focus-harbor-adaptive-mono-324.png             4223  29248832c3c34dfcf0d79a41d1edb107358bd3c32d6cffcc550ffadabe58bd1b  logo
+assets/logo/exports/focus-harbor-adaptive-mono-432.png             6192  41a74d9222cebc62b73de8bdcbca3dbf132281d5c9957e7176c8f0111cd2a75b  logo
+assets/logo/exports/focus-harbor-adaptive-mono.svg                  575  05bd62d90e7eddc0e68a24d1cc5fadbe9312c2f5720b00d7579cffde22c85251  logo
+assets/logo/exports/focus-harbor-app-icon-1024.png               364625  1ba404ccec60b7c3e2dfcc14359f32bfa29a375f1d715ce5c1920a0d5cfd44c1  logo
+assets/logo/exports/focus-harbor-app-icon-192.png                 23038  67676352c5b6d5e6e2bfc00579bde07b12dd859ba47485f8db78c9b240bf217d  logo
+assets/logo/exports/focus-harbor-app-icon-512.png                115019  37786a50b03eaa927177e1330eba88091b2b7159ae8faf02b7129075a52dd7e8  logo
+assets/logo/exports/focus-harbor-app-icon.svg                      1353  cb8a72dd6f925d9cb84a1dfaf83d5aa395b5456cadbf7e214cd519e90fba1839  logo
+assets/logo/in-use/icon-128.png                                   10887  14d2c9cbe2f476cb07bb149d1ab9cf1a0c7edce1ef66b57f9a30060f8721afa2  logo
+assets/preset-photos/beach-192.jpg                                 5443  d9b55b15cd43267f65e257bc492e8ea88ea2cc858bafa2b06cc58eefd01ea1aa  preset photo build
+assets/preset-photos/beach-320.jpg                                14307  570dc1b78cd523d6b70311bd7cf734562ed4098c86535951d6672962a13c7e06  preset photo build
+assets/preset-photos/beach-640.jpg                                42719  7c391100feeabb566bd79e43b15ec456e41d814993064b612628df2a7271282e  preset photo build
+assets/preset-photos/cozy-cabin-192.jpg                            6834  88e33b02d83b4e7029c973a2b89105ab8784785c25ac3c9b30fd8adce9f3a9ae  preset photo build
+assets/preset-photos/cozy-cabin-320.jpg                           19334  5b09df72337dea312d6adbfe0c6da0969494171b9caa3b446964f0a1c413ff39  preset photo build
+assets/preset-photos/cozy-cabin-640.jpg                           64028  87b6b66faecef8fd9fd3190faa764272323d08a00a191461889e8fe4f690d213  preset photo build
+assets/preset-photos/deep-focus-192.jpg                            5192  538dc00c3cf92282a5b7be928b242bcb31d661e176b67af1bf7af26dcfa1804a  preset photo build
+assets/preset-photos/deep-focus-320.jpg                           11553  d843280d1e908030e0e3b500fc985bc71c53c9eccf4999289c8e3066615a5f7a  preset photo build
+assets/preset-photos/deep-focus-640.jpg                           28575  033d4e69bef3ca94764db209e3e6660bb3491d6af6c185129357a29ffe97136b  preset photo build
+assets/preset-photos/default-192.jpg                               5682  ba4d8933dc9ea92d419e8f254814cf085daa55e7404b56af9e43cde1cc1cf1c1  preset photo build
+assets/preset-photos/default-640.jpg                              51019  61ef0ebf89f6610190496684d15c20890c8738daa2131129ae3cd2941a0443d2  preset photo build
+assets/preset-photos/forest-walk-192.jpg                           8551  c83488088dc03f5138003c26f0356a0793f8b65c963360a0e6281aaf41eb8377  preset photo build
+assets/preset-photos/forest-walk-320.jpg                          24920  d326d89a010d38a8bf61b5631d411da9eb4aeae9ee97e88277bd8b09baedd7d2  preset photo build
+assets/preset-photos/forest-walk-640.jpg                          88046  fc3784d4685d957dd991df41c3c52a7603d7ef6ab9480622eb6ac41de3d2611f  preset photo build
+assets/preset-photos/garden-dawn-192.jpg                           7927  1bbf21418df9bc4d31e29171d102c74242458e14559103b46c4b01cfe0eaf1aa  preset photo build
+assets/preset-photos/garden-dawn-320.jpg                          22077  c229a1cf6fb11ce9963663c9bab5dd7eb6a27428ea14d5fac723c928087f9096  preset photo build
+assets/preset-photos/garden-dawn-640.jpg                          68651  fb615fc5374d5d2ef941efcc5960f48a85bda58e602f7e0c4ea56428762413db  preset photo build
+assets/preset-photos/late-night-coding-192.jpg                     5713  8192c1443dec3447d3838f142f03b45b8a5b5eb789fc718d866f72b6d31d1fa9  preset photo build
+assets/preset-photos/late-night-coding-320.jpg                    14180  120146eabef7a8f55601d3c4240c7e9194ecf243e15ab20cca21c6810fdac093  preset photo build
+assets/preset-photos/late-night-coding-640.jpg                    37793  5cf79dda6c43e6bd579bdae2bc00aa3849f6cc97a4212b48791ab1b1408251b0  preset photo build
+assets/preset-photos/monsoon-night-192.jpg                         4799  b013f2d942cba472d8caff948e2ad0d7d2b16f8e7ccf203aeb951e39a262692a  preset photo build
+assets/preset-photos/monsoon-night-320.jpg                        13081  8b7555d64dfc9b01db8ae04ca38e75d83b5304154df8ca14d1845b4e341baa52  preset photo build
+assets/preset-photos/monsoon-night-640.jpg                        40573  54b96ec32e339bfe63b538200c6f647649ea266420c4b744d74ee68571877689  preset photo build
+assets/preset-photos/night-train-192.jpg                           4882  631c30807eba838018e528333503d0532c4a9bcd3162ae08c45525bb9d6cc1c4  preset photo build
+assets/preset-photos/night-train-320.jpg                          12992  d1eedcb8118ff47121df6b3212f8f32d339bfe1862573468f44308c011553549  preset photo build
+assets/preset-photos/night-train-640.jpg                          39922  e3e16533311dc1017db187f27fb0541d03531b79b4f2ad4967b4179b8d7cb880  preset photo build
+assets/preset-photos/rainy-cafe-192.jpg                            6847  8a4af511646173154955ab05a1543e1bb2c016a70316a674f1d6bd5e64cac118  preset photo build
+assets/preset-photos/rainy-cafe-320.jpg                           17624  fd223752f8c181b6e266f50053efb1586c2c9329b068ba6bd8d4210bc0e6fadf  preset photo build
+assets/preset-photos/rainy-cafe-640.jpg                           54252  aa03b3303fd11c9cfaaf200833c99f683158b9cf79d81d956a8b531eba628a4d  preset photo build
+assets/preset-photos/rainy-window-192.jpg                          5650  908760f1966e1982247b494d0a1cf0bcf48365e297382b210151a3228a6f27e3  preset photo build
+assets/preset-photos/rainy-window-320.jpg                         14341  4c32980dc94a11dbb14aa7233dee57838d993aa00c23be5f053a36d3db6cb5f6  preset photo build
+assets/preset-photos/rainy-window-640.jpg                         41994  b39c042e62a7f0a750a97ce53ad54c450b1ca30265c914664e9e173665e8763f  preset photo build
+assets/preset-photos/riverside-192.jpg                             6368  aaad4cb3a0a37a40b0ab201e748e0d0b50d3fda2936a67fe347e08ce5ca197d0  preset photo build
+assets/preset-photos/riverside-320.jpg                            16979  52f9226ddb84bfd2e9800cd9cfa8944a29e574df5c73b0dcf22fa5621ca7f3af  preset photo build
+assets/preset-photos/riverside-640.jpg                            52822  247479cd7a77eb243eb56598094abdffc550c8d2a9dd8987d8dcd5526e6fb02e  preset photo build
+assets/preset-photos/source-full-size/beach.jpg                  328598  ba33a656843aa70f2c87ccdf76e23c701dd49ed5d54acef9872c574961231dba  preset photo original
+assets/preset-photos/source-full-size/cozy-cabin.jpg             272398  21358afda0e08c3e7537d7ccdc055f9a3281110a9a32be4d79fa003798f2c1f1  preset photo original
+assets/preset-photos/source-full-size/deep-focus.jpg             473837  5b18c29f78ded8b5cb6788c49317a004e661601695be1539bfe2985eb25a3290  preset photo original
+assets/preset-photos/source-full-size/default.jpg                796205  3b6e6b3bc789083c7b0729632427ec2bc52dcc1e7c5a88a2b9c5e99dab038f50  preset photo original
+assets/preset-photos/source-full-size/forest-walk.jpg           1002806  08d494b09624ae9d8aca58860e507424fe121d049e2163199c1ab67b87fe68bc  preset photo original
+assets/preset-photos/source-full-size/garden-dawn.jpg            352805  9d852e86a1f2c94902762593368da5757cfdd14d18061f9b2068d1803301a150  preset photo original
+assets/preset-photos/source-full-size/late-night-coding.jpg      484307  92c4deec55d67042415b4e3fe09602075394a98319045fcefdd067c9fcd34beb  preset photo original
+assets/preset-photos/source-full-size/monsoon-night.jpg          158792  ef4d1810eea84c4549fde67a684fca9e8cb6a569aa2224736bf340f4450b7e49  preset photo original
+assets/preset-photos/source-full-size/night-train.jpg            221497  b906df18654fac23c400308006d7c7b12dbe3ab7287977cdc28beb6a2f4c8766  preset photo original
+assets/preset-photos/source-full-size/rainy-cafe.jpg             302120  6a4c1c3d1cfa174758fa0f2576fb71991785a2349926ccb5c95d69635ab38a76  preset photo original
+assets/preset-photos/source-full-size/rainy-window.jpg           174179  45c6e2c1493f75eded898a6915d6f056260efb09f685e1e805d705961701da6d  preset photo original
+assets/preset-photos/source-full-size/riverside.jpg              756309  fc20ae34e71c438c2584d1481bffda9f0d238b75967877691581704fe9060516  preset photo original
+assets/preset-photos/source-full-size/study-hall.jpg             356298  48fc7189de8b4aa9edd10f6e57b2b17fb9e9c26f0ec4022bd4a94e8c3e50ad42  preset photo original
+assets/preset-photos/source-full-size/thunderstorm.jpg           325876  aac80cd7764e06e618062abd77daf5c01ce10e50718b1d85129208db42428e33  preset photo original
+assets/preset-photos/study-hall-192.jpg                            7018  a5f292f1bac17e02d7fad72eef1236a45c745b3a497bb8170a219c88d460e907  preset photo build
+assets/preset-photos/study-hall-320.jpg                           18152  bc95233822bffec8ba81515c51490ea4b9d12f7c382843172d68929c8476cdf4  preset photo build
+assets/preset-photos/study-hall-640.jpg                           51348  058df13039892401d581104a023ead6d16ce4e7929c56fb870189441723fcc78  preset photo build
+assets/preset-photos/thunderstorm-192.jpg                          4756  f57ceaca47ab3d9f7f009f791d1fa082d03519ea07544bffde8c5e1d5495deb5  preset photo build
+assets/preset-photos/thunderstorm-320.jpg                         12180  5f6cc57c3c26149142c2efd5c307c56cac3faf3b4bcc1462fd8682fd1209d155  preset photo build
+assets/preset-photos/thunderstorm-640.jpg                         36535  b65975aee7b7c2719ae6f042ab50eeaf96702fccd7f22ba39a1223597d984bac  preset photo build
+assets/proof/decoded-from-index.html/01-icon-128.png              10887  14d2c9cbe2f476cb07bb149d1ab9cf1a0c7edce1ef66b57f9a30060f8721afa2  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/02-deep-focus-320.jpg        11553  d843280d1e908030e0e3b500fc985bc71c53c9eccf4999289c8e3066615a5f7a  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/03-rainy-cafe-320.jpg        17624  fd223752f8c181b6e266f50053efb1586c2c9329b068ba6bd8d4210bc0e6fadf  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/04-late-night-coding-320.jpg      14180  120146eabef7a8f55601d3c4240c7e9194ecf243e15ab20cca21c6810fdac093  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/05-monsoon-night-320.jpg      13081  8b7555d64dfc9b01db8ae04ca38e75d83b5304154df8ca14d1845b4e341baa52  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/06-thunderstorm-320.jpg      12180  5f6cc57c3c26149142c2efd5c307c56cac3faf3b4bcc1462fd8682fd1209d155  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/07-forest-walk-320.jpg       24920  d326d89a010d38a8bf61b5631d411da9eb4aeae9ee97e88277bd8b09baedd7d2  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/08-beach-320.jpg             14307  570dc1b78cd523d6b70311bd7cf734562ed4098c86535951d6672962a13c7e06  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/09-cozy-cabin-320.jpg        19334  5b09df72337dea312d6adbfe0c6da0969494171b9caa3b446964f0a1c413ff39  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/10-study-hall-320.jpg        18152  bc95233822bffec8ba81515c51490ea4b9d12f7c382843172d68929c8476cdf4  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/11-night-train-320.jpg       12992  d1eedcb8118ff47121df6b3212f8f32d339bfe1862573468f44308c011553549  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/12-garden-dawn-320.jpg       22077  c229a1cf6fb11ce9963663c9bab5dd7eb6a27428ea14d5fac723c928087f9096  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/13-riverside-320.jpg         16979  52f9226ddb84bfd2e9800cd9cfa8944a29e574df5c73b0dcf22fa5621ca7f3af  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/14-rainy-window-320.jpg      14341  4c32980dc94a11dbb14aa7233dee57838d993aa00c23be5f053a36d3db6cb5f6  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/15-deep-focus-640.jpg        28575  033d4e69bef3ca94764db209e3e6660bb3491d6af6c185129357a29ffe97136b  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/16-rainy-cafe-640.jpg        54252  aa03b3303fd11c9cfaaf200833c99f683158b9cf79d81d956a8b531eba628a4d  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/17-late-night-coding-640.jpg      37793  5cf79dda6c43e6bd579bdae2bc00aa3849f6cc97a4212b48791ab1b1408251b0  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/18-monsoon-night-640.jpg      40573  54b96ec32e339bfe63b538200c6f647649ea266420c4b744d74ee68571877689  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/19-thunderstorm-640.jpg      36535  b65975aee7b7c2719ae6f042ab50eeaf96702fccd7f22ba39a1223597d984bac  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/20-forest-walk-640.jpg       88046  fc3784d4685d957dd991df41c3c52a7603d7ef6ab9480622eb6ac41de3d2611f  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/21-beach-640.jpg             42719  7c391100feeabb566bd79e43b15ec456e41d814993064b612628df2a7271282e  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/22-cozy-cabin-640.jpg        64028  87b6b66faecef8fd9fd3190faa764272323d08a00a191461889e8fe4f690d213  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/23-study-hall-640.jpg        51348  058df13039892401d581104a023ead6d16ce4e7929c56fb870189441723fcc78  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/24-night-train-640.jpg       39922  e3e16533311dc1017db187f27fb0541d03531b79b4f2ad4967b4179b8d7cb880  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/25-garden-dawn-640.jpg       68651  fb615fc5374d5d2ef941efcc5960f48a85bda58e602f7e0c4ea56428762413db  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/26-riverside-640.jpg         52822  247479cd7a77eb243eb56598094abdffc550c8d2a9dd8987d8dcd5526e6fb02e  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/27-rainy-window-640.jpg      41994  b39c042e62a7f0a750a97ce53ad54c450b1ca30265c914664e9e173665e8763f  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/28-default-640.jpg           51019  61ef0ebf89f6610190496684d15c20890c8738daa2131129ae3cd2941a0443d2  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/29-deep-focus-192.jpg         5192  538dc00c3cf92282a5b7be928b242bcb31d661e176b67af1bf7af26dcfa1804a  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/30-rainy-cafe-192.jpg         6847  8a4af511646173154955ab05a1543e1bb2c016a70316a674f1d6bd5e64cac118  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/31-late-night-coding-192.jpg       5713  8192c1443dec3447d3838f142f03b45b8a5b5eb789fc718d866f72b6d31d1fa9  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/32-monsoon-night-192.jpg       4799  b013f2d942cba472d8caff948e2ad0d7d2b16f8e7ccf203aeb951e39a262692a  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/33-thunderstorm-192.jpg       4756  f57ceaca47ab3d9f7f009f791d1fa082d03519ea07544bffde8c5e1d5495deb5  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/34-forest-walk-192.jpg        8551  c83488088dc03f5138003c26f0356a0793f8b65c963360a0e6281aaf41eb8377  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/35-beach-192.jpg              5443  d9b55b15cd43267f65e257bc492e8ea88ea2cc858bafa2b06cc58eefd01ea1aa  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/36-cozy-cabin-192.jpg         6834  88e33b02d83b4e7029c973a2b89105ab8784785c25ac3c9b30fd8adce9f3a9ae  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/37-study-hall-192.jpg         7018  a5f292f1bac17e02d7fad72eef1236a45c745b3a497bb8170a219c88d460e907  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/38-night-train-192.jpg        4882  631c30807eba838018e528333503d0532c4a9bcd3162ae08c45525bb9d6cc1c4  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/39-garden-dawn-192.jpg        7927  1bbf21418df9bc4d31e29171d102c74242458e14559103b46c4b01cfe0eaf1aa  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/40-riverside-192.jpg          6368  aaad4cb3a0a37a40b0ab201e748e0d0b50d3fda2936a67fe347e08ce5ca197d0  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/41-rainy-window-192.jpg       5650  908760f1966e1982247b494d0a1cf0bcf48365e297382b210151a3228a6f27e3  proof image decoded from the prototype
+assets/proof/decoded-from-index.html/42-default-192.jpg            5682  ba4d8933dc9ea92d419e8f254814cf085daa55e7404b56af9e43cde1cc1cf1c1  proof image decoded from the prototype
+docs-original-amended/01_PRD.md                                   38071  13f4e0eb69135849081d98f8be242bedf21aba6bf03c914e8e11cd0cd5cd94a3  backup — the original doc, amended in place
+docs-original-amended/02_AppFlow.md                              247507  8af46347b2482f5afaa8ac27668c7c785f070e5fafd043c7f1491622a3edc479  backup — the original doc, amended in place
+docs-original-amended/03_UI_Spec.md                               64362  b6f280851a6d7d5c3229311be5642ec1b212091fae3a55ae8029992eeebe2052  backup — the original doc, amended in place
+docs-original-amended/04_TRD.md                                   14584  c6659e09ad1f9a625c88d68ceba254e90602064b0d07f822debbb329db603051  backup — the original doc, amended in place
+docs-original-amended/05_Schema.md                                32186  b2216cbe4fc6aed1f956b391a22bfef0c639e3c6f916c7b5b6e237d567669281  backup — the original doc, amended in place
+docs-original-amended/06_Plan.md                                 131053  156533d1b0b6a182c538d324634809c623a8d07eaf9af6c5cd8b0825405a2252  backup — the original doc, amended in place
+docs-original-amended/07_BugFixes.md                              11317  51dcf579b05d7284b65395a946a475861ccaf5054669d5dff6aa0e3ca6f08e6f  backup — the original doc, amended in place
+docs-original-amended/08_DecisionLog.md                          270290  f8b6742b7757ed18e916dbd517ea1ea422632d02f3874c3f6ada345092c91cf7  backup — the original doc, amended in place
+docs-original-amended/09_PrivacyPolicy.md                         12401  c5129be3cc4212efc886eb8c666840036f9663cc91f065156dafa901a9cb6b1e  backup — the original doc, amended in place
+docs-original-amended/CLAUDE.md                                    5119  d34ad8e93ed38e9c808fa90e85a502ee950b8f8a4a6ed08b9a7aaf1287a790e6  backup — the original doc, amended in place
+docs/01_PRD.md                                                    30970  ef58820f8aa2965ca27415c381ad55e771040621b82153726884096b54bc1eec  clean final-state doc
+docs/02_AppFlow.md                                               128605  28535adb68548d741cf3ea14c97722b0aafeabfc1594ec92c6d93acc7ad3da9b  clean final-state doc
+docs/03_UI_Spec.md                                                49700  5fa22bf052df298678789f420953f74c99bf9ebcf5dceb97db5259dcce56c0ea  clean final-state doc
+docs/04_TRD.md                                                    17572  82be8e8e4945601e84e2b67ba90dc9f13275a51de2bad6e756dfbf50431ddf10  clean final-state doc
+docs/05_Schema.md                                                 30130  ca8faa0e68ae822b1df57eefa170e66246e9e21dda984cd01728ce0fbd3d375b  clean final-state doc
+docs/06_Plan.md                                                   19916  fe2ef8012b75473e80ee41f53e0ebaf96fab540d1ffc653410a2ecf4f843b3cd  clean final-state doc
+docs/07_BugFixes.md                                               10687  62ece92c04eaf742d197fc5c8523851108eaacaf6bc4106065f1c4d21e4a249d  clean final-state doc
+docs/08_DecisionLog.md                                           275041  066c4fb5cdf20c271068325e51e491108c59ac6012cadeffaa54e5ee70a45509  clean final-state doc
+docs/09_PrivacyPolicy.md                                          14430  f975aac6a85c7d94689fcfbf4987603d976fc1634094f08d7b19d503cbba962b  clean final-state doc
+docs/10_Assets.md                                                  6084  2d75378e5920c766f675b900eb1a32f4232e7c8cecce820306906a3889b3cdd8  clean final-state doc
+docs/CLAUDE.md                                                     7987  c670e335ad88efa8c6a7230754e6a6b704f4e34e896d776e3f916fd7e4e73b0b  clean final-state doc
+docs/icon-128.png                                                 10887  14d2c9cbe2f476cb07bb149d1ab9cf1a0c7edce1ef66b57f9a30060f8721afa2  clean final-state doc
+prototype/index.html                                            2252617  a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f  THE APPROVED PROTOTYPE
+prototype/parts/VERSION                                               4  1fc917c7ad66487470e466c0ad40ddd45b9f7730a4b43e1b2542627f0596bbdc  prototype source part
+prototype/parts/actions.js                                       156581  c196cd3742fcd5bda55d64a780d6c3125a30f91c8ad27e31bc4386210a6f9c1e  prototype source part
+prototype/parts/app.css                                          147042  ccd9d2cbe575994223e0e25b96a88bfc947e3dd2d6c3eea96ca600db9cccf01e  prototype source part
+prototype/parts/art/presets/beach-192.jpg                          5443  d9b55b15cd43267f65e257bc492e8ea88ea2cc858bafa2b06cc58eefd01ea1aa  prototype art file (inline in index.html)
+prototype/parts/art/presets/beach-320.jpg                         14307  570dc1b78cd523d6b70311bd7cf734562ed4098c86535951d6672962a13c7e06  prototype art file (inline in index.html)
+prototype/parts/art/presets/beach-640.jpg                         42719  7c391100feeabb566bd79e43b15ec456e41d814993064b612628df2a7271282e  prototype art file (inline in index.html)
+prototype/parts/art/presets/beach.jpg                            328598  ba33a656843aa70f2c87ccdf76e23c701dd49ed5d54acef9872c574961231dba  prototype art file (inline in index.html)
+prototype/parts/art/presets/cozy-cabin-192.jpg                     6834  88e33b02d83b4e7029c973a2b89105ab8784785c25ac3c9b30fd8adce9f3a9ae  prototype art file (inline in index.html)
+prototype/parts/art/presets/cozy-cabin-320.jpg                    19334  5b09df72337dea312d6adbfe0c6da0969494171b9caa3b446964f0a1c413ff39  prototype art file (inline in index.html)
+prototype/parts/art/presets/cozy-cabin-640.jpg                    64028  87b6b66faecef8fd9fd3190faa764272323d08a00a191461889e8fe4f690d213  prototype art file (inline in index.html)
+prototype/parts/art/presets/cozy-cabin.jpg                       272398  21358afda0e08c3e7537d7ccdc055f9a3281110a9a32be4d79fa003798f2c1f1  prototype art file (inline in index.html)
+prototype/parts/art/presets/deep-focus-192.jpg                     5192  538dc00c3cf92282a5b7be928b242bcb31d661e176b67af1bf7af26dcfa1804a  prototype art file (inline in index.html)
+prototype/parts/art/presets/deep-focus-320.jpg                    11553  d843280d1e908030e0e3b500fc985bc71c53c9eccf4999289c8e3066615a5f7a  prototype art file (inline in index.html)
+prototype/parts/art/presets/deep-focus-640.jpg                    28575  033d4e69bef3ca94764db209e3e6660bb3491d6af6c185129357a29ffe97136b  prototype art file (inline in index.html)
+prototype/parts/art/presets/deep-focus.jpg                       473837  5b18c29f78ded8b5cb6788c49317a004e661601695be1539bfe2985eb25a3290  prototype art file (inline in index.html)
+prototype/parts/art/presets/default-192.jpg                        5682  ba4d8933dc9ea92d419e8f254814cf085daa55e7404b56af9e43cde1cc1cf1c1  prototype art file (inline in index.html)
+prototype/parts/art/presets/default-640.jpg                       51019  61ef0ebf89f6610190496684d15c20890c8738daa2131129ae3cd2941a0443d2  prototype art file (inline in index.html)
+prototype/parts/art/presets/default.jpg                          796205  3b6e6b3bc789083c7b0729632427ec2bc52dcc1e7c5a88a2b9c5e99dab038f50  prototype art file (inline in index.html)
+prototype/parts/art/presets/forest-walk-192.jpg                    8551  c83488088dc03f5138003c26f0356a0793f8b65c963360a0e6281aaf41eb8377  prototype art file (inline in index.html)
+prototype/parts/art/presets/forest-walk-320.jpg                   24920  d326d89a010d38a8bf61b5631d411da9eb4aeae9ee97e88277bd8b09baedd7d2  prototype art file (inline in index.html)
+prototype/parts/art/presets/forest-walk-640.jpg                   88046  fc3784d4685d957dd991df41c3c52a7603d7ef6ab9480622eb6ac41de3d2611f  prototype art file (inline in index.html)
+prototype/parts/art/presets/forest-walk.jpg                     1002806  08d494b09624ae9d8aca58860e507424fe121d049e2163199c1ab67b87fe68bc  prototype art file (inline in index.html)
+prototype/parts/art/presets/garden-dawn-192.jpg                    7927  1bbf21418df9bc4d31e29171d102c74242458e14559103b46c4b01cfe0eaf1aa  prototype art file (inline in index.html)
+prototype/parts/art/presets/garden-dawn-320.jpg                   22077  c229a1cf6fb11ce9963663c9bab5dd7eb6a27428ea14d5fac723c928087f9096  prototype art file (inline in index.html)
+prototype/parts/art/presets/garden-dawn-640.jpg                   68651  fb615fc5374d5d2ef941efcc5960f48a85bda58e602f7e0c4ea56428762413db  prototype art file (inline in index.html)
+prototype/parts/art/presets/garden-dawn.jpg                      352805  9d852e86a1f2c94902762593368da5757cfdd14d18061f9b2068d1803301a150  prototype art file (inline in index.html)
+prototype/parts/art/presets/late-night-coding-192.jpg              5713  8192c1443dec3447d3838f142f03b45b8a5b5eb789fc718d866f72b6d31d1fa9  prototype art file (inline in index.html)
+prototype/parts/art/presets/late-night-coding-320.jpg             14180  120146eabef7a8f55601d3c4240c7e9194ecf243e15ab20cca21c6810fdac093  prototype art file (inline in index.html)
+prototype/parts/art/presets/late-night-coding-640.jpg             37793  5cf79dda6c43e6bd579bdae2bc00aa3849f6cc97a4212b48791ab1b1408251b0  prototype art file (inline in index.html)
+prototype/parts/art/presets/late-night-coding.jpg                484307  92c4deec55d67042415b4e3fe09602075394a98319045fcefdd067c9fcd34beb  prototype art file (inline in index.html)
+prototype/parts/art/presets/monsoon-night-192.jpg                  4799  b013f2d942cba472d8caff948e2ad0d7d2b16f8e7ccf203aeb951e39a262692a  prototype art file (inline in index.html)
+prototype/parts/art/presets/monsoon-night-320.jpg                 13081  8b7555d64dfc9b01db8ae04ca38e75d83b5304154df8ca14d1845b4e341baa52  prototype art file (inline in index.html)
+prototype/parts/art/presets/monsoon-night-640.jpg                 40573  54b96ec32e339bfe63b538200c6f647649ea266420c4b744d74ee68571877689  prototype art file (inline in index.html)
+prototype/parts/art/presets/monsoon-night.jpg                    158792  ef4d1810eea84c4549fde67a684fca9e8cb6a569aa2224736bf340f4450b7e49  prototype art file (inline in index.html)
+prototype/parts/art/presets/night-train-192.jpg                    4882  631c30807eba838018e528333503d0532c4a9bcd3162ae08c45525bb9d6cc1c4  prototype art file (inline in index.html)
+prototype/parts/art/presets/night-train-320.jpg                   12992  d1eedcb8118ff47121df6b3212f8f32d339bfe1862573468f44308c011553549  prototype art file (inline in index.html)
+prototype/parts/art/presets/night-train-640.jpg                   39922  e3e16533311dc1017db187f27fb0541d03531b79b4f2ad4967b4179b8d7cb880  prototype art file (inline in index.html)
+prototype/parts/art/presets/night-train.jpg                      221497  b906df18654fac23c400308006d7c7b12dbe3ab7287977cdc28beb6a2f4c8766  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-cafe-192.jpg                     6847  8a4af511646173154955ab05a1543e1bb2c016a70316a674f1d6bd5e64cac118  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-cafe-320.jpg                    17624  fd223752f8c181b6e266f50053efb1586c2c9329b068ba6bd8d4210bc0e6fadf  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-cafe-640.jpg                    54252  aa03b3303fd11c9cfaaf200833c99f683158b9cf79d81d956a8b531eba628a4d  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-cafe.jpg                       302120  6a4c1c3d1cfa174758fa0f2576fb71991785a2349926ccb5c95d69635ab38a76  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-window-192.jpg                   5650  908760f1966e1982247b494d0a1cf0bcf48365e297382b210151a3228a6f27e3  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-window-320.jpg                  14341  4c32980dc94a11dbb14aa7233dee57838d993aa00c23be5f053a36d3db6cb5f6  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-window-640.jpg                  41994  b39c042e62a7f0a750a97ce53ad54c450b1ca30265c914664e9e173665e8763f  prototype art file (inline in index.html)
+prototype/parts/art/presets/rainy-window.jpg                     174179  45c6e2c1493f75eded898a6915d6f056260efb09f685e1e805d705961701da6d  prototype art file (inline in index.html)
+prototype/parts/art/presets/riverside-192.jpg                      6368  aaad4cb3a0a37a40b0ab201e748e0d0b50d3fda2936a67fe347e08ce5ca197d0  prototype art file (inline in index.html)
+prototype/parts/art/presets/riverside-320.jpg                     16979  52f9226ddb84bfd2e9800cd9cfa8944a29e574df5c73b0dcf22fa5621ca7f3af  prototype art file (inline in index.html)
+prototype/parts/art/presets/riverside-640.jpg                     52822  247479cd7a77eb243eb56598094abdffc550c8d2a9dd8987d8dcd5526e6fb02e  prototype art file (inline in index.html)
+prototype/parts/art/presets/riverside.jpg                        756309  fc20ae34e71c438c2584d1481bffda9f0d238b75967877691581704fe9060516  prototype art file (inline in index.html)
+prototype/parts/art/presets/study-hall-192.jpg                     7018  a5f292f1bac17e02d7fad72eef1236a45c745b3a497bb8170a219c88d460e907  prototype art file (inline in index.html)
+prototype/parts/art/presets/study-hall-320.jpg                    18152  bc95233822bffec8ba81515c51490ea4b9d12f7c382843172d68929c8476cdf4  prototype art file (inline in index.html)
+prototype/parts/art/presets/study-hall-640.jpg                    51348  058df13039892401d581104a023ead6d16ce4e7929c56fb870189441723fcc78  prototype art file (inline in index.html)
+prototype/parts/art/presets/study-hall.jpg                       356298  48fc7189de8b4aa9edd10f6e57b2b17fb9e9c26f0ec4022bd4a94e8c3e50ad42  prototype art file (inline in index.html)
+prototype/parts/art/presets/thunderstorm-192.jpg                   4756  f57ceaca47ab3d9f7f009f791d1fa082d03519ea07544bffde8c5e1d5495deb5  prototype art file (inline in index.html)
+prototype/parts/art/presets/thunderstorm-320.jpg                  12180  5f6cc57c3c26149142c2efd5c307c56cac3faf3b4bcc1462fd8682fd1209d155  prototype art file (inline in index.html)
+prototype/parts/art/presets/thunderstorm-640.jpg                  36535  b65975aee7b7c2719ae6f042ab50eeaf96702fccd7f22ba39a1223597d984bac  prototype art file (inline in index.html)
+prototype/parts/art/presets/thunderstorm.jpg                     325876  aac80cd7764e06e618062abd77daf5c01ce10e50718b1d85129208db42428e33  prototype art file (inline in index.html)
+prototype/parts/assemble.py                                        1010  0aa22dd1e6c75c4441c39fca7d86e28e5d2cd2f4f83f9118565e14bbf531c07c  prototype source part
+prototype/parts/audio.js                                        1376420  a86a6bcbf7e356b5c54139ef7db9e41edbff0946685d0fc13d3e93f748db78f4  prototype source part
+prototype/parts/core.js                                           45271  6144b8133b7ef59260688635de6038caa7616d9c8ec4723ce0f0df9984941b74  prototype source part
+prototype/parts/device.js                                         53721  c5710657435167a68d42a6f0f5fcd066081bf9b9625f1ea9b95dd3da7b47e17d  prototype source part
+prototype/parts/icons.js                                          31670  c01f3c2145f5f4dcd07b3323b98a4c3314c1f35ff790a954a457c29d25550ee0  prototype source part
+prototype/parts/shell.html                                        29309  4b65b1731537af28a7f1c06b3969748cf3a35ed0b63462117fa1f266ee571cca  prototype source part
+prototype/parts/split.py                                           1786  1b980234b63b07467e3a4a29212653ff0cba16e182f9cbf446504a73e02861f1  prototype source part
+prototype/parts/views1.js                                        127257  d4e6a63f3ada5bcc35e1c0d1947bf2368f5906f2b5a7741685e5d618b7a17ebb  prototype source part
+prototype/parts/views2.js                                        117740  7f94f1c4e39c4d22b40e03ec2f92f49e09fc515941ac9d894b819202963b4ec1  prototype source part
+prototype/parts/views3.js                                        167635  d5fd9535c7a76abb31e6ca33cb967122aa774d85e021abc4ce7f9ba9268044a7  prototype source part
+reference/VERSIONS.md                                            377176  a0d496954937477535a0f96276c1f18e9500bbd209c0ec0e033399afe56236b5  reference
+reference/focus-harbor-main-doc-updates.txt                      252480  d24a18672c755a50e5131fd1f746d9e245a4d1e341f51dcb5166f23411fb430f  reference
+reference/icon-options/reels-shorts-options-1.svg                 19238  4ed89d389c306bfd4e0de49295568c73ffae15521411a510d2a6c2f50c0ad5e3  Reels & Shorts icon options, sheet 1 (D-115 — the human chose A)
+reference/icon-options/reels-shorts-options-2.svg                 19095  05e55c1ef46edfa8fa0e3aa2128b6f3ebdd256e7a48be6812cf790ff37c84c1a  Reels & Shorts icon options, sheet 2
+reference/photos-MANIFEST.txt                                     43084  a2e596d5cd45bf6be6c29b778e926f82258fc1ec73a3a3c12baf4c244601b2e3  reference
+reference/sound-sources.md                                        10759  84febc7ea7571272a5902a56771001ba3020c641a6c55ea272de6ed36cd2ede0  sound ↔ Moodist source map (licence tracker seed)
+strings/strings-docs-only.json                                     5013  f4baa717a6fb4a8d58c514f61209e1e8c44438d685983ed91a3b12846bde1a85  EN/BN pairs of the post-package directives D-112 – D-114 (not in the prototype)
+strings/strings.json                                             217428  c92b047e0b0c7f931b19cd6438ca80b0ce2813184b503e13dd4248887271141f  EN↔BN strings
+strings/strings.md                                               169185  63b3df9814cf23dd85b6f163475375e55e1dd2cb6e99d1f5a8114a1efdad6789  EN↔BN strings
+
+FILES: 215   BYTES: 22,814,460

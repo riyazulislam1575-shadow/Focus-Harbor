@@ -16,6 +16,7 @@ import com.focusharbor.data.db.entity.EmergencyAllowanceStateEntity
 import com.focusharbor.data.db.entity.NotificationSilenceRuleEntity
 import com.focusharbor.data.db.entity.PauseLogEntity
 import com.focusharbor.data.db.entity.PomodoroSessionEntity
+import com.focusharbor.data.db.entity.QuranOfflineAudioEntity
 import com.focusharbor.data.db.entity.QuranProgressEntity
 import com.focusharbor.data.db.entity.ReportAggregateDailyEntity
 import com.focusharbor.data.db.entity.ScheduleEntity
@@ -48,6 +49,7 @@ import com.focusharbor.data.db.entity.WorryTimeScheduleEntity
         SoundMixEntity::class,
         DeviceAudioPlaylistStateEntity::class,
         QuranProgressEntity::class,
+        QuranOfflineAudioEntity::class,
         NotificationSilenceRuleEntity::class,
         WorryJournalEntryEntity::class,
         WorryTimeScheduleEntity::class,

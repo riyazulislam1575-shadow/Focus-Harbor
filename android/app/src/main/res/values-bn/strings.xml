@@ -23,7 +23,7 @@
     <!-- First-Time Setup (Task 1.6, 02_AppFlow.md §1, views2.js L157-238) -->
     <string name="setup_step_counter">%1$d / ৭</string>
     <string name="setup_step_tutorial">টিউটোরিয়াল</string>
-    <string name="setup_step_private_dns">প্রাইভেট DNS</string>
+    <string name="setup_step_private_dns">Private DNS</string>
     <string name="setup_step_display_over">Display over other apps</string>
     <string name="setup_step_accessibility">Accessibility</string>
     <string name="setup_step_battery_autostart">ব্যাটারি / অটোস্টার্ট</string>
@@ -154,7 +154,7 @@
     <string name="health_acc_repair_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে (প্রায়ই OEM ব্যাটারি নীতির কারণে)। মেরামত Focus Harbor-এর নিজস্ব লিসেনার আবার নিবন্ধন করে আটকে থাকা অবস্থা পরিষ্কার করে — এটি Android পারমিশন বা আপনার ফোনের ব্যাটারি সেটিংস বদলাতে পারে না।</string>
     <string name="health_repair">মেরামত</string>
     <string name="toast_repair_rechecked">লিসেনার আবার নিবন্ধিত · আবার যাচাই…</string>
-    <string name="health_badge_inactive">নিষ্ক্রিয়</string>
+    <string name="health_badge_inactive">বন্ধ</string>
 
     <!-- Usage Access lazy request, Hero Stat Row & Reports usage prompt (Task 1.8a, 02_AppFlow.md §2h & §13) -->
     <string name="hero_screen_time">স্ক্রিন টাইম</string>

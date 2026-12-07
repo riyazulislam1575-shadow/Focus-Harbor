@@ -1,0 +1,9210 @@
+[
+ {
+  "en": "More",
+  "bn": "আরও",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Required Permissions Status",
+  "bn": "প্রয়োজনীয় পারমিশনের অবস্থা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Dashboard Customization",
+  "bn": "ড্যাশবোর্ড কাস্টমাইজেশন",
+  "files": [
+   "actions.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Tutorial",
+  "bn": "টিউটোরিয়াল",
+  "files": [
+   "actions.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Protection Health",
+  "bn": "সুরক্ষার অবস্থা",
+  "files": [
+   "actions.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Android Settings (simulated)",
+  "bn": "Android সেটিংস (ডেমো)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Worry Time reminder cancelled",
+  "bn": "Worry Time রিমাইন্ডার বাতিল",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Mindful Scroll active",
+  "bn": "Mindful Scroll চালু",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Mindful Scroll off",
+  "bn": "Mindful Scroll বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Commitment Mode",
+  "bn": "Commitment Mode",
+  "files": [
+   "actions.js",
+   "core.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turning this off needs your Self-Lock PIN",
+  "bn": "বন্ধ করতে আপনার Self-Lock PIN লাগবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Stop the running session first",
+  "bn": "আগে চলমান সেশনটি থামান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Complete off",
+  "bn": "পুরো বন্ধ",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turning protection fully off needs your Self-Lock PIN",
+  "bn": "সুরক্ষা সম্পূর্ণ বন্ধ করতে Self-Lock PIN লাগবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Protection is off until you turn it back on",
+  "bn": "আপনি আবার না চালু করা পর্যন্ত সুরক্ষা বন্ধ থাকবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "All Protection",
+  "bn": "পুরো সুরক্ষা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Protection paused for",
+  "bn": "সুরক্ষা বিরতিতে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "min ·",
+  "bn": "মিনিট ·",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "min left today",
+  "bn": "মিনিট আজ বাকি",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Custom pause",
+  "bn": "নিজের মতো বিরতি",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Minutes (1–",
+  "bn": "মিনিট (১–",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "min of allowance left today",
+  "bn": "মিনিট সময় আজ বাকি",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Pause",
+  "bn": "বিরতি দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "min",
+  "bn": "মিনিট",
+  "files": [
+   "actions.js",
+   "views1.js",
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pause ended — protection is back on · only the time used was deducted",
+  "bn": "বিরতি শেষ — সুরক্ষা আবার চালু · শুধু যতটুকু খরচ হয়েছে ততটুকুই কাটা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Clear pause history?",
+  "bn": "বিরতির ইতিহাস মুছে ফেলবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The remaining allowance stays the same.",
+  "bn": "বাকি সময় যেমন আছে তেমনই থাকবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Clear",
+  "bn": "মুছুন",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Temporary unlock",
+  "bn": "সাময়িক আনলক",
+  "files": [
+   "actions.js",
+   "device.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Which app do you need? Unlock with your Self-Lock PIN; the minutes come out of the shared Emergency Allowance.",
+  "bn": "কোন অ্যাপ দরকার? Self-Lock PIN দিয়ে আনলক করুন; মিনিটগুলো মোট জরুরি সময় থেকে কাটা হবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "min left",
+  "bn": "মিনিট বাকি",
+  "files": [
+   "actions.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Activate Focus Harbor as device admin?",
+  "bn": "Focus Harbor-কে ডিভাইস অ্যাডমিন হিসেবে সক্রিয় করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Lets the app add friction before an impulse uninstall. You can deactivate it any time from Device admin apps.",
+  "bn": "আবেগতান্ত্রিক আনইন্সটলের আগে অ্যাপটি একটু আটকায়। চাইলে Device admin apps থেকে যেকোনো সময় বন্ধ করতে পারবেন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Activate",
+  "bn": "সক্রিয় করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Cancel",
+  "bn": "বাতিল",
+  "files": [
+   "actions.js",
+   "core.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Uninstall Protection on",
+  "bn": "আনইনস্টল সুরক্ষা চালু",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Deactivate device admin?",
+  "bn": "ডিভাইস অ্যাডমিন নিষ্ক্রিয় করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Focus Harbor will no longer add friction before uninstalling.",
+  "bn": "Focus Harbor আর আনইন্সটলের আগে আটকাবে না।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Deactivate",
+  "bn": "নিষ্ক্রিয়",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Turn Commitment Mode off before the period ends",
+  "bn": "মেয়াদ শেষ হওয়ার আগে Commitment Mode বন্ধ করা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Commitment Mode off",
+  "bn": "Commitment Mode বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Commitment Mode · choose a period",
+  "bn": "Commitment Mode · কত দিন চালু থাকবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Settings changes that weaken protection will need your Self-Lock PIN until the period ends.",
+  "bn": "এই সময়ে সুরক্ষা দুর্বল করে এমন সেটিংস বদলাতে হলে Self-Lock PIN লাগবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "day",
+  "bn": "দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "days",
+  "bn": "দিন",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Confirm with your Self-Lock PIN",
+  "bn": "আপনার Self-Lock PIN দিয়ে নিশ্চিত করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Commitment Mode on for",
+  "bn": "Commitment Mode চালু",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Focus session started",
+  "bn": "ফোকাস সেশন শুরু হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "min · only Allowed Apps are usable",
+  "bn": "মিনিট · শুধু Allowed Apps চলবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus: no pausing — the session runs until the timer ends.",
+  "bn": "স্ট্রিক্ট ফোকাস: থামানো যাবে না — টাইমার শেষ না হওয়া পর্যন্ত সেশন চলবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus: this session ends when the timer ends.",
+  "bn": "স্ট্রিক্ট ফোকাস: সেশন শেষ হবে টাইমার শেষ হলে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Study session ended",
+  "bn": "পড়ার সেশন শেষ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "focus sessions completed",
+  "bn": "ফোকাস সেশন শেষ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Session stopped — the running segment is logged as incomplete",
+  "bn": "সেশন থামানো — চলমান সেগমেন্ট অসম্পূর্ণ হিসেবে লগ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Long break",
+  "bn": "বড় বিরতি",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Short break",
+  "bn": "ছোট বিরতি",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "End break early",
+  "bn": "বিরতি আগেই শেষ করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Only Allowed Apps are usable during the break. Ending it early draws ",
+  "bn": "বিরতিতে শুধু Allowed Apps চলে। আগেই শেষ করলে ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": " min from the Emergency Allowance.",
+  "bn": " মিনিট Emergency Allowance থেকে কাটা হবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Break restriction",
+  "bn": "বিরতির সীমা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus ended",
+  "bn": "স্ট্রিক্ট ফোকাস শেষ",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The timer ended — other apps are usable again.",
+  "bn": "টাইমার শেষ — অন্য অ্যাপ আবার ব্যবহার করা যাবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus demo session finished",
+  "bn": "স্ট্রিক্ট ফোকাস ডেমো সেশন শেষ হয়েছে",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Focus complete — long break",
+  "bn": "ফোকাস শেষ — এবার বড় বিরতি",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Focus complete — short break",
+  "bn": "ফোকাস শেষ — এবার ছোট বিরতি",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Break over — focus session",
+  "bn": "বিরতি শেষ — এবার ফোকাস সেশন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Pause ended — protection is back on",
+  "bn": "বিরতি শেষ — সুরক্ষা আবার চালু",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Commitment Mode period ended",
+  "bn": "Commitment Mode-এর সময় শেষ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Subject",
+  "bn": "বিষয়",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "today",
+  "bn": "আজ",
+  "files": [
+   "actions.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "No subject",
+  "bn": "বিষয় ছাড়া",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Freeform session",
+  "bn": "বিষয় ছাড়া সেশন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Add subject",
+  "bn": "বিষয় যোগ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Name and colour",
+  "bn": "নাম ও রং",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "New subject",
+  "bn": "নতুন বিষয়",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Subject name",
+  "bn": "বিষয়ের নাম",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Enter a subject name",
+  "bn": "বিষয়ের একটি নাম লিখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Subject added",
+  "bn": "বিষয় যোগ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Edit subject",
+  "bn": "বিষয় বদলান",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Save",
+  "bn": "সেভ",
+  "files": [
+   "actions.js",
+   "audio.js"
+  ]
+ },
+ {
+  "en": "Delete",
+  "bn": "মুছুন",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Reset study settings?",
+  "bn": "পড়ার সেটিংস আগের মতো করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The timer presets go back to 25 · 5 · 15 · every 4, the daily goal to 4 h and Allowed Apps to the default list. Sessions, subjects and to-dos stay.",
+  "bn": "টাইমার প্রিসেট ফিরে যাবে ২৫ · ৫ · ১৫ · প্রতি ৪-এ, দৈনিক লক্ষ্য ৪ ঘণ্টায় আর Allowed Apps ডিফল্ট তালিকায়। সেশন, বিষয় আর টু-ডু থাকবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Reset",
+  "bn": "রিসেট",
+  "files": [
+   "actions.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Study settings reset",
+  "bn": "পড়ার সেটিংস আগের মতো হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus: the session stays until the timer ends.",
+  "bn": "স্ট্রিক্ট ফোকাস: টাইমার শেষ না হওয়া পর্যন্ত সেশন চলবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Rotation is available on the Study session and Clock screens only.",
+  "bn": "স্ক্রিন ঘোরানো যায় শুধু Study সেশন ও Clock স্ক্রিনে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "No parachute key left today — the next one comes tomorrow, or end it inside Focus Harbor with the Self-Lock PIN.",
+  "bn": "আজ আর প্যারাসুট কী বাকি নেই — পরেরটি আগামীকাল, অথবা Focus Harbor-এর ভেতরে Self-Lock PIN দিয়ে শেষ করুন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Fingerprint recognised",
+  "bn": "ফিঙ্গারপ্রিন্ট মিলেছে",
+  "files": [
+   "actions.js",
+   "core.js"
+  ]
+ },
+ {
+  "en": "A session is already running — end it first.",
+  "bn": "আগে থেকেই একটি সেশন চলছে — আগে সেটি শেষ করুন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Today’s bypass is already used — Strict Focus ends when the timer ends.",
+  "bn": "আজকের বাইপাস ব্যবহার হয়ে গেছে — স্ট্রিক্ট ফোকাস টাইমার শেষে শেষ হবে।",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End Strict Focus",
+  "bn": "স্ট্রিক্ট ফোকাস শেষ করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Once a day · the Self-Lock PIN ends it now",
+  "bn": "দিনে একবার · Self-Lock PIN দিলে এখনই শেষ হবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The date can't be in the future",
+  "bn": "তারিখ আগামী দিনের হতে পারে না",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Entry updated",
+  "bn": "এন্ট্রি আপডেট হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Saved as Manual",
+  "bn": "ম্যানুয়াল হিসেবে সেভ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Delete this entry?",
+  "bn": "এই এন্ট্রি মুছে ফেলবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The entry you added today is removed. Timer-tracked sessions are never touched.",
+  "bn": "আজ আপনি যোগ করা এন্ট্রিটি মুছে যাবে। টাইমারে করা সেশন কখনো বদলায় না।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Entry deleted",
+  "bn": "এন্ট্রি মুছে ফেলা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Edit mix",
+  "bn": "মিক্স বদলান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Change the name, or load the mix, adjust the sounds and save it back.",
+  "bn": "নাম বদলান, অথবা মিক্স খুলে সাউন্ড বদলে আবার সেভ করুন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Save name",
+  "bn": "নাম সেভ করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Change sounds",
+  "bn": "সাউন্ড বদলান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Delete this mix?",
+  "bn": "এই মিক্স মুছে ফেলবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "This file is not loaded in this session — pick it again",
+  "bn": "এই ফাইল এই সেশনে লোড নেই — আবার বাছুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "This folder is not loaded in this session — pick it again",
+  "bn": "এই ফোল্ডার এই সেশনে লোড নেই — আবার বাছুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Recent cleared",
+  "bn": "সাম্প্রতিক তালিকা মুছে ফেলা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Turning a blocked surface off needs your PIN",
+  "bn": "ব্লক করা জায়গা বন্ধ করতে PIN লাগবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Block entirely · Daily limit (custom minutes) · Whitelist",
+  "bn": "পুরো ব্লক · দৈনিক লিমিট (নিজের মিনিট) · হুয়াইটলিস্ট",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Block entirely",
+  "bn": "পুরো ব্লক",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Daily limit",
+  "bn": "দৈনিক লিমিট",
+  "files": [
+   "actions.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelist (never limited)",
+  "bn": "হুয়াইটলিস্ট (কখনো লিমিট লাগবে না)",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Remove rule",
+  "bn": "নিয়ম সরান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Rule removed",
+  "bn": "নিয়ম সরানো হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "blocked entirely",
+  "bn": "পুরো ব্লক",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "daily limit",
+  "bn": "দৈনিক লিমিট",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Add a website",
+  "bn": "ওয়েবসাইট যোগ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Add",
+  "bn": "যোগ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Enter a domain like example.com",
+  "bn": "example.com-এর মতো করে একটি ডোমেইন লিখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "added",
+  "bn": "যোগ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Removed",
+  "bn": "সরানো",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Add app to whitelist",
+  "bn": "হুয়াইটলিস্টে অ্যাপ যোগ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Change time",
+  "bn": "সময় বদলান",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Start",
+  "bn": "শুরু",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End",
+  "bn": "শেষ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Close",
+  "bn": "বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Edit profile",
+  "bn": "প্রোফাইল বদলান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "New profile",
+  "bn": "নতুন প্রোফাইল",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Built-in profile",
+  "bn": "আগে থেকে থাকা প্রোফাইল",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "— its name stays and it can't be deleted; change its time, days and apps any way you like.",
+  "bn": "— নাম একই থাকবে ও মুছে ফেলা যাবে না; সময়, দিন ও অ্যাপ যেভাবে খুশি বদলান।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Profile name",
+  "bn": "প্রোফাইলের নাম",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Built-in profile — the name is fixed",
+  "bn": "আগে থেকে থাকা প্রোফাইল — নাম বদলানো যাবে না",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Duration",
+  "bn": "সময়সীমা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Date",
+  "bn": "তারিখ",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Change date",
+  "bn": "তারিখ বদলান",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Active days",
+  "bn": "যে দিনগুলোতে চলবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Every day",
+  "bn": "প্রতিদিন",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "days selected",
+  "bn": "দিন বাছা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Rules",
+  "bn": "নিয়ম",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "App Block",
+  "bn": "অ্যাপ ব্লক",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "apps blocked",
+  "bn": "অ্যাপ ব্লক হবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Selected",
+  "bn": "নির্বাচিত",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Edit",
+  "bn": "বদলান",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Schedule type",
+  "bn": "কেমন চলবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "One date only",
+  "bn": "শুধু একদিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Repeats weekly",
+  "bn": "প্রতি সপ্তাহে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Regular",
+  "bn": "নিয়মিত",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Temporary",
+  "bn": "এক দিনের",
+  "files": [
+   "actions.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Notification Block",
+  "bn": "নোটিফিকেশন বন্ধ",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Notifications are muted while this profile runs",
+  "bn": "প্রোফাইল চলাকালীন নোটিফিকেশন নীরব থাকবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Off — notifications arrive as usual",
+  "bn": "বন্ধ — নোটিফিকেশন আগের মতোই আসবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Honesty Reminder",
+  "bn": "Honesty Reminder",
+  "files": [
+   "actions.js",
+   "views1.js (obj)",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Runs while this profile is active — the pause, then the question (apps and timing from the Focus Hub)",
+  "bn": "প্রোফাইল চলাকালীন — আগে পজ, তারপর প্রশ্ন (কোন অ্যাপ ও কতক্ষণ, তা Focus Hub-এর সেটিং থেকে)",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Off — follows the Focus Hub setting",
+  "bn": "বন্ধ — Focus Hub-এর সেটিং অনুযায়ী চলবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Delete profile",
+  "bn": "প্রোফাইল মুছে ফেলুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Start Time",
+  "bn": "শুরুর সময়",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Worry Time",
+  "bn": "দুশ্চিন্তার সময়",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End Time",
+  "bn": "শেষের সময়",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Hours",
+  "bn": "ঘণ্টা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Minutes",
+  "bn": "মিনিট",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Done",
+  "bn": "হয়ে গেছে",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pick a Date",
+  "bn": "তারিখ বাছুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Day",
+  "bn": "দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Month",
+  "bn": "মাস",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Year",
+  "bn": "বছর",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The date can't be in the future",
+  "bn": "তারিখ ভবিষ্যতে হতে পারে না",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Pick today or a later date",
+  "bn": "আজ বা তার পরের কোনো তারিখ বাছুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Profile on",
+  "bn": "প্রোফাইল চালু হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Profile off — it never blocks while off",
+  "bn": "প্রোফাইল বন্ধ — বন্ধ থাকা অবস্থায় কিছুই ব্লক করে না",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Give the profile a name",
+  "bn": "প্রোফাইলের একটি নাম দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Pick at least one app to block",
+  "bn": "কমপক্ষে একটি অ্যাপ বাছুন যেটা ব্লক হবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Pick at least one active day",
+  "bn": "কমপক্ষে একটি দিন বাছুন যেদিন প্রোফাইল চলবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Profile saved",
+  "bn": "প্রোফাইল সেভ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "This profile is built in and can't be deleted — you can change its time, days and apps",
+  "bn": "এই প্রোফাইলটি বিল্ট-ইন — মুছে ফেলা যাবে না; সময়, দিন ও অ্যাপ বদলানো যায়",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Deleting a profile needs your PIN",
+  "bn": "প্রোফাইল মুছতে PIN লাগবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Profile deleted",
+  "bn": "প্রোফাইল মুছে ফেলা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Write something first",
+  "bn": "আগে কিছু লিখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Saved on this phone",
+  "bn": "এই ফোনে সেভ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Scheduled for",
+  "bn": "ঠিক করা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Worry Time in 5 minutes",
+  "bn": "৫ মিনিট পরে Worry Time",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Clock, Timer & Stopwatch",
+  "bn": "ঘড়ি, টাইমার ও স্টপওয়াচ",
+  "files": [
+   "actions.js",
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Laps",
+  "bn": "ল্যাপ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Lap",
+  "bn": "ল্যাপ",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "total",
+  "bn": "মোট",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "No laps yet — tap the flag while the stopwatch runs.",
+  "bn": "এখনো কোনো ল্যাপ নেই — স্টপওয়াচ চলাকালীন পতাকায় ট্যাপ করুন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Order saved",
+  "bn": "ক্রম সেভ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Timer complete — was set for",
+  "bn": "টাইমার শেষ — দেওয়া ছিল",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Timer complete",
+  "bn": "টাইমার শেষ",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Re-checked just now",
+  "bn": "এইমাত্র আবার যাচাই",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Listeners re-registered · re-checking…",
+  "bn": "লিসেনার আবার নিবন্ধিত · আবার যাচাই…",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Add app",
+  "bn": "অ্যাপ যোগ",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Allow Focus Harbor to send you notifications?",
+  "bn": "Focus Harbor যেন আপনাকে নোটিফিকেশন পাঠাতে পারে?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Focus session transitions, study completion and timer alerts.",
+  "bn": "ফোকাস সেশনের শুরু/শেষ, পড়া শেষ হওয়া ও টাইমার অ্যালার্ট।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Allow",
+  "bn": "অনুমতি",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Don't allow",
+  "bn": "না",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Allow Focus Harbor to ignore battery optimizations?",
+  "bn": "Focus Harbor যেন ব্যাটারি সাশ্রয়ের বাইরে চলতে পারে?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Keeps the Accessibility service alive in the background.",
+  "bn": "এতে Accessibility সার্ভিস ব্যাকগ্রাউন্ডে চালু থাকে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Deny",
+  "bn": "না",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Order reset",
+  "bn": "ক্রম আগের মতো হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Dashboard reset",
+  "bn": "ড্যাশবোর্ড আগের মতো হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Home shows the greeting",
+  "bn": "হোমে গ্রিটিংস দেখাবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Home shows the hero stat row",
+  "bn": "হোমে হিরো স্ট্যাট দেখাবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Locked out until ",
+  "bn": "আনলক হবে ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Release early",
+  "bn": "আগেই ছেড়ে দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": " · minutes drawn from the Emergency Allowance",
+  "bn": " · জরুরি সময় থেকে নেওয়া মিনিট",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Safety Mode on",
+  "bn": "Safety Mode চালু",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus on",
+  "bn": "স্ট্রিক্ট ফোকাস চালু হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "only Focus Harbor is usable",
+  "bn": "শুধু Focus Harbor চলবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "ends",
+  "bn": "শেষ",
+  "files": [
+   "actions.js",
+   "device.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Strict Focus on · ends ",
+  "bn": "স্ট্রিক্ট ফোকাস চালু · শেষ হবে ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Safety Mode on · 1 hour",
+  "bn": "Safety Mode চালু · ১ ঘণ্টা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "End Safety Mode",
+  "bn": "Safety Mode শেষ করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Safety Mode runs until ",
+  "bn": "Safety Mode চলবে ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": ". The Self-Lock PIN ends it now.",
+  "bn": " পর্যন্ত। Self-Lock PIN দিলে এখনই শেষ করা যাবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "End Safety Mode now?",
+  "bn": "Safety Mode এখনই শেষ করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Blocking returns to your normal settings.",
+  "bn": "ব্লকিং আবার আপনার সাধারণ সেটিংসে ফিরে যাবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "End now",
+  "bn": "এখন শেষ",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Keep it on",
+  "bn": "চালু রাখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Safety Mode off",
+  "bn": "Safety Mode বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Up to 3 apps — deselect one first",
+  "bn": "সর্বোচ্চ ৩টি অ্যাপ — আগে একটি সরিয়ে দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Phone locked · until ",
+  "bn": "ফোন লক · খুলবে ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "No parachute key left today — the next one comes tomorrow.",
+  "bn": "আজ আর প্যারাসুট কী বাকি নেই — পরেরটি আগামীকাল।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Unlocked with the key — today’s key is used",
+  "bn": "কী দিয়ে আনলক হয়েছে — আজকের কী খরচ হয়ে গেছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "End Lock My Phone",
+  "bn": "Lock My Phone শেষ করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The phone stays locked until ",
+  "bn": "ফোন লক থাকবে ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Unlock the phone now?",
+  "bn": "ফোন এখনই আনলক করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Every app opens again — your other blocks stay as they are.",
+  "bn": "সব অ্যাপ আবার খুলবে — অন্য ব্লকগুলো আগের মতোই থাকবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Unlock now",
+  "bn": "এখনই আনলক করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Keep it locked",
+  "bn": "লক থাকুক",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Lock My Phone off",
+  "bn": "Lock My Phone বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Calling… (simulated)",
+  "bn": "কল হচ্ছে… (নকল)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Photo taken (simulated)",
+  "bn": "ছবি তোলা হয়েছে (নকল)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Honesty Reminder on",
+  "bn": "Honesty Reminder চালু",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Honesty Reminder off",
+  "bn": "Honesty Reminder বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Wait for the lock to finish.",
+  "bn": "লক শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": " stays closed for 10 minutes. Calm Space opens when the countdown ends.",
+  "bn": " ১০ মিনিট বন্ধ থাকবে। কাউন্টডাউন শেষ হলে Calm Space খুলবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Calm Space opens when the countdown ends.",
+  "bn": "কাউন্টডাউন শেষ হলে Calm Space খুলবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Panic Mode finished — Calm Space is open",
+  "bn": "Panic Mode শেষ — Calm Space খোলা",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Verification must pass first",
+  "bn": "আগে যাচাই পাস করতে হবে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Protection ON",
+  "bn": "সুরক্ষা চালু",
+  "files": [
+   "actions.js",
+   "core.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Honesty Reminder turned on for the try",
+  "bn": "পরীক্ষার জন্য Honesty Reminder চালু হলো",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Main Protection is off — turn it on first",
+  "bn": "Main Protection বন্ধ আছে — আগে সেটি চালু করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Instagram locked for 1 hour (for the try)",
+  "bn": "Instagram ১ ঘণ্টা লক হলো (পরীক্ষার জন্য)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Safety Mode on · 1 hour (for the try)",
+  "bn": "সেফটি মোড চালু · ১ ঘণ্টা (পরীক্ষার জন্য)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "A session is already running — begin a Strict Focus session from Study to try it",
+  "bn": "একটি সেশন চলছে — পরীক্ষার জন্য Study থেকে Strict Focus সেশন শুরু করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Strict Focus demo session · 1 minute",
+  "bn": "স্ট্রিক্ট ফোকাস ডেমো সেশন · ১ মিনিট",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Phone locked for 1 hour — Calculator, Notion and Ludo King stay open (for the try)",
+  "bn": "ফোন ১ ঘণ্টা লক — Calculator, Notion ও Ludo King খোলা থাকবে (পরীক্ষার জন্য)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Use Focus Harbor?",
+  "bn": "Focus Harbor ব্যবহার করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Focus Harbor wants to observe your actions and window contents to detect Reels & Shorts and blocked apps. It never stores what you type.",
+  "bn": "Reels ও Shorts এবং ব্লক করা অ্যাপ ধরতে Focus Harbor আপনার কাজ ও স্ক্রিনে কী আছে তা দেখতে চায়। আপনি যা লেখেন তা কখনো জমা রাখে না।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Stop Focus Harbor?",
+  "bn": "Focus Harbor থামাবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Reels & Shorts, App Blocker and Focus Profile will stop working.",
+  "bn": "Reels ও Shorts, App Blocker ও Focus Profile আর কাজ করবে না।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Stop",
+  "bn": "থামান",
+  "files": [
+   "actions.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Allow notification access for Focus Harbor?",
+  "bn": "Focus Harbor যেন নোটিফিকেশন দেখতে পারে?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Needed to silence notification banners from the apps you choose.",
+  "bn": "আপনার বাছা অ্যাপের নোটিফিকেশন ব্যানার দবাতে এটি লাগে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Enter a hostname",
+  "bn": "একটি হোস্টনেম লিখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Private DNS set to",
+  "bn": "প্রাইভেট DNS সেট",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "System stopped the Accessibility service",
+  "bn": "সিস্টেম Accessibility সার্ভিস থামিয়ে দিয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Uninstall Protection is on. To deactivate the device admin, open Focus Harbor → Settings → Commitment & Security and turn it off first.",
+  "bn": "আনইনস্টল সুরক্ষা চালু আছে। ডিভাইস অ্যাডমিন বন্ধ করতে আগে Focus Harbor → Settings → Commitment & Security থেকে সেটি বন্ধ করুন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "OK",
+  "bn": "ঠিক আছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Deactivate Focus Harbor?",
+  "bn": "Focus Harbor নিষ্ক্রিয় করবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "YouTube Comments are off",
+  "bn": "ইউটিউব কমেন্ট বন্ধ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Focus Harbor is protecting your focus. Comments stay closed — the video keeps playing.",
+  "bn": "Focus Harbor আপনার ফোকাস রক্ষা করছে। কমেন্ট বন্ধ থাকবে — ভিডিও চলতে থাকবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Got it",
+  "bn": "বুঝেছি",
+  "files": [
+   "actions.js",
+   "device.js"
+  ]
+ },
+ {
+  "en": "Clear cache?",
+  "bn": "ক্যাশ মুছে ফেলবেন?",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Temporary files (thumbnails, audio buffers, recent lists) are removed. Your settings, profiles, study log, mixes and pause history stay.",
+  "bn": "অস্থায়ী ফাইল (থাম্বনেইল, অডিও বাফার, সাম্প্রতিক তালিকা) মুছে যাবে। আপনার সেটিংস, প্রোফাইল, পড়ার হিসাব, মিক্স ও বিরতির ইতিহাস থাকবে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Clear cache",
+  "bn": "ক্যাশ ক্লিয়ার",
+  "files": [
+   "actions.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Cache cleared",
+  "bn": "ক্যাশ মুছে ফেলা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Go to",
+  "bn": "যান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Go",
+  "bn": "যান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Mindful Pause",
+  "bn": "মাইন্ডফুল বিরতি",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Just stop · pick a length",
+  "bn": "শুধু থামুন · কতক্ষণ বাছুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "minute",
+  "bn": "মিনিট",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Reset all data?",
+  "bn": "সব ডেটা রিসেট?",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Every setting, profile, session and mix stored in this browser is deleted.",
+  "bn": "এই ব্রাউজারে সংরক্ষিত সব সেটিংস, প্রোফাইল, সেশন ও মিক্স মুছে যাবে।",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Reset done",
+  "bn": "রিসেট শেষ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "No Extra Emergency Grant left today",
+  "bn": "আজ আর কোনো বাড়তি জরুরি সময় বাকি নেই",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Ended — only the time actually used was deducted",
+  "bn": "শেষ — শুধু যতটুকু খরচ হয়েছে ততটুকুই কাটা হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Self-Lock PIN",
+  "bn": "Self-Lock PIN",
+  "files": [
+   "actions.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Enter your current PIN to set a new one",
+  "bn": "নতুন PIN সেট করতে বর্তমান PIN দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Type RECOVERY exactly (uppercase)",
+  "bn": "ঠিক এভাবে লিখুন: RECOVERY (বড় হাতের অক্ষরে)",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Device authentication",
+  "bn": "ডিভাইস যাচাইকরণ",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Confirm it's you with your fingerprint or screen lock (Android BiometricPrompt, simulated).",
+  "bn": "আপনার ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক দিয়ে নিশ্চিত করুন (Android BiometricPrompt, ডেমো)।",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Use fingerprint",
+  "bn": "ফিঙ্গারপ্রিন্ট দিন",
+  "files": [
+   "actions.js",
+   "core.js"
+  ]
+ },
+ {
+  "en": "Fail (demo)",
+  "bn": "ব্যর্থ করান (ডেমো)",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Recovery",
+  "bn": "রিকভারি",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "This phone has no screen lock or fingerprint to check. Type",
+  "bn": "এই ফোনে যাচাই করার মতো কোনো স্ক্রিন লক বা ফিঙ্গারপ্রিন্ট নেই। লিখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "to confirm you mean to proceed — this confirms intent, it is not an identity check.",
+  "bn": "— এতে শুধু নিশ্চিত হওয়া যায় যে আপনি সত্যিই এগোতে চান, এটা পরিচয় যাচাই নয়।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Confirm",
+  "bn": "নিশ্চিত",
+  "files": [
+   "actions.js",
+   "core.js"
+  ]
+ },
+ {
+  "en": "PIN saved",
+  "bn": "PIN সেভ হয়েছে",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Set New PIN",
+  "bn": "নতুন PIN সেট করুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "show or hide",
+  "bn": "দেখান বা লুকান",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Choose a 5-digit PIN. Nothing is saved yet.",
+  "bn": "৫ সংখ্যার একটি PIN বাছুন। এখনো কিছু সেভ হয়নি।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Now enter the same 5 digits again.",
+  "bn": "এবার একই ৫ সংখ্যা আবার দিন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Saved. Your fingerprint preference was kept.",
+  "bn": "সেভ হয়েছে। আপনার ফিঙ্গারপ্রিন্ট পছন্দ অপরিবর্তিত আছে।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "New PIN",
+  "bn": "নতুন PIN",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Confirm PIN",
+  "bn": "PIN আবার দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Backspace",
+  "bn": "মুছুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Saving…",
+  "bn": "সেভ হচ্ছে…",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Next",
+  "bn": "পরবর্তী",
+  "files": [
+   "actions.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "5 digits · copy/paste is off · you confirm them on the next step.",
+  "bn": "৫ সংখ্যা · কপি/পেস্ট বন্ধ · পরের ধাপে আবার দিয়ে নিশ্চিত করবেন।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "5 digits · copy/paste is off · nothing is saved until you tap Save.",
+  "bn": "৫ সংখ্যা · কপি/পেস্ট বন্ধ · Save না চাপা পর্যন্ত কিছু সেভ হয় না।",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "The two PINs don't match — start again with a new PIN",
+  "bn": "দুটো PIN মিলেনি — নতুন করে আবার দিন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Phone restarted (simulated) — Self PIN retry counter and lockout cleared",
+  "bn": "ফোন রিস্টার্ট হয়েছে (ডেমো) — Self PIN-এর ভুলের হিসাব ও লক মুছে গেছে",
+  "files": [
+   "actions.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "No audio files in that folder",
+  "bn": "ওই ফোল্ডারে কোনো অডিও ফাইল নেই",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Something went wrong — see console",
+  "bn": "কিছু একটা ভুল হয়েছে — কনসোল দেখুন",
+  "files": [
+   "actions.js"
+  ]
+ },
+ {
+  "en": "Demo · offline",
+  "bn": "ডেমো · অফলাইন",
+  "files": [
+   "audio.js",
+   "views1.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Live stream",
+  "bn": "লাইভ স্ট্রিম",
+  "files": [
+   "audio.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Limit reached — 3 mixes",
+  "bn": "সর্বোচ্চ ৩টি মিক্স — জায়গা নেই",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "Replace or delete an existing mix before saving a new one.",
+  "bn": "নতুন মিক্স সেভ করতে আগে পুরোনো একটি বদলান বা মুছে ফেলুন।",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "sounds",
+  "bn": "সাউন্ড",
+  "files": [
+   "audio.js",
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Save current mix",
+  "bn": "এই মিক্স সেভ করুন",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "Mix name",
+  "bn": "মিক্সের নাম",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "Update",
+  "bn": "আপডেট",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "Save as a new mix",
+  "bn": "নতুন মিক্স হিসেবে সেভ করুন",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "Demo audio could not be created",
+  "bn": "ডেমো অডিও তৈরি করা যায়নি",
+  "files": [
+   "audio.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Stream unavailable (offline or blocked) — switched to the demo audio",
+  "bn": "স্ট্রিম পাওয়া যাচ্ছে না (অফলাইন বা ব্লক) — ডেমো অডিওতে চলে এসেছে",
+  "files": [
+   "audio.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Quran audio could not be played",
+  "bn": "কুরআন অডিও চালানো যায়নি",
+  "files": [
+   "audio.js"
+  ]
+ },
+ {
+  "en": "This file could not be decoded by the browser",
+  "bn": "এই ফাইলটি চালানো যায়নি",
+  "files": [
+   "audio.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Strict Focus demo session ended",
+  "bn": "স্ট্রিক্ট ফোকাস ডেমো সেশন শেষ",
+  "files": [
+   "core.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Device authentication failed",
+  "bn": "পরিচয় যাচাই হয়নি",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Try Again",
+  "bn": "আবার চেষ্টা করুন",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Set a Self-Lock PIN first (Settings → Commitment & Security)",
+  "bn": "আগে Self-Lock PIN সেট করুন",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Too many attempts · try again in",
+  "bn": "অনেকবার ভুল হয়েছে · আবার চেষ্টা করুন",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "s",
+  "bn": "সে",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "5-digit Self-Lock PIN",
+  "bn": "৫ সংখ্যার Self-Lock PIN",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "or fingerprint",
+  "bn": "বা ফিঙ্গারপ্রিন্ট",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Forgot PIN? Recover access",
+  "bn": "PIN ভুলে গেছেন? অ্যাক্সেস ফিরে পান",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Incorrect PIN",
+  "bn": "ভুল PIN",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": ". Forgot it? Recover below.",
+  "bn": ". ভুলে গেছেন? নিচ থেকে ফিরে পান।",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Fingerprint",
+  "bn": "ফিঙ্গারপ্রিন্ট",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Touch the sensor (simulated Android BiometricPrompt)",
+  "bn": "সেন্সরে আঙুল রাখুন (Android BiometricPrompt-এর ডেমো)",
+  "files": [
+   "core.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Protection OFF",
+  "bn": "সুরক্ষা বন্ধ",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Protection paused",
+  "bn": "সুরক্ষা এখন বিরতিতে",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Protection turned itself off: ",
+  "bn": "সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে: ",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Private DNS changed",
+  "bn": "Private DNS বদলে গেছে",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Accessibility service not running",
+  "bn": "Accessibility সার্ভিস চলছে না",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Display-over permission revoked",
+  "bn": "অন্য অ্যাপের উপরে দেখানোর পারমিশন বাতিল হয়েছে",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "Turning protection off needs your Self-Lock PIN",
+  "bn": "সুরক্ষা বন্ধ করতে Self-Lock PIN লাগবে",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": "System",
+  "bn": "সিস্টেম",
+  "files": [
+   "core.js"
+  ]
+ },
+ {
+  "en": " (tomorrow)",
+  "bn": " (আগামীকাল)",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Attempt",
+  "bn": "চেষ্টা",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "of",
+  "bn": "/",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Strict Focus",
+  "bn": "স্ট্রিক্ট ফোকাস",
+  "files": [
+   "device.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Strict Focus is on. No other app can be used until the timer ends — Phone, Contacts, Messages and Camera stay open.",
+  "bn": "স্ট্রিক্ট ফোকাস চালু আছে। টাইমার শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না — শুধু Phone, Contacts, Messages ও Camera খোলা থাকবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "A Strict Focus session is running. No other app can be used until the timer ends — Phone, Contacts, Messages and Camera stay open.",
+  "bn": "স্ট্রিক্ট ফোকাস সেশন চলছে। টাইমার শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না — শুধু Phone, Contacts, Messages ও Camera খোলা থাকবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "End the demo · back to Strict Focus",
+  "bn": "ডেমো শেষ · স্ট্রিক্ট ফোকাসে ফিরে যান",
+  "files": [
+   "device.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Back to the session",
+  "bn": "সেশনে ফিরে যান",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "End once a day",
+  "bn": "দিনে একবার শেষ করা যায়",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Study Mode",
+  "bn": "স্টাডি মোড",
+  "files": [
+   "device.js",
+   "views1.js",
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "A Focus session is running. Only your Allowed Apps can be used until the session ends — Phone, Contacts, Messages and Camera are always allowed.",
+  "bn": "ফোকাস সেশন চলছে। সেশন শেষ না হওয়া পর্যন্ত শুধু Allowed Apps ব্যবহার করা যাবে — Phone, Contacts, Messages ও Camera সবসময় খোলা থাকে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "A study break is running. Only your Allowed Apps can be used until it ends — Phone, Contacts, Messages and Camera are always allowed.",
+  "bn": "পড়ার বিরতি চলছে। শেষ না হওয়া পর্যন্ত শুধু Allowed Apps ব্যবহার করা যাবে — Phone, Contacts, Messages ও Camera সবসময় খোলা থাকে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Back to Study",
+  "bn": "স্টাডিতে ফিরুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Go home",
+  "bn": "হোমে যান",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "End break with PIN",
+  "bn": "PIN দিয়ে বিরতি শেষ করুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Safety Mode is on",
+  "bn": "Safety Mode চালু",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": " stays closed while Safety Mode is on (until ",
+  "bn": " Safety Mode চালু থাকা পর্যন্ত বন্ধ থাকবে (",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Open Calm Space",
+  "bn": "Calm Space খুলুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Keep Me Out",
+  "bn": "কিপ মি আউট",
+  "files": [
+   "device.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": " stays closed until ",
+  "bn": " বন্ধ থাকবে ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": " · Panic Mode",
+  "bn": " · Panic Mode",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": ". Release with your Self-Lock PIN draws from the Emergency Allowance.",
+  "bn": "। Self-Lock PIN দিয়ে ছাড়লে জরুরি সময় থেকে মিনিট কাটে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Release with PIN",
+  "bn": "PIN দিয়ে ছাড়ুন",
+  "files": [
+   "device.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Blocked by Focus Profile",
+  "bn": "Focus Profile এই অ্যাপ ব্লক করেছে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "” is active until ",
+  "bn": "” চালু আছে ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": " stays closed until the window ends.",
+  "bn": " ওই সময় শেষ না হওয়া পর্যন্ত বন্ধ থাকবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": " Notifications are muted while it runs.",
+  "bn": " এই সময়ে নোটিফিকেশন নীরব থাকবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Bypass with PIN",
+  "bn": "PIN দিয়ে এখনই খুলুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Blocked by App Blocker",
+  "bn": "App Blocker এই অ্যাপ ব্লক করেছে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": " is blocked entirely. Limits and blocks reset only when you change them.",
+  "bn": " পুরো ব্লক। লিমিট ও ব্লক শুধু আপনি বদলালে বদলায়।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Unlock with PIN",
+  "bn": "PIN দিয়ে আনলক করুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Daily limit reached",
+  "bn": "আজকের লিমিট শেষ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "of",
+  "bn": "এর মধ্যে",
+  "files": [
+   "device.js",
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "min today. The limit resets at midnight.",
+  "bn": "মিনিট আজ। লিমিট মাঝরাতে আবার শুরু হয়।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "minutes drawn from the Emergency Allowance",
+  "bn": "জরুরি সময় থেকে নেওয়া মিনিট",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "blocked apps",
+  "bn": "ব্লক করা অ্যাপ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Temporary Bypass",
+  "bn": "সাময়িক বাইপাস",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "” is active. Minutes you draw from the Emergency Allowance lift this profile.",
+  "bn": "” চালু আছে। জরুরি সময় থেকে নেওয়া মিনিট পর্যন্ত এই প্রোফাইল সরিয়ে রাখা হবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Lift Reels & Shorts blocking for the minutes you draw from the Emergency Allowance.",
+  "bn": "জরুরি সময় থেকে নেওয়া মিনিটের জন্য Reels & Shorts ব্লক সরিয়ে রাখা হবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Reels & Shorts",
+  "bn": "রিলস ও শর্টস",
+  "files": [
+   "device.js",
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": " is paused",
+  "bn": " এখন বিরতিতে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Focus Harbor is protecting your focus. Reels & Shorts stay closed — the rest of ",
+  "bn": "Focus Harbor আপনার ফোকাস রক্ষা করছে। Reels ও Shorts বন্ধ থাকবে — ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": " keeps working.",
+  "bn": " বাকি সব চলবে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Safety Mode is on — the first attempt locks. No other app can be used until the countdown ends.",
+  "bn": "Safety Mode চালু — প্রথম চেষ্টাতেই লক। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Third attempt. No other app can be used until the countdown ends.",
+  "bn": "তৃতীয় চেষ্টা। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।",
+  "files": [
+   "device.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Lock finished — you're back on Home",
+  "bn": "লক শেষ — আপনি আবার হোমে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Unlock 10 min with PIN",
+  "bn": "PIN দিয়ে ১০ মিনিট আনলক",
+  "files": [
+   "device.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "” just started — it runs until ",
+  "bn": "” শুরু হয়েছে — চলবে ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "stays closed while the phone is locked",
+  "bn": "ফোন লক থাকা অবস্থায় বন্ধ থাকে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "key left today",
+  "bn": "আজ ১টি কী বাকি",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "keys left · next tomorrow",
+  "bn": "আর কী নেই · পরেরটি আগামীকাল",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Wave preset",
+  "bn": "Wave প্রিসেট",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "End early · Self-Lock PIN",
+  "bn": "আগেই শেষ করুন · Self-Lock PIN",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Slide to exit — spends today’s parachute key",
+  "bn": "স্লাইড করে বের হান — আজকের প্যারাসুট কী খরচ হবে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "SLIDE TO EXIT",
+  "bn": "স্লাইড করে বের হান",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "tap to play, swipe left or right to change",
+  "bn": "প্লে করতে ট্যাপ, বদলাতে বাঁয়ে বা ডানে সোয়াইপ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Redirected in place",
+  "bn": "পেজ বদলে দেওয়া হয়েছে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "is on your blocked list. The browser stays open — this tab now shows your redirect site instead.",
+  "bn": "আপনার ব্লক তালিকায় আছে। ব্রাউজার খোলা থাকে — এই ট্যাবে এখন আপনার রিডাইরেক্ট সাইট দেখাচ্ছে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "A page from your redirect site would load here.",
+  "bn": "আপনার রিডাইরেক্ট সাইটের একটি পেজ এখানে লোড হতো।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "This site can't be reached",
+  "bn": "সাইটটি খোলা যাচ্ছে না",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "is blocked by AdGuard Family DNS (Private DNS). Nothing was loaded — the request never left your phone with a result.",
+  "bn": "AdGuard Family DNS (Private DNS) এই সাইট ব্লক করেছে। কিছুই লোড হয়নি।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Closed immediately",
+  "bn": "সঙ্গে সঙ্গে বন্ধ করা হয়েছে",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "On-device detection flagged this page. Focus Harbor exited it.",
+  "bn": "ফোনেই করা পরীক্ষায় এই পেজ ধরা পড়েছে। Focus Harbor এটি বন্ধ করে দিয়েছে।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Blurred by on-device detection · tap to reveal",
+  "bn": "ফোনেই করা পরীক্ষায় ঝাপসা করা হয়েছে · দেখতে ট্যাপ করুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Loads normally — nothing blocks this site.",
+  "bn": "স্বাভাবিকভাবে লোড হয় — এই সাইট কিছুই ব্লক করে না।",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Search or type URL",
+  "bn": "খুঁজুন বা URL লিখুন",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "URL",
+  "bn": "URL",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Comments",
+  "bn": "কমেন্ট",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Close app",
+  "bn": "অ্যাপ বন্ধ",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Swipe (scroll)",
+  "bn": "সোয়াইপ (স্ক্রল)",
+  "files": [
+   "device.js"
+  ]
+ },
+ {
+  "en": "Guest",
+  "bn": "অতিথি",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Assalamu Alaikum",
+  "bn": "আসসালামু আলাইকুম",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Good morning",
+  "bn": "শুভ সকাল",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Good afternoon",
+  "bn": "শুভ দুপুর",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Good evening",
+  "bn": "শুভ সন্ধ্যা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Good night",
+  "bn": "শুভ রাত্রি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Find your calm. Protect your focus.",
+  "bn": "শান্তি খুঁজুন। ফোকাস রক্ষা করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Language",
+  "bn": "ভাষা",
+  "files": [
+   "views1.js",
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "tap to switch",
+  "bn": "বদলাতে ট্যাপ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Theme",
+  "bn": "থিম",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Productivity Overview",
+  "bn": "প্রোডাক্টিভিটি ওভারভিউ",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Screen time",
+  "bn": "স্ক্রিন টাইম",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Enable Usage Access to see this",
+  "bn": "এটি দেখতে Usage Access দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Your first day — stats appear as you use apps",
+  "bn": "আপনার প্রথম দিন — অ্যাপ ব্যবহার করলে পরিসংখ্যান আসবে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No usage yesterday",
+  "bn": "গতকালের ব্যবহার নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "vs yesterday",
+  "bn": "গতকালের তুলনায়",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Time saved",
+  "bn": "সময় সাশ্রয়",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Paused for",
+  "bn": "বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Your focus space is protected.",
+  "bn": "আপনার ফোকাস স্পেস সুরক্ষিত।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Tap to start protecting your focus.",
+  "bn": "ফোকাস রক্ষা শুরু করতে ট্যাপ করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Private DNS not set",
+  "bn": "Private DNS এখনো বসানো হয়নি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Private DNS active",
+  "bn": "Private DNS চালু আছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Permissions incomplete",
+  "bn": "সব পারমিশন দেওয়া হয়নি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Permissions complete",
+  "bn": "সব পারমিশন দেওয়া আছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Private DNS was changed.",
+  "bn": "Private DNS বদলে গেছে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Accessibility service stopped.",
+  "bn": "Accessibility সার্ভিস বন্ধ হয়ে গেছে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Display-over permission was revoked.",
+  "bn": "অন্য অ্যাপের উপরে দেখানোর পারমিশন বাতিল হয়েছে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Protection turned itself off so it can't pretend to protect you.",
+  "bn": "তাই সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে — যাতে ভুল বোঝানো না হয়।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Fix now",
+  "bn": "এখনই ঠিক করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Phone locked",
+  "bn": "ফোন লক",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "until",
+  "bn": "পর্যন্ত",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock screen",
+  "bn": "লক স্ক্রিন",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Study Goal",
+  "bn": "পড়ার লক্ষ্য",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Set a study goal",
+  "bn": "পড়ার লক্ষ্য ঠিক করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "minutes remaining • Tap to open Study",
+  "bn": "মিনিট বাকি • পড়াশোনা খুলতে ট্যাপ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Quick Access",
+  "bn": "কুইক অ্যাক্সেস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Customize",
+  "bn": "কাস্টমাইজ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "<b>Blocking is not working.</b>",
+  "bn": "<b>ব্লকিং কাজ করছে না।</b>",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Something needs attention.",
+  "bn": "কোথাও একটা সমস্যা আছে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Protection Overview",
+  "bn": "সুরক্ষা ওভারভিউ",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "live · verified state",
+  "bn": "লাইভ · যাচাই করা অবস্থা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Main Protection",
+  "bn": "মূল সুরক্ষা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Paused",
+  "bn": "বিরতিতে",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Private DNS",
+  "bn": "Private DNS",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Accessibility",
+  "bn": "Accessibility",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Protection",
+  "bn": "সুরক্ষা",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Pause protection",
+  "bn": "সুরক্ষা বিরতিতে দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "App Blocker",
+  "bn": "অ্যাপ ব্লকার",
+  "files": [
+   "views1.js",
+   "views1.js (obj)",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "blocked",
+  "bn": "ব্লক",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "with daily limits",
+  "bn": "দৈনিক লিমিট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No apps configured yet",
+  "bn": "এখনো কোনো অ্যাপ বাছা হয়নি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Limits reset at midnight",
+  "bn": "লিমিট মাঝরাতে আবার শুরু হয়",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Manage apps",
+  "bn": "অ্যাপ বাছুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus Profile",
+  "bn": "ফোকাস প্রোফাইল",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "now",
+  "bn": "এখন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No profiles yet",
+  "bn": "এখনো কোনো প্রোফাইল নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "profiles",
+  "bn": "প্রোফাইল",
+  "files": [
+   "views1.js",
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Most restrictive rule wins",
+  "bn": "সবচেয়ে কঠোর নিয়মটিই খাটবে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Edit profiles",
+  "bn": "প্রোফাইল বদলান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "surfaces",
+  "bn": "সারফেস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "strikes → 10s lock",
+  "bn": "বার চেষ্টা → ১০ সেকেন্ড লক",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "All surfaces",
+  "bn": "সব জায়গা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "of 7 components need repair",
+  "bn": "এর মধ্যে ৭টি অংশ ঠিক করা দরকার",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Every required component is working",
+  "bn": "যা যা দরকার, সব ঠিকঠাক চলছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Healthy",
+  "bn": "সব ঠিক",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Needs attention",
+  "bn": "খেয়াল দরকার",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Error",
+  "bn": "ত্রুটি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "On",
+  "bn": "চালু",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Default on",
+  "bn": "ডিফল্ট চালু",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Off",
+  "bn": "বন্ধ",
+  "files": [
+   "views1.js",
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "active",
+  "bn": "সক্রিয়",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "None",
+  "bn": "নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Active",
+  "bn": "চালু",
+  "files": [
+   "views1.js",
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Permission",
+  "bn": "অনুমতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No card here — Customize moves one back",
+  "bn": "এখানে কোনো কার্ড নেই — Customize থেকে একটা আনুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus tools",
+  "bn": "ফোকাস টুলস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "More focus tools",
+  "bn": "আরও ফোকাস টুলস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus Hub",
+  "bn": "ফোকাস হাব",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Hold and drag to reorder",
+  "bn": "ধরে টেনে সাজান",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "To More focus tools",
+  "bn": "আরও ফোকাস টুলসে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "To Focus tools",
+  "bn": "ফোকাস টুলসে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "The sliders icon on the Focus Hub opens this screen. Hold the 6-dot handle and drag a card to reorder; a card's button moves it between Focus tools and More focus tools. Reset brings the preset back.",
+  "bn": "ফোকাস হাবের স্লাইডারস আইকন থেকে এই স্ক্রিন খোলে। ৬-ডট হ্যান্ডেল ধরে টেনে কার্ডের ক্রম বদলান; কার্ডের বাটন সেটাকে Focus tools আর More focus tools-এর মধ্যে নেয়। Reset প্রিসেট ফেরত আনে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Card order",
+  "bn": "কার্ডের ক্রম",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus tools shows its cards first on the Focus Hub, More focus tools under them — each group keeps the order of this list.",
+  "bn": "ফোকাস হাবে আগে Focus tools-এর কার্ড, তার নিচে More focus tools — দুটো গ্রুপই এই তালিকার ক্রম রাখে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Customize Focus Hub",
+  "bn": "ফোকাস হাব কাস্টমাইজ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Pomodoro",
+  "bn": "পোমোডোরো",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus minutes",
+  "bn": "কত মিনিট ফোকাস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Freeform",
+  "bn": "নির্দিষ্ট বিষয় ছাড়া",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus",
+  "bn": "ফোকাস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "break",
+  "bn": "বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Allowed apps",
+  "bn": "Allowed Apps",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "usable during sessions and breaks",
+  "bn": "সেশন ও বিরতিতে ব্যবহারযোগ্য",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "None yet — add them in Study settings",
+  "bn": "এখনো নেই — স্টাডি সেটিংসে যোগ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Muted during study sessions",
+  "bn": "পড়ার সেশনে নোটিফিকেশন বন্ধ থাকে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Notifications still arrive while you study",
+  "bn": "পড়ার সময়ও নোটিফিকেশন আসে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Start session",
+  "bn": "সেশন শুরু",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Study Timer · Pomodoro",
+  "bn": "স্টাডি টাইমার · Pomodoro",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Strict Focus mode",
+  "bn": "স্ট্রিক্ট ফোকাস মোড",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Session",
+  "bn": "সেশন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Resume",
+  "bn": "আবার শুরু",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Strict Focus · no pausing",
+  "bn": "স্ট্রিক্ট ফোকাস · থামানো যাবে না",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Pause",
+  "bn": "বিরতি",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Strict Focus · ends with the timer",
+  "bn": "স্ট্রিক্ট ফোকাস · টাইমার শেষে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Open session screen",
+  "bn": "সেশন স্ক্রিন খুলুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "During the break only your Allowed Apps are usable.",
+  "bn": "বিরতিতে শুধু Allowed Apps ব্যবহার করা যাবে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No session running",
+  "bn": "এখন কোনো সেশন চলছে না",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Start one from the Study timer.",
+  "bn": "স্টাডি টাইমার থেকে একটি সেশন শুরু করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Back to Study",
+  "bn": "Study-এ ফিরে যান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focusing",
+  "bn": "ফোকাস চলছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Calm sound",
+  "bn": "শান্ত সাউন্ড",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Paused",
+  "bn": "থামানো",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Today",
+  "bn": "আজ",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Rotate the screen",
+  "bn": "স্ক্রিন ঘোরান",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Hold 3 seconds to end the session",
+  "bn": "সেশন শেষ করতে ৩ সেকেন্ড ধরে রাখুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Minimize — back to Study",
+  "bn": "ছোট করে Study-তে ফিরে যান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Minimize",
+  "bn": "ছোট করে রাখুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Before we start",
+  "bn": "শুরু করার আগে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "min focus",
+  "bn": "মিনিট ফোকাস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "long break",
+  "bn": "বড় বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "min after",
+  "bn": "মিনিট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "sessions. During breaks only these apps are usable:",
+  "bn": "সেশনের পর। বিরতিতে শুধু এই অ্যাপগুলো চলবে:",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No apps allowed yet",
+  "bn": "এখনো কোনো অ্যাপ চলবে না",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Strict Focus — no early end, no pause, no other apps · one bypass a day",
+  "bn": "স্ট্রিক্ট ফোকাস — আগে শেষ নয়, পজ নয়, অন্য অ্যাপ নয় · দিনে একবার বাইপাস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Continue",
+  "bn": "এগিয়ে যান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Begin",
+  "bn": "শুরু",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Study settings",
+  "bn": "স্টাডি সেটিংস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "stopped early",
+  "bn": "আগেই থামানো",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "planned",
+  "bn": "পরিকল্পনা অনুযায়ী",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Break",
+  "bn": "বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Edit entry",
+  "bn": "এন্ট্রি বদলান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Delete entry",
+  "bn": "এন্ট্রি মুছে ফেলুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Manual",
+  "bn": "নিজে লগ করা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Timed",
+  "bn": "টাইমারে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Yesterday",
+  "bn": "গতকাল",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Today · resets at 4 AM",
+  "bn": "আজ · ভোর ৪টায় রিসেট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "You studied",
+  "bn": "আজ পড়েছেন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Nothing studied yet today",
+  "bn": "আজ এখনো কিছু পড়া হয়নি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Complete a Focus session or log time manually",
+  "bn": "একটি ফোকাস সেশন শেষ করুন, অথবা নিজে হাতে সময় লগ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Manual Log",
+  "bn": "নিজে লগ করা সময়",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Add study time without a timer.",
+  "bn": "টাইমার না চালিয়ে পড়ার সময় যোগ করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "last 7 days",
+  "bn": "শেষ ৭ দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "last 30 days",
+  "bn": "শেষ ৩০ দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Last 7 days",
+  "bn": "শেষ ৭ দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Last 30 days",
+  "bn": "শেষ ৩০ দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Study time",
+  "bn": "পড়ার সময়",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "timed",
+  "bn": "টাইমড",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "manual",
+  "bn": "ম্যানুয়াল",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Weekly log",
+  "bn": "সাপ্তাহের হিসাব",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "last 7 study days",
+  "bn": "শেষ ৭টি পড়ার দিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Subject share",
+  "bn": "বিষয় অনুযায়ী ভাগ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No study time yet today",
+  "bn": "আজ এখনো পড়ার সময় নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No study time in the last 7 days",
+  "bn": "শেষ ৭ দিনে কোনো পড়া হয়নি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No study time in the last 30 days",
+  "bn": "শেষ ৩০ দিনে পড়ার সময় নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Timeline",
+  "bn": "টাইমলাইন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "last 7 study days · sessions + breaks",
+  "bn": "শেষ ৭ স্টাডি দিন · সেশন + বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Nothing logged in the last 7 days",
+  "bn": "শেষ ৭ দিনে কিছু লগ করা হয়নি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Complete a Focus session or add a manual log.",
+  "bn": "একটি ফোকাস সেশন শেষ করুন বা ম্যানুয়াল লগ যোগ করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Daily goal",
+  "bn": "দৈনিক লক্ষ্য",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "to go",
+  "bn": "বাকি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "about",
+  "bn": "প্রায়",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "sessions of",
+  "bn": "সেশন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Goal reached — every extra minute is a bonus.",
+  "bn": "লক্ষ্য পূরণ — এর পরের প্রতিটি মিনিট বোনাস।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Change goal",
+  "bn": "লক্ষ্য বদলান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Days you hit your goal",
+  "bn": "যে দিনগুলোতে লক্ষ্য পূরণ হয়েছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Weekly target = daily goal × 7.",
+  "bn": "সাপ্তাহিক লক্ষ্য = দৈনিক লক্ষ্য × ৭।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Subjects this week",
+  "bn": "এই সপ্তাহের বিষয়",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Tap the pencil to rename a subject or pick its colour.",
+  "bn": "নাম বদলাতে বা রঙ বাছতে পেন্সিলে ট্যাপ করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No subjects yet",
+  "bn": "এখনো কোনো বিষয় নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Add one, then pick it as the Subject before a session.",
+  "bn": "আগে একটি যোগ করুন, তারপর সেশন শুরুর আগে সেটিই Subject হিসেবে বাছুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Add subject",
+  "bn": "বিষয় যোগ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Add a task…",
+  "bn": "নতুন কাজ লিখুন…",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "New task",
+  "bn": "নতুন কাজ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Add task",
+  "bn": "কাজ যোগ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "done",
+  "bn": "হয়েছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Clear completed",
+  "bn": "শেষ হওয়াগুলো মুছুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Toggle task",
+  "bn": "কাজ টিক/আনটিক",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Delete task",
+  "bn": "কাজ মুছুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No tasks yet",
+  "bn": "এখনো কোনো কাজ নেই",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Add what you will study next.",
+  "bn": "পরে কী পড়বেন তা যোগ করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No subjects yet — saved as Freeform",
+  "bn": "এখনো কোনো বিষয় নেই — বিষয় ছাড়া সেভ হবে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Duration",
+  "bn": "কতক্ষণ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Study days run 4 AM to 4 AM.",
+  "bn": "পড়ার \"দিন\" গোনা হয় ভোর ৪টা থেকে পরের দিন ভোর ৪টা পর্যন্ত।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "You are editing an entry you added today — its minutes and subject can change.",
+  "bn": "আপনি আজ নিজে যোগ করা একটি এন্ট্রি বদলাচ্ছেন — মিনিট আর বিষয় বদলানো যাবে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Saved as",
+  "bn": "সেভ হবে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Timeline and Insights always show it separately from timer-tracked time.",
+  "bn": "Timeline ও Insights-এ সবসময় টাইমার-ট্র্যাকড সময় থেকে আলাদা দেখানো হয়।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Update entry",
+  "bn": "এন্ট্রি আপডেট করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Save entry",
+  "bn": "সেভ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Today's manual entries",
+  "bn": "আজকের ম্যানুয়াল এন্ট্রি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Log study time",
+  "bn": "পড়ার সময় যোগ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Daily Study Goal",
+  "bn": "দৈনিক পড়ার লক্ষ্য",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Study Timer",
+  "bn": "স্টাডি টাইমার",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "running — stop first",
+  "bn": "চলছে — আগে থামান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Long break every",
+  "bn": "বড় বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "sessions",
+  "bn": "সেশন",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Allowed Apps",
+  "bn": "Allowed Apps",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Apps usable during Study Mode sessions and breaks.",
+  "bn": "স্টাডি সেশন ও বিরতিতে ব্যবহারযোগ্য অ্যাপ।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Phone, Contacts, Messages and Camera are always allowed — never blocked.",
+  "bn": "Phone, Contacts, Messages ও Camera সবসময় অনুমোদিত — কখনো ব্লক হয় না।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Timer presets (25 · 5 · 15 · every 4), the daily goal (4h) and the Allowed Apps list go back to the defaults. Sessions, subjects and to-dos stay.",
+  "bn": "টাইমার প্রিসেট (২৫ · ৫ · ১৫ · প্রতি ৪), দৈনিক লক্ষ্য (৪ ঘণ্টা) আর Allowed Apps তালিকা ডিফল্টে ফিরে যাবে। সেশন, বিষয় আর টু-ডু থাকবে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Study Settings",
+  "bn": "স্টাডি সেটিংস",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Nothing playing",
+  "bn": "কিছু বাজছে না",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "My Audio volume",
+  "bn": "My Audio ভলিউম",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Play",
+  "bn": "চালান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Remove from the player",
+  "bn": "প্লেয়ার থেকে সরান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Quran",
+  "bn": "কুরআন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "volume",
+  "bn": "ভলিউম",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Remove",
+  "bn": "সরান",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "No sounds in the mix yet — add from the library.",
+  "bn": "মিক্সে এখনো কোনো সাউন্ড নেই — লাইব্রেরি থেকে যোগ করুন।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "paused",
+  "bn": "বিরতি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "My Audio",
+  "bn": "আমার অডিও",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "tap a preset or any sound",
+  "bn": "একটি প্রিসেট বা যেকোনো সাউন্ডে ট্যাপ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Quran Audio — open",
+  "bn": "কুরআন অডিও — খুলুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "My Audio — open",
+  "bn": "আমার অডিও — খুলুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "In this mix",
+  "bn": "এই মিক্সে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Save this mix",
+  "bn": "এই মিক্স সেভ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Clear all",
+  "bn": "সব মুছুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Master",
+  "bn": "মাস্টার",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Master volume",
+  "bn": "মাস্টার ভলিউম",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Quran Audio options",
+  "bn": "কুরআন অডিও অপশন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Open the mixer",
+  "bn": "মিক্সার খুলুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Shuffle: a surprise mix of 2–3 random sounds",
+  "bn": "Shuffle: ২–৩টি এলোমেলো সাউন্ডের সারপ্রাইজ মিক্স",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Stop playback · the mix stays listed",
+  "bn": "প্লেব্যাক থামান · মিক্স তালিকায় থাকবে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "About the sources",
+  "bn": "উৎস সম্পর্কে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Live stream: everyayah.com — a sample source for this prototype, needs internet.",
+  "bn": "লাইভ স্ট্রিম: everyayah.com — এই প্রোটোটাইপের নমুনা উৎস, ইন্টারনেট লাগবে।",
+  "files": [
+   "views1.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Demo: a placeholder tone generated on this device, for checking without internet; if the stream fails, the demo plays instead.",
+  "bn": "ডেমো: এই ডিভাইসে তৈরি একটি প্লেসহোল্ডার টোন, ইন্টারনেট ছাড়া চেক করার জন্য; স্ট্রিম না পেলে ডেমো বাজে।",
+  "files": [
+   "views1.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Quran Audio",
+  "bn": "কুরআন অডিও",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Resume",
+  "bn": "রিজিউম",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Previous surah",
+  "bn": "আগের সূরা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Next surah",
+  "bn": "পরের সূরা",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Search surah by <i>name or number</i>",
+  "bn": "<i>নাম বা নম্বর</i> দিয়ে সূরা খুঁজুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Search surah by name or number",
+  "bn": "নাম বা নম্বর দিয়ে সূরা খুঁজুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Search surah",
+  "bn": "সূরা খুঁজুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No surah matches",
+  "bn": "কোনো সূরা মেলেনি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Reciter",
+  "bn": "রিসাইটার",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Audio source",
+  "bn": "অডিও উৎস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "files",
+  "bn": "ফাইল",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Audio",
+  "bn": "অডিও",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "pick again",
+  "bn": "আবার বাছুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "File",
+  "bn": "ফাইল",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Folder",
+  "bn": "ফোল্ডার",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Recent",
+  "bn": "রিসেন্ট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Only the files you pick (Storage Access Framework in the app). MP3 / WAV / M4A / OGG. Kept for this session only — files never leave your device.",
+  "bn": "শুধু আপনি যে ফাইলগুলো বাছবেন। MP3 / WAV / M4A / OGG। শুধু এই সেশনে থাকবে — ফাইল আপনার ডিভাইস ছাড়ে না।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Loop",
+  "bn": "লুপ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "on",
+  "bn": "চালু",
+  "files": [
+   "views1.js",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "off",
+  "bn": "বন্ধ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Nothing loaded — pick a file or a folder; it plays in the player with the mix.",
+  "bn": "কিছু লোড নেই — ফাইল বা ফোল্ডার বাছুন; মিক্সের সাথে প্লেয়ারে বাজবে।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Clear recent",
+  "bn": "রিসেন্ট মুছুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Nothing played yet — what you play shows up here (10 audios, 3 folders).",
+  "bn": "এখনো কিছু বাজানো হয়নি — যা বাজাবেন এখানে থাকবে (১০ অডিও, ৩ ফোল্ডার)।",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "my mix",
+  "bn": "আমার মিক্স",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "preset",
+  "bn": "প্রিসেট",
+  "files": [
+   "views1.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "mix",
+  "bn": "মিক্স",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "sound",
+  "bn": "সাউন্ড",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "my audio",
+  "bn": "আমার অডিও",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "idle",
+  "bn": "অপেক্ষমাণ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "pick a preset below or tap any sound",
+  "bn": "নিচ থেকে একটি প্রিসেট বাছুন বা যেকোনো সাউন্ডে ট্যাপ করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Surah · reciter · live stream or demo",
+  "bn": "সূরা · রিসাইটার · লাইভ স্ট্রিম বা ডেমো",
+  "files": [
+   "views1.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Your own files · MP3 / WAV / M4A / OGG",
+  "bn": "নিজের ফাইল · MP3 / WAV / M4A / OGG",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "My Audio — play your own files",
+  "bn": "My Audio — নিজের ফাইল চালান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Now playing",
+  "bn": "এখন চলছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Playing",
+  "bn": "চলছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Idle",
+  "bn": "অপেক্ষমাণ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Adjust in the mixer",
+  "bn": "মিক্সারে ঠিক করুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "playing",
+  "bn": "চলছে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Plays in the background · media notification controls",
+  "bn": "ব্যাকগ্রাউন্ডে চলে · নোটিফিকেশন কন্ট্রোল",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Sound Presets",
+  "bn": "সাউন্ড প্রিসেট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Play preset",
+  "bn": "প্রিসেট চালান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Play my mix",
+  "bn": "আমার মিক্স চালান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Ambient Sound Library",
+  "bn": "অ্যাম্বিয়েন্ট সাউন্ড লাইব্রেরি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Search sounds",
+  "bn": "সাউন্ড খুঁজুন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "All",
+  "bn": "সব",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Sounds you loved",
+  "bn": "আপনার পছন্দের সাউন্ড",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Loved",
+  "bn": "পছন্দ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "in mix",
+  "bn": "মিক্সে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Love this sound",
+  "bn": "পছন্দের সাউন্ড",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Love",
+  "bn": "পছন্দ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "No sounds match",
+  "bn": "কোনো সাউন্ড মেলেনি",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Credits",
+  "bn": "ক্রেডিট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Wave",
+  "bn": "ওয়েভ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Your personal sound space",
+  "bn": "আপনার নিজের সাউন্ড স্পেস",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "every day",
+  "bn": "প্রতিদিন",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Focus Profile",
+  "bn": "Focus Profile",
+  "files": [
+   "views1.js (obj)",
+   "views2.js",
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Strict Focus",
+  "bn": "Strict Focus",
+  "files": [
+   "views1.js (obj)"
+  ]
+ },
+ {
+  "en": "Calm Space",
+  "bn": "Calm Space",
+  "files": [
+   "views1.js (obj)",
+   "views2.js (obj)",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock My Phone",
+  "bn": "Lock My Phone",
+  "files": [
+   "views1.js (obj)",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Study Mode",
+  "bn": "Study Mode",
+  "files": [
+   "views1.js (obj)"
+  ]
+ },
+ {
+  "en": "Clock",
+  "bn": "ঘড়ি",
+  "files": [
+   "views1.js (obj)"
+  ]
+ },
+ {
+  "en": "Keep Me Out",
+  "bn": "Keep Me Out",
+  "files": [
+   "views1.js (obj)",
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Safety Mode",
+  "bn": "Safety Mode",
+  "files": [
+   "views1.js (obj)",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Mindful Scroll",
+  "bn": "Mindful Scroll",
+  "files": [
+   "views1.js (obj)",
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Quick Fix",
+  "bn": "Quick Fix",
+  "files": [
+   "views1.js (obj)"
+  ]
+ },
+ {
+  "en": "Live status of every blocker · Quick Fix",
+  "bn": "প্রতিটি ব্লকারের বর্তমান অবস্থা · দ্রুত মেরামত",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Protection Settings",
+  "bn": "সুরক্ষা সেটিংস",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Main protection · Private DNS · Pause allowance",
+  "bn": "মূল সুরক্ষা · Private DNS · বিরতির সময়",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Adult Content Protection",
+  "bn": "অ্যাডাল্ট কনটেন্ট সুরক্ষা",
+  "files": [
+   "views2.js",
+   "views2.js (obj)",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "On-device · selected apps · ",
+  "bn": "ফোনেই পরীক্ষা · বাছা অ্যাপ · ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Productivity",
+  "bn": "প্রোডাক্টিভিটি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Goal",
+  "bn": "লক্ষ্য",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "App Experience",
+  "bn": "অ্যাপ ব্যবহারের ধরন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Appearance",
+  "bn": "দেখার ধরন",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Splash animation",
+  "bn": "স্প্ল্যাশ অ্যানিমেশন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Storm → shelter at start · Off = logo (light sweep) · first boot always",
+  "bn": "স্টার্টে ঝড় → আশ্রয় · বন্ধ হলে লোগো (আলোর ঝলক) · প্রথম বুটে সবসময়",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Notification Settings",
+  "bn": "নোটিফিকেশন সেটিংস",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Silence apps · during Focus · own alerts",
+  "bn": "অ্যাপ নীরব · ফোকাসের সময় · নিজের অ্যালার্ট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Reorder the Home cards",
+  "bn": "হোমের কার্ডগুলো সাজান",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Customize Focus Hub",
+  "bn": "ফোকাস হাব সাজান",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Reorder the Focus Hub cards",
+  "bn": "ফোকাস হাবের কার্ডগুলো সাজান",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Account & Security",
+  "bn": "অ্যাকাউন্ট ও নিরাপত্তা",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Permissions",
+  "bn": "পারমিশন",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "of 8 granted",
+  "bn": "এর মধ্যে ৮টি দেওয়া",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Commitment & Security",
+  "bn": "কমিটমেন্ট ও নিরাপত্তা",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Uninstall protection · Commitment Mode · Self-Lock PIN",
+  "bn": "আনইনস্টল সুরক্ষা · Commitment Mode · Self-Lock PIN",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Data & Privacy",
+  "bn": "ডেটা ও গোপনীয়তা",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Data & Storage",
+  "bn": "ডেটা ও স্টোরেজ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Storage used · clear cache",
+  "bn": "কত জায়গা নিয়েছে · ক্যাশ মুছুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Privacy Policy",
+  "bn": "প্রাইভেসি পলিসি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "What stays on your phone · permissions · no tracking",
+  "bn": "ফোনে কী থাকে · পারমিশন · কোনো ট্র্যাকিং নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Settings",
+  "bn": "সেটিংস",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Storage used by Focus Harbor",
+  "bn": "Focus Harbor কত জায়গা নিয়েছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Settings, profiles, study log and mixes stay on this phone only — nothing is uploaded.",
+  "bn": "সেটিংস, প্রোফাইল, স্টাডি লগ ও মিক্স শুধু এই ফোনেই থাকে — কিছুই আপলোড হয় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "App data",
+  "bn": "অ্যাপের ডেটা",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Settings · profiles · study log · mixes · pause history",
+  "bn": "সেটিংস · প্রোফাইল · পড়ার হিসাব · মিক্স · বিরতির ইতিহাস",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Cache",
+  "bn": "ক্যাশ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Thumbnails · audio buffers · recent lists · temporary files",
+  "bn": "থাম্বনেইল · অডিও বাফার · সাম্প্রতিক তালিকা · অস্থায়ী ফাইল",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Cleared",
+  "bn": "মুছে ফেলা হয়েছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Clearing the cache removes temporary files only — your settings, profiles, study log, mixes and pause history are never touched. The cache fills up again as you use the app.",
+  "bn": "ক্যাশ ক্লিয়ার করলে শুধু অস্থায়ী ফাইলগুলো মুছে যায় — আপনার সেটিংস, প্রোফাইল, পড়ার হিসাব, মিক্স ও বিরতির ইতিহাস কখনো বদলায় না। অ্যাপ ব্যবহার করতে থাকলে ক্যাশ আবার জমে।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "In short",
+  "bn": "সংক্ষেপে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Last updated 6 December 2026 · this page is the complete policy",
+  "bn": "সর্বশেষ হালনাগাদ ৬ ডিসেম্বর ২০২৬ · এই পেজটিই পূর্ণ নীতি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Main Protection blocks Reels & Shorts, apps you choose, and adult content — using Private DNS and the Accessibility service. Setup runs in seven steps and each step unlocks the next; nothing can be skipped.",
+  "bn": "Main Protection Reels ও Shorts, আপনার বাছাই করা অ্যাপ এবং অ্যাডাল্ট কনটেন্ট ব্লক করে — Private DNS ও Accessibility সার্ভিস ব্যবহার করে। সেটআপ চলে সাত ধাপে; একটি ধাপ শেষ না হলে পরেরটি খোলে না, কোনো ধাপ স্কিপ করা যায় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": " — instructions specific to your phone brand (Xiaomi, Oppo, Vivo, Honor…)",
+  "bn": " — আপনার ফোনের ব্র্যান্ড অনুযায়ী নির্দেশনা (Xiaomi, Oppo, Vivo, Honor…)",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Where",
+  "bn": "কোথায়",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Home → Protection card → turn it on. If setup was left halfway, the same card resumes it.",
+  "bn": "Home → Protection কার্ড → চালু করুন। মাঝপথে থেমে থাকলে একই কার্ড থেকে আবার শুরু হয়।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Everything the app does, explained plainly. Tap a topic to open it — each one has a button that takes you straight to its screen.",
+  "bn": "অ্যাপের প্রতিটি ফিচার এখানে সহজ করে লেখা। যেটি দেখতে চান সেটিতে ট্যাপ করুন — প্রতিটির নিচেই ওই স্ক্রিনে চলে যাওয়ার বাটন আছে।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Search topics, English or বাংলা…",
+  "bn": "খুঁজুন — ইংরেজি বা বাংলায়…",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Try another word.",
+  "bn": "অন্য কোনো শব্দ দিয়ে খুঁজুন।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "topics",
+  "bn": "টি টপিক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Protect Your Mind, Reclaim Your Time, Build Your Focus.",
+  "bn": "মন রক্ষা করুন, সময় ফিরে পান, মনোযোগ গড়ুন।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Main Protection blocks Reels & Shorts, apps you choose, and adult content — using Private DNS and the Accessibility service. Setup takes six steps:",
+  "bn": "Main Protection Reels ও Shorts, আপনার বাছাই করা অ্যাপ এবং অ্যাডাল্ট কনটেন্ট ব্লক করে — Private DNS ও Accessibility সার্ভিস ব্যবহার করে। সেটআপে ছয়টি ধাপ:",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Permission",
+  "bn": "পারমিশন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Device-specific guide",
+  "bn": "ফোন অনুযায়ী নির্দেশনা",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Continue",
+  "bn": "চালিয়ে যান",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Set up protection",
+  "bn": "সুরক্ষা চালু করার সেটআপ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Back",
+  "bn": "পেছনে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Steps: ",
+  "bn": "ধাপ: ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Open Android Settings (simulated device)",
+  "bn": "Android সেটিংস খুলুন (ডেমো ফোন)",
+  "files": [
+   "views2.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Points your phone at AdGuard Family DNS so adult sites are blocked at the DNS level. Focus Harbor can only verify this — Android doesn't let an app set it for you.",
+  "bn": "আপনার ফোন AdGuard Family DNS ব্যবহার করলে অ্যাডাল্ট সাইটগুলো DNS থেকেই ব্লক হয়ে যায়। Focus Harbor শুধু দেখতে পারে এটা চালু আছে কি না — Android কোনো অ্যাপকে এটা বদলাতে দেয় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Open",
+  "bn": "খুলুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Choose",
+  "bn": "বেছে নিন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Enter",
+  "bn": "লিখুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "and save",
+  "bn": "এবং সেভ করুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Come back here — we check automatically",
+  "bn": "এরপর এখানে ফিরে আসুন — আমরা নিজে থেকেই যাচাই করে নেব",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "AdGuard Family DNS detected",
+  "bn": "AdGuard Family DNS পাওয়া গেছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Waiting for AdGuard Family DNS…",
+  "bn": "AdGuard Family DNS-এর জন্য অপেক্ষা…",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "verified just now",
+  "bn": "এইমাত্র যাচাই করা",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Current: automatic / operator DNS",
+  "bn": "এখন: অটোমেটিক / অপারেটর DNS",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Current: ",
+  "bn": "বর্তমান: ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Next: Display over apps",
+  "bn": "পরের ধাপ: অন্য অ্যাপের উপরে দেখানো",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Display over other apps",
+  "bn": "অন্য অ্যাপের উপর দেখান",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Needed for the hard-lock countdown, the blur overlay and the Mindful Scroll pause. Android shows its own permission screen.",
+  "bn": "হার্ড-লক কাউন্টডাউন, ব্লার ওভারলে ও Mindful Scroll বিরতির জন্য দরকার। Android নিজের পারমিশন স্ক্রিন দেখাবে।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Allowed to display over other apps",
+  "bn": "অন্য অ্যাপের উপরে দেখাতে পারে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Not allowed",
+  "bn": "এখনো দেওয়া হয়নি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Granted",
+  "bn": "দেওয়া",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Permission Required",
+  "bn": "পারমিশন দরকার",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Next: Accessibility",
+  "bn": "পরের ধাপ: Accessibility",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Reels & Shorts blocking, App Blocker and on-device scanning all read the app in front of you through Android's Accessibility service. Nothing you type is stored or sent anywhere.",
+  "bn": "Reels ও Shorts ব্লক, App Blocker এবং ফোনেই পরীক্ষা — সবই Android-এর Accessibility সার্ভিস দিয়ে সামনের অ্যাপ দেখে করে। আপনি যা লেখেন তার কিছুই জমা রাখা বা কোথাও পাঠানো হয় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Accessibility Service",
+  "bn": "Accessibility সার্ভিস",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Granted, but the system stopped it",
+  "bn": "দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Granted and running",
+  "bn": "দেওয়া আছে এবং চলছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Not granted",
+  "bn": "দেওয়া হয়নি",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Next: Battery / Autostart",
+  "bn": "পরের ধাপ: ব্যাটারি / অটোস্টার্ট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Display over other apps",
+  "bn": "Display over other apps",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Verification",
+  "bn": "যাচাই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "We check the three things Main Protection depends on. Nothing is enabled until all of them pass.",
+  "bn": "Main Protection যে তিনটি জিনিসের উপর নির্ভর করে, সেগুলো যাচাই করা হয়। তিনটিই ঠিক না হওয়া পর্যন্ত কিছুই চালু হয় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Verified",
+  "bn": "যাচাই হয়েছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Missing",
+  "bn": "এখনো নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Open Protection Health",
+  "bn": "সুরক্ষার অবস্থা দেখুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Next: Enable Main Protection",
+  "bn": "পরের ধাপ: Main Protection চালু করা",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Enable Main Protection",
+  "bn": "Main Protection চালু করুন",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Everything is in place. From now on Reels & Shorts, the apps you block, your focus profiles and adult content are protected — and if any permission is lost, protection turns itself off instead of pretending.",
+  "bn": "সব প্রস্তুত। এখন থেকে Reels ও Shorts, আপনার ব্লক করা অ্যাপ, Focus Profile ও অ্যাডাল্ট কনটেন্ট সুরক্ষিত থাকবে — আর কোনো পারমিশন হারালে সুরক্ষা নিজে থেকেই বন্ধ হয়ে যাবে, চালু থাকার ভান করবে না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Private DNS · Accessibility · Display over apps",
+  "bn": "প্রাইভেট DNS · Accessibility · Display over apps",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Keep it running",
+  "bn": "চালু রাখুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "detected",
+  "bn": "শনাক্ত",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "MagicOS (like Xiaomi, Oppo, Vivo) can stop background services to save battery. If that happens, blocking silently stops. Please allow these three things —",
+  "bn": "Xiaomi, Oppo, Vivo-এর মতো ফোন (MagicOS) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই এই তিনটি অনুমতি দিন —",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "strongly recommended",
+  "bn": "খুব জরুরি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Ignore battery optimizations",
+  "bn": "ব্যাটারি সাশ্রয় এড়িয়ে যান",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Apps → Focus Harbor → Battery → Unrestricted. Tapping opens the system dialog.",
+  "bn": "Apps → Focus Harbor → Battery → Unrestricted। ট্যাপ করলে সিস্টেম ডায়ালগ খুলবে।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Autostart",
+  "bn": "অটোস্টার্ট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Settings → Apps → App launch → Focus Harbor → Manage manually → Autostart",
+  "bn": "Settings → Apps → App launch → Focus Harbor → Manage manually → Autostart",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Background running / activity",
+  "bn": "ব্যাকগ্রাউন্ডে চলা / অ্যাক্টিভিটি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Same screen → Background running",
+  "bn": "একই স্ক্রিন → Background running",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Secondary launch",
+  "bn": "Secondary launch",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "I've done this.",
+  "bn": "আমি এটি করেছি।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Android can't verify this step, so we trust your confirmation.",
+  "bn": "Android এই ধাপ নিজে যাচাই করতে পারে না — তাই আপনার কথাই বিশ্বাস করা হচ্ছে।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Next: Verification",
+  "bn": "পরের ধাপ: যাচাই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Generic instructions are shown on unrecognized devices; this step never blocks the flow on its own.",
+  "bn": "অচেনা ফোনে সাধারণ নির্দেশনা দেখানো হয়; এই ধাপ নিজে কখনো সেটআপ আটকে রাখে না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Blocking is not working.",
+  "bn": "ব্লকিং এখন কাজ করছে না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "The Accessibility service isn't running, so none of these toggles are enforced.",
+  "bn": "Accessibility সার্ভিস চলছে না — তাই এই টগলগুলো কাজই করছে না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Fix in setup",
+  "bn": "সেটআপ থেকে ঠিক করুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "3 consecutive attempts → the app closes and a",
+  "bn": "পরপর ৩ বার চেষ্টা → অ্যাপ বন্ধ হয়ে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "10-second full-screen lock",
+  "bn": "১০ সেকেন্ডের পূর্ণ-পর্দা লক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "follows. Then you're back on Home.",
+  "bn": "চলে। এরপর আবার হোমে ফিরে যাবেন।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "· separate app",
+  "bn": "· আলাদা অ্যাপ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Always",
+  "bn": "সবসময়",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "If Accessibility permission is revoked, this screen shows a blocking banner with a link back to setup instead of these toggles.",
+  "bn": "Accessibility পারমিশন বাতিল হলে এই স্ক্রিনে টগলের বদলে একটি ব্যানার দেখায়, যেখান থেকে সেটআপে ফিরে যাওয়া যায়।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Try it: open Instagram → Reels in the simulated device",
+  "bn": "দেখতে চাইলে ডেমো ফোনে Instagram → Reels খুলুন",
+  "files": [
+   "views2.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "No skip · no dismiss",
+  "bn": "স্কিপ নেই · বাতিল নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Not limited",
+  "bn": "লিমিট নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelisted · exempt from App Blocker and Focus Profile",
+  "bn": "হুয়াইটলিস্টে আছে · App Blocker ও Focus Profile এর বাইরে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelisted",
+  "bn": "হুয়াইটলিস্টে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Blocked entirely",
+  "bn": "পুরো ব্লক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "unlocked",
+  "bn": "আনলক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Unlocked",
+  "bn": "আনলক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Blocked",
+  "bn": "ব্লক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "limit reached",
+  "bn": "লিমিট শেষ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "used",
+  "bn": "ব্যবহৃত",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Limit hit",
+  "bn": "লিমিট শেষ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Limit",
+  "bn": "লিমিট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "left",
+  "bn": "বাকি",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Apps",
+  "bn": "অ্যাপ",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Websites",
+  "bn": "ওয়েবসাইট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelist",
+  "bn": "হুয়াইটলিস্ট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "The Accessibility service isn't running — rules below are saved but not enforced.",
+  "bn": "Accessibility সার্ভিস চলছে না — নিচের নিয়মগুলো সেভ থাকে কিন্তু প্রয়োগ হয় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "No apps match",
+  "bn": "কোনো অ্যাপ মেলেনি",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "System app · always open — never blocked by anything",
+  "bn": "সিস্টেম অ্যাপ · সবসময় খোলা — কখনো ব্লক হয় না",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Always open",
+  "bn": "সবসময় খোলা",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Need a blocked or limited app right now? Unlock with your Self-Lock PIN. The minutes come out of today's Pause allowance (30 min) — it's never a free bypass. Limits still reset at midnight.",
+  "bn": "এখনই কোনো ব্লক বা লিমিটেড অ্যাপ দরকার? Self-Lock PIN দিয়ে আনলক করুন। মিনিটগুলো আজকের বিরতির সময় (৩০ মিনিট) থেকে কাটা হয় — এটি কখনো ফ্রি বাইপাস নয়। লিমিট মাঝরাতে আবার শুরু হয়।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Tap any app for: Block entirely · Daily limit (custom minutes) · Whitelist. TikTok isn't listed here — it's a Reels & Shorts toggle.",
+  "bn": "যেকোনো অ্যাপে ট্যাপ করুন: পুরো ব্লক · দৈনিক লিমিট (নিজের মিনিট) · হুয়াইটলিস্ট। TikTok এখানে নেই — ওটা Reels ও Shorts-এর একটি টগল।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Inactive",
+  "bn": "বন্ধ",
+  "files": [
+   "views2.js",
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Search installed apps",
+  "bn": "ইনস্টলড অ্যাপ খুঁজুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Distracting · added by you",
+  "bn": "মনোযোগ নষ্ট করে · আপনি যোগ করেছেন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Add a website",
+  "bn": "ওয়েবসাইট যোগ করুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Adult content",
+  "bn": "অ্যাডাল্ট কনটেন্ট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Blocked at DNS level via AdGuard Family DNS — not a list you manage.",
+  "bn": "AdGuard Family DNS নিজেই এগুলো ব্লক করে — এটা আপনার বাছাই করার কোনো তালিকা নয়।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "DNS",
+  "bn": "DNS",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "DNS off",
+  "bn": "DNS বন্ধ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "When a blocked site is opened",
+  "bn": "ব্লক করা সাইট খুললে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Redirects in place — you're never kicked out of the browser.",
+  "bn": "পেজ সেখানেই বদলে যায় — ব্রাউজার থেকে আপনাকে বের করে দেওয়া হয় না।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Default redirect site. Replace with any site you prefer.",
+  "bn": "ডিফল্ট রিডাইরেক্ট সাইট। চাইলে নিজের পছন্দের যেকোনো সাইট বসান।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Website Blocker",
+  "bn": "ওয়েবসাইট ব্লকার",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "sites",
+  "bn": "সাইট",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelisted apps are exempt from",
+  "bn": "হুয়াইটলিস্টে থাকা অ্যাপ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "both",
+  "bn": "এই দুটোর",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "App Blocker and Focus Profile at the same time.",
+  "bn": "App Blocker ও Focus Profile — দুটোর বাইরেই থাকে।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelisted apps",
+  "bn": "হুয়াইটলিস্টে থাকা অ্যাপ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Exempt from App Blocker and Focus Profile",
+  "bn": "App Blocker ও Focus Profile — দুটোর বাইরে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "No apps whitelisted yet",
+  "bn": "এখনো কোনো অ্যাপ হুয়াইটলিস্টে নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Add app to whitelist",
+  "bn": "হুয়াইটলিস্টে অ্যাপ যোগ করুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Whitelisting never silences or un-silences notifications — that is a separate choice in Notification Settings.",
+  "bn": "হুয়াইটলিস্টে রাখলে নোটিফিকেশন নীরব বা শব্দযুক্ত হয় না — ওটা Notification Settings-এ আলাদা করে ঠিক করতে হয়।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Now",
+  "bn": "এখন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Profile on / off",
+  "bn": "প্রোফাইল চালু / বন্ধ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Built-in profile — can't be deleted",
+  "bn": "বিল্ট-ইন প্রোফাইল — মুছে ফেলা যাবে না",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Built-in",
+  "bn": "আগে থেকেই আছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Block apps",
+  "bn": "অ্যাপ ব্লক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Notification block",
+  "bn": "নোটিফিকেশন বন্ধ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Honesty reminder",
+  "bn": "Honesty Reminder",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Profiles",
+  "bn": "প্রোফাইল",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Add",
+  "bn": "যোগ করুন",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": " running",
+  "bn": " চলছে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "First-time setup",
+  "bn": "প্রথমবার সেটআপ",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Seven steps that switch Main Protection on",
+  "bn": "Main Protection চালু করার সাত ধাপ",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Main Protection & status",
+  "bn": "Main Protection ও স্ট্যাটাস",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Turn protection on or off; every blocker shows its own real status",
+  "bn": "সুরক্ষা চালু/বন্ধ; প্রতিটি ব্লকারের নিজস্ব আসল স্ট্যাটাস",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Reels & Shorts Blocker",
+  "bn": "রিলস ও শর্টস ব্লকার",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Instagram Reels, YouTube Shorts, Facebook, Facebook Lite, TikTok",
+  "bn": "Instagram Reels, YouTube Shorts, Facebook, Facebook Lite, TikTok",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "App Blocker & usage limits",
+  "bn": "অ্যাপ ব্লকার ও ব্যবহারের সীমা",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Block an app entirely or give it a daily time limit",
+  "bn": "অ্যাপ পুরো ব্লক বা দৈনিক সময়সীমা",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Block apps by time windows on the days you choose",
+  "bn": "বাছাই করা দিনে নির্দিষ্ট সময়ে অ্যাপ ব্লক",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "On-device detection in the apps you choose — blur or exit",
+  "bn": "বাছাই করা অ্যাপে ডিভাইসেই শনাক্ত — ঝাপসা বা বন্ধ",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Pause & Emergency Allowance",
+  "bn": "বিরতি ও ইমারজেন্সি অ্যালাউন্স",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "One shared time pool for pauses, unlocks and bypasses",
+  "bn": "বিরতি, আনলক ও বাইপাসের জন্য একটাই শেয়ার্ড টাইম পুল",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Pomodoro timer, subjects, goals, manual log, insights",
+  "bn": "পোমোডোরো টাইমার, বিষয়, লক্ষ্য, ম্যানুয়াল লগ, ইনসাইট",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Three full-screen utilities, separate from the Study timer",
+  "bn": "তিনটি পূর্ণ-স্ক্রিন টুল — Study টাইমার থেকে আলাদা",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "A gentle pause when scrolling goes on too long",
+  "bn": "লম্বা স্ক্রলে একটু থামার মতো একটি বিরতি",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Focus tools (Focus Hub)",
+  "bn": "ফোকাস টুলস (ফোকস হাব)",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Strict Focus · Keep Me Out · Safety Mode · Honesty Reminder",
+  "bn": "Strict Focus · Keep Me Out · Safety Mode · Honesty Reminder",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Wave — ambient sound",
+  "bn": "Wave — অ্যাম্বিয়েন্ট সাউন্ড",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "60 sounds, presets, a multi-sound mixer, your own mixes",
+  "bn": "৬০টি সাউন্ড, প্রিসেট, মাল্টি-সাউন্ড মিক্সার, নিজের মিক্স",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Six activities to ride out an urge · Panic Mode",
+  "bn": "টান সামলানোর ছয়টি কার্যক্রম · Panic Mode",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Reports & Insights",
+  "bn": "রিপোর্ট ও ইনসাইট",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Screen time, time saved, focus and study time, blocked attempts",
+  "bn": "স্ক্রিন টাইম, সাশ্রয়ী সময়, ফোকাস ও পড়া, ব্লক হওয়া চেষ্টা",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Commitment Mode & Self-Lock PIN",
+  "bn": "Commitment Mode ও Self-Lock PIN",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Make protection harder to switch off",
+  "bn": "সুরক্ষা বন্ধ করা কঠিন করুন",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Notification Control",
+  "bn": "নোটিফিকেশন নিয়ন্ত্রণ",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Silence apps, focus without banners",
+  "bn": "অ্যাপ নীরব, ব্যানার ছাড়া ফোকাস",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Protection Health & Quick Fix",
+  "bn": "সুরক্ষা স্বাস্থ্য ও দ্রুত মেরামত",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Find out what stopped working and fix it",
+  "bn": "কী কাজ করছে না দেখে ঠিক করুন",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Permissions (Android side)",
+  "bn": "পারমিশন (Android পাশে)",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "What the app asks Android for, and why",
+  "bn": "অ্যাপ Android-এর কাছে কী চায় এবং কেন",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Settings, search & dashboard",
+  "bn": "সেটিংস, সার্চ ও ড্যাশবোর্ড",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Appearance, language, splash animation, dashboard layout, global search",
+  "bn": "অ্যাপিয়ারেন্স, ভাষা, স্প্ল্যাশ অ্যানিমেশন, ড্যাশবোর্ড, গ্লোবাল সার্চ",
+  "files": [
+   "views2.js (obj)"
+  ]
+ },
+ {
+  "en": "Daily reset — every active unlock, bypass and pause ended; allowance refilled",
+  "bn": "দৈনিক রিসেট — চলমান সব আনলক, বাইপাস ও বিরতি শেষ; সময়ের ভাগ আবার ভরে গেছে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Allowance exhausted — refills at the daily reset (",
+  "bn": "দিনের সময় শেষ — দৈনিক রিসেটে আবার ভরবে (",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Shared allowance",
+  "bn": "মোট সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Extra grant 1",
+  "bn": "বাড়তি ১",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Extra grant 2",
+  "bn": "বাড়তি ২",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End now",
+  "bn": "এখনই শেষ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pause & Emergency Allowance",
+  "bn": "বিরতি ও জরুরি সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "min daily · resets at",
+  "bn": "মিনিট প্রতিদিন · রিসেট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "min held by an active pause, unlock or bypass",
+  "bn": "মিনিট চলমান বিরতি/আনলক/বাইপাসে আটকে আছে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Protection paused",
+  "bn": "সুরক্ষা বিরতিতে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Started",
+  "bn": "শুরু",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End pause now",
+  "bn": "বিরতি এখনই শেষ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Quick pause",
+  "bn": "দ্রুত বিরতি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "draws from the allowance",
+  "bn": "মোট সময় থেকে কাটা হয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Custom…",
+  "bn": "কাস্টম…",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turn protection fully off until you turn it back on.",
+  "bn": "আপনি আবার না চালু করা পর্যন্ত সুরক্ষা পুরো বন্ধ থাকবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "PIN",
+  "bn": "PIN",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Allowance",
+  "bn": "মোট সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "shared pool · 4 actions + pause",
+  "bn": "এক ভাগ করা সময় · ৪ কাজ + বিরতি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Daily allowance",
+  "bn": "দৈনিক সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Default 30 · max 180 · applies from the next reset",
+  "bn": "ডিফল্ট ৩০ · সর্বোচ্চ ১৮০ · পরের রিসেট থেকে খাটবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Daily reset time",
+  "bn": "দিন কবে রিসেট হয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Unlocks, bypasses and pauses end · allowance and both grants refill",
+  "bn": "আনলক, বাইপাস ও বিরতি শেষ · মোট সময় ও দুটো বাড়তি ভাগ আবার ভরে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Extra Emergency Grants",
+  "bn": "বাড়তি জরুরি সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "of 2 available today · 10 min each · once a day",
+  "bn": "আজ দুটির মধ্যে · ১০ মিনিট করে · দিনে একবার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Separate from the shared allowance — for Temporary Unlock/Bypass and Focus Session Early Exit only",
+  "bn": "মোট সময়ের বাইরে — শুধু Temporary Unlock/Bypass ও ফোকাস সেশন আগে শেষ করার জন্য",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Active now",
+  "bn": "এখন চলছে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "only actual time used is deducted",
+  "bn": "শুধু যতটুকু খরচ হয় ততটুকুই কাটা হয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pause history",
+  "bn": "বিরতির ইতিহাস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "No pauses, unlocks or bypasses used yet",
+  "bn": "এখনো কোনো বিরতি, আনলক বা বাইপাস ব্যবহার হয়নি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Remaining break",
+  "bn": "বাকি বিরতি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "drawn once when the break ends early",
+  "bn": "বিরতি আগেই শেষ হলে একবারই কাটা হবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Use",
+  "bn": "ব্যবহার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Extra Emergency Grant",
+  "bn": "বাড়তি জরুরি সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "up to 10 min ·",
+  "bn": "সর্বোচ্চ ১০ মিনিট ·",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "of 2 left today",
+  "bn": "বাকি (দিনে ২টি)",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Use a grant",
+  "bn": "এই সময়টি নিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "10 min · separate from the shared allowance ·",
+  "bn": "১০ মিনিট · মোট সময়ের বাইরে ·",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "draws from the Emergency Allowance",
+  "bn": "জরুরি সময় থেকে কাটা হয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Unlocked · ends automatically when the time runs out",
+  "bn": "আনলক হয়েছে · সময় শেষে নিজে থেকেই আবার ব্লক হবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Bypass active · ends automatically when the time runs out",
+  "bn": "বাইপাস চালু · সময় শেষে নিজে থেকেই বন্ধ হবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Breathing Exercise",
+  "bn": "শ্বাস-প্রশ্বাস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "4 s in · 4 s out · 10-minute sessions",
+  "bn": "৪ সেকেন্ড ভেতরে · ৪ সেকেন্ড বাইরে · ১০ মিনিটের সেশন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Just stop · 1, 3 or 5 minutes",
+  "bn": "শুধু থামুন · ১, ৩ বা ৫ মিনিট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Grounding",
+  "bn": "গ্রাউন্ডিং",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "5-4-3-2-1 senses · step by step",
+  "bn": "5-4-3-2-1 ইন্দ্রিয় · ধাপে ধাপে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Brain Dump",
+  "bn": "মনের ভার ঢেলে ফেলা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Write it out · saved only on your phone",
+  "bn": "লিখে ফেলুন · শুধু আপনার ফোনেই থাকে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Thought Labeling",
+  "bn": "থট লেবেলিং",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Fact or worry? · nothing is saved",
+  "bn": "তথ্য না দুশ্চিন্তা? · কিছুই সেভ হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Schedule the worry for",
+  "bn": "দুশ্চিন্তার জন্য সময় ঠিক করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "You're safe here. Pick whatever feels right — nothing is scored, tracked or shared.",
+  "bn": "এখানে আপনি নিরাপদ। যা ভালো লাগে তাই করুন — কিছুই মাপা, ট্র্যাক বা শেয়ার করা হয় না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Panic Mode — calm me down now",
+  "bn": "Panic Mode — এখনই শান্ত হতে চাই",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Panic Mode",
+  "bn": "প্যানিক মোড",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "One tap · 60 s calm-down · then back here",
+  "bn": "এক ট্যাপ · ৬০ সেকেন্ড শান্ত হন · তারপর আবার এখানে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Calm me down",
+  "bn": "শান্ত হতে সাহায্য করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Play Calm Sound",
+  "bn": "শান্ত সাউন্ড চালান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Playing · Forest Walk",
+  "bn": "বাজছে · Forest Walk",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Woods, river, birds · tap to pause",
+  "bn": "জঙ্গল, নদী, পাখি · থামাতে ট্যাপ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Paused · tap to resume",
+  "bn": "থামানো · আবার চালাতে ট্যাপ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Forest Walk preset · plays right here",
+  "bn": "Forest Walk প্রিসেট · এখানেই বাজবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Thought Labeling & Worry Time can be hidden in Settings",
+  "bn": "Thought Labeling ও Worry Time চাইলে সেটিংস থেকে লুকিয়ে রাখা যায়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Breathing, Mindful Pause, Grounding and Thought Labeling leave no trace. Brain Dump and Worry Time are stored locally only — never synced. These are simple self-help tools, not medical treatment.",
+  "bn": "Breathing, Mindful Pause, Grounding ও Thought Labeling কোনো চিহ্ন রাখে না। Brain Dump ও Worry Time শুধু এই ফোনেই থাকে — কোথাও সিঙ্ক হয় না। এগুলো সহজ সেলফ-হেল্প টুল, চিকিৎসা নয়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Thought Labeling / Reality Check",
+  "bn": "Thought Labeling / Reality Check",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Show the activity in Calm Space",
+  "bn": "Calm Space-এ এই অংশটি দেখান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Worry Time",
+  "bn": "Worry Time",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Activity + its reminder. Turning off cancels the reminder.",
+  "bn": "অংশটি + তার রিমাইন্ডার। বন্ধ করলে রিমাইন্ডারও বন্ধ হয়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Daily worry time",
+  "bn": "প্রতিদিনের দুশ্চিন্তার সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Worry time",
+  "bn": "দুশ্চিন্তার সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Time",
+  "bn": "সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Duration",
+  "bn": "মেয়াদ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Reminder notification 5 minutes before.",
+  "bn": "৫ মিনিট আগে রিমাইন্ডার নোটিফিকেশন আসবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Calm Space settings",
+  "bn": "Calm Space সেটিংস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "not tracked",
+  "bn": "ট্র্যাক হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Breathe in",
+  "bn": "শ্বাস নিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Breathe out",
+  "bn": "শ্বাস ছাড়ুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "4 seconds in · 4 seconds out · loops for 10 minutes",
+  "bn": "৪ সেকেন্ড ভেতরে · ৪ সেকেন্ড বাইরে · ১০ মিনিট চলে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End session",
+  "bn": "সেশন শেষ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "When the 10 minutes end you can start another right away · exit any time",
+  "bn": "১০ মিনিট শেষ হলে সঙ্গে সঙ্গে আরেকটি শুরু করতে পারেন · যেকোনো সময় বের হতে পারেন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "10 minutes complete — start another any time",
+  "bn": "১০ মিনিট শেষ — যেকোনো সময় আরেকটি শুরু করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Just stop",
+  "bn": "শুধু থামুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Nothing to do. Nothing to fix. Just be here.",
+  "bn": "কিছু করতে হবে না। কিছু ঠিক করতেও হবে না। শুধু এখানে থাকুন।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End early",
+  "bn": "আগেই শেষ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pause complete",
+  "bn": "বিরতি শেষ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Grounding complete — well done",
+  "bn": "গ্রাউন্ডিং শেষ — সাবাস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Five steps, one at a time. Take one more slow breath and notice where you are now. Nothing was saved.",
+  "bn": "পাঁচটি ধাপ, একটি একটি করে। আরেকটি ধীর শ্বাস নিন, আর লক্ষ্য করুন এখন ঠিক কোথায় আছেন। কিছুই সেভ হয়নি।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Back to Calm Space",
+  "bn": "Calm Space-এ ফিরে যান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Next step",
+  "bn": "পরের ধাপ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Skip this step",
+  "bn": "এই ধাপ এড়িয়ে যান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Grounding · 5-4-3-2-1",
+  "bn": "গ্রাউন্ডিং · 5-4-3-2-1",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Found one",
+  "bn": "একটি পেয়েছি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "found or moving on — nothing is scored",
+  "bn": "পেয়েছেন বা এগিয়ে যাচ্ছেন — কিছুই গোনা হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "What's on your mind? Write it all out…",
+  "bn": "মনে কী আছে? সব লিখে ফেলুন…",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Save on this phone",
+  "bn": "ফোনে সেভ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Saved only on your phone. Never synced.",
+  "bn": "শুধু আপনার ফোনেই থাকে। কোথাও সিঙ্ক হয় না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Past dumps",
+  "bn": "আগের লেখা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "local only",
+  "bn": "শুধু এই ফোনে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Step 1 of 4",
+  "bn": "ধাপ ১ / ৪",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "What's the thought?",
+  "bn": "চিন্তাটা কী?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Say it plainly…",
+  "bn": "সহজ করে লিখুন…",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Nothing here is saved.",
+  "bn": "এখানে কিছুই সেভ হয় না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "nothing saved",
+  "bn": "কিছুই সেভ হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Step 2 of 4",
+  "bn": "ধাপ ২ / ৪",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Fact or worry?",
+  "bn": "ঘটনা, নাকি দুশ্চিন্তা?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "It's a fact",
+  "bn": "ঘটনা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "It's a worry",
+  "bn": "দুশ্চিন্তা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Step 3 of 4",
+  "bn": "ধাপ ৩ / ৪",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "What's the evidence?",
+  "bn": "প্রমাণ কী?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "For and against…",
+  "bn": "পক্ষে ও বিপক্ষে…",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Step 4 of 4",
+  "bn": "ধাপ ৪ / ৪",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Any other explanations?",
+  "bn": "অন্য কোনো ব্যাখ্যা আছে?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "What else could be true?",
+  "bn": "আর কী সত্য হতে পারে?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Finish",
+  "bn": "শেষ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Thanks for noticing.",
+  "bn": "খেয়াল করার জন্য ধন্যবাদ।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "You named it as a fact. Is there something small to do about it — or can it wait?",
+  "bn": "আপনি এটিকে ঘটনা বলেছেন। এ নিয়ে ছোট কিছু করার আছে — নাকি পরে হলেও চলবে?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "You named it as a worry and looked at it from two sides. Nothing was saved.",
+  "bn": "আপনি এটিকে দুশ্চিন্তা বলেছেন এবং দুই দিক থেকে দেখেছেন। কিছুই সংরক্ষিত হয়নি।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Label another",
+  "bn": "আরেকটি লেবেল করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Today's worry time",
+  "bn": "আজকের দুশ্চিন্তার সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "reminder 5 min before",
+  "bn": "৫ মিনিট আগে রিমাইন্ডার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "no reminder",
+  "bn": "রিমাইন্ডার নেই",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "What are you worried about? Schedule it for later.",
+  "bn": "কী নিয়ে দুশ্চিন্তা? পরের জন্য ঠিক করুন।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Schedule it for later",
+  "bn": "পরের জন্য ঠিক করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Scheduled for today",
+  "bn": "আজকের জন্য ঠিক করা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "open",
+  "bn": "খোলা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Nothing scheduled yet today",
+  "bn": "আজ এখনো কিছু ঠিক করা নেই",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Stored locally only.",
+  "bn": "শুধু লোকালি সংরক্ষিত।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Custom",
+  "bn": "কাস্টম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": " min",
+  "bn": " মিনিট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Resume",
+  "bn": "চালু",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "ready",
+  "bn": "প্রস্তুত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Timer",
+  "bn": "টাইমার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Stopwatch",
+  "bn": "স্টপওয়াচ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Close",
+  "bn": "বন্ধ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Style",
+  "bn": "স্টাইল",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "daily average",
+  "bn": "দৈনিক গড়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "blocked + limited time",
+  "bn": "ব্লক + লিমিটেড সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Focus time",
+  "bn": "ফোকাস টাইম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "No activity yet in this period.",
+  "bn": "এই সময়ে এখনো কোনো কার্যকলাপ নেই",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Use the simulated device, start a Focus session or block something — Reports fills in from real data.",
+  "bn": "ডেমো ফোনে একটি ফোকাস সেশন চালান বা কিছু ব্লক করুন — Reports তখন আসল হিসাব দিয়ে ভরবে।",
+  "files": [
+   "views3.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Screen time by hour",
+  "bn": "ঘণ্টাভিত্তিক স্ক্রিন টাইম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Screen time per day",
+  "bn": "দৈনিক স্ক্রিন টাইম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "last",
+  "bn": "গত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Summary",
+  "bn": "সারসংক্ষেপ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "You averaged",
+  "bn": "গড়ে আপনার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "of screen time per day and saved",
+  "bn": "স্ক্রিন টাইম হয়েছে এবং সাশ্রয় হয়েছে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "down",
+  "bn": "কম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "up",
+  "bn": "বেশি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "on the latest day",
+  "bn": "সর্বশেষ দিনে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Productivity summary is a proposal — the spec names it but doesn't define the formula.",
+  "bn": "প্রোডাক্টিভিটি সারসংক্ষেপ একটি প্রস্তাব — স্পেকে নাম আছে কিন্তু সূত্র নেই।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Per-app usage",
+  "bn": "অ্যাপভিত্তিক ব্যবহার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "top",
+  "bn": "সর্বোচ্চ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "limited",
+  "bn": "লিমিটেড",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Blocked attempts",
+  "bn": "ব্লক করা চেষ্টা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Reels/Shorts",
+  "bn": "Reels/Shorts",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "apps",
+  "bn": "অ্যাপ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "websites",
+  "bn": "ওয়েবসাইট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "hard-locks",
+  "bn": "হার্ড-লক",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Focus streak",
+  "bn": "ফোকাস স্ট্রিক",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Best",
+  "bn": "সেরা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "To-Do progress",
+  "bn": "টু-ডু অগ্রগতি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Time saved = locked time (apps past their daily limit, capped at 3 h per app) + 3 minutes per blocked attempt. Shown here so you know what the number means.",
+  "bn": "সময় সাশ্রয় = লক করা সময় (দৈনিক লিমিট পার হওয়া অ্যাপ, প্রতি অ্যাপে সর্বোচ্চ ৩ ঘণ্টা) + প্রতি ব্লক করা চেষ্টায় ৩ মিনিট। সংখ্যাটির মানে যেন বোঝা যায় তাই এখানে লেখা।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Reports",
+  "bn": "রিপোর্টস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Every required component is working correctly.",
+  "bn": "সব প্রয়োজনীয় কম্পোনেন্ট সঠিকভাবে কাজ করছে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Protection is partly working, but something needs repair.",
+  "bn": "সুরক্ষা আংশিক কাজ করছে, কিন্তু কিছু মেরামত দরকার।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Not protected",
+  "bn": "সুরক্ষিত নয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Blocking is not being enforced right now.",
+  "bn": "এই মুহূর্তে ব্লকিং প্রয়োগ হচ্ছে না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Accessibility Service — Service Not Running",
+  "bn": "Accessibility সার্ভিস — সার্ভিস চলছে না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Granted, but the system stopped it (often the OEM battery policy).",
+  "bn": "দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে (প্রায়ই OEM ব্যাটারি নীতির কারণে)।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Repair",
+  "bn": "মেরামত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "re-registers Focus Harbor's own listeners and clears stuck state — it can't change an Android permission or your phone's battery settings.",
+  "bn": "Focus Harbor-এর নিজস্ব লিসেনার আবার নিবন্ধন করে আটকে থাকা অবস্থা পরিষ্কার করে — এটি Android পারমিশন বা আপনার ফোনের ব্যাটারি সেটিংস বদলাতে পারে না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Open settings",
+  "bn": "সেটিংস খুলুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Still stuck? Toggle the feature off and on, or restart the phone.",
+  "bn": "তবু আটকে? ফিচারটি বন্ধ করে আবার চালু করুন, বা ফোন রিস্টার্ট দিন।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Grant Accessibility",
+  "bn": "Accessibility দিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Set Private DNS",
+  "bn": "প্রাইভেট DNS সেট করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Grant Display over apps",
+  "bn": "Display over apps দিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Create a profile",
+  "bn": "প্রোফাইল তৈরি করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Choose apps to block",
+  "bn": "ব্লক করার অ্যাপ বাছুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Choose surfaces",
+  "bn": "সারফেস বাছুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "checked just now · tap to re-check",
+  "bn": "এইমাত্র যাচাই · আবার যাচাই করতে ট্যাপ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Protection is still partly working, but",
+  "bn": "সুরক্ষা এখনো আংশিক কাজ করছে, কিন্তু",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "App Blocker and Reels blocking are not enforced",
+  "bn": "App Blocker ও Reels ব্লক প্রয়োগ হচ্ছে না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "until the Accessibility service is running again.",
+  "bn": "Accessibility সার্ভিস আবার চালু না হওয়া পর্যন্ত।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Components",
+  "bn": "কম্পোনেন্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "checked just now",
+  "bn": "এইমাত্র যাচাই",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "After you return from Android Settings the app re-checks — it never shows Healthy until the problem is really gone.",
+  "bn": "Android সেটিংস থেকে ফিরে এলে অ্যাপ আবার যাচাই করে — সমস্যা সত্যিই চলে না যাওয়া পর্যন্ত কখনো Healthy দেখায় না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "<b>Safety Mode is on.</b> Mindful Scroll runs at 3 scrolls / 10 s on every Safety List app.",
+  "bn": "<b>সেফটি মোড চালু।</b> Mindful Scroll সেফটি লিস্টের প্রতিটি অ্যাপে ৩ স্ক্রল / ১০ সে নিয়মে চলে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "A brief pause when scrolling goes on",
+  "bn": "বেশি স্ক্রল চললে একটি ছোট বিরতি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "A nudge to notice — not a block, not a lock.",
+  "bn": "লক্ষ্য করার একটি নড়া — ব্লক নয়, লক নয়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "When to show the pause",
+  "bn": "বিরতি কখন দেখাবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "both must be met",
+  "bn": "দুটোই পূরণ হতে হবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Scroll count",
+  "bn": "স্ক্রল সংখ্যা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Continuous scrolling",
+  "bn": "টানা স্ক্রল",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "seconds",
+  "bn": "সেকেন্ড",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Inactivity gap that resets both",
+  "bn": "কতক্ষণ না করলে দুটোই শূন্য হয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "fixed",
+  "bn": "নির্দিষ্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "own list · independent of Reels & NSFW lists",
+  "bn": "নিজস্ব তালিকা · Reels ও NSFW তালিকা থেকে স্বাধীন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The pause",
+  "bn": "বিরতিটি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "1–2 s · dismisses itself",
+  "bn": "১–২ সে · নিজে থেকে চলে যায়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Still looking for something, or just scrolling?",
+  "bn": "এখনও খুঁজছেন কিছু, নাকি শুধু স্ক্রল করে যাচ্ছেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Preview the overlay",
+  "bn": "ওভারলে প্রিভিউ",
+  "files": [
+   "views3.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Android doesn't let an app slow another app's scroll — the pause overlay is the real mechanism, and the copy describes the experience honestly.",
+  "bn": "Android কোনো অ্যাপকে অন্য অ্যাপের স্ক্রল ধীর করতে দেয় না — বিরতির ওভারলেই আসল পদ্ধতি, এবং লেখাটি অভিজ্ঞতাটি সৎভাবে বর্ণনা করে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Mindful Scroll",
+  "bn": "মাইন্ডফুল স্ক্রল",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Fades out by itself after ~2 s · scroll resumes · can trigger again later",
+  "bn": "~২ সে পর নিজে থেকে মিলিয়ে যায় · স্ক্রল আবার শুরু · পরে আবার আসতে পারে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Silence during Focus Session",
+  "bn": "ফোকাস সেশনে নীরব",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "During any Pomodoro Focus session or active Focus Profile window",
+  "bn": "যেকোনো Pomodoro ফোকাস সেশন বা সক্রিয় Focus Profile উইন্ডোতে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Active now —",
+  "bn": "এখন সক্রিয় —",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Non-whitelisted app notifications are suppressed automatically. Whitelisted apps stay audible.",
+  "bn": "হুয়াইটলিস্টে না থাকা অ্যাপের নোটিফিকেশন নিজে থেকে দমন হয়। হুয়াইটলিস্টেড অ্যাপ শোনা যায়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Silence these apps",
+  "bn": "এই অ্যাপগুলো নীরব",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Search apps",
+  "bn": "অ্যাপ খুঁজুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Whitelisted for blocking · silencing is a separate choice",
+  "bn": "ব্লকিংয়ের জন্য হুয়াইটলিস্টেড · নীরব করা আলাদা সিদ্ধান্ত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Banners silenced · app itself not blocked",
+  "bn": "ব্যানার নীরব · অ্যাপ নিজে ব্লক নয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Banners audible",
+  "bn": "ব্যানার শোনা যায়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Focus Harbor's own alerts",
+  "bn": "Focus Harbor-এর নিজের অ্যালার্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "never silenced by the rules above",
+  "bn": "উপরের নিয়মে কখনো নীরব হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Focus session transitions",
+  "bn": "ফোকাস সেশন পরিবর্তন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Focus → Break → Focus",
+  "bn": "ফোকাস → বিরতি → ফোকাস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Study session complete",
+  "bn": "স্টাডি সেশন শেষ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Sound",
+  "bn": "শব্দ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Vibrate",
+  "bn": "ভাইব্রেট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Simulated notifications from the fake apps arrive while you use the device; silenced ones are dropped, the rest show as a banner. Focus Harbor's own alerts test with the real rules.",
+  "bn": "ডেমো ফোনে ফেক অ্যাপ থেকে নোটিফিকেশন আসে; নীরব করা গুলো বাদ পড়ে, বাকিরা ব্যানার হিসেবে দেখায়। Focus Harbor-এর নিজের অ্যালার্ট আসল নিয়মে পরীক্ষিত।",
+  "files": [
+   "views3.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Reels/Shorts blocking, App Blocker, on-device scanning in selected apps",
+  "bn": "Reels/Shorts ব্লক, App Blocker, নির্বাচিত অ্যাপে অন-ডিভাইস স্ক্যানিং",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Granted · stopped",
+  "bn": "দেওয়া · বন্ধ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Hard-lock countdown, blur overlay, Mindful Scroll pause",
+  "bn": "হার্ড-লক কাউন্টডাউন, ব্লার ওভারলে, Mindful Scroll বিরতি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Usage Access",
+  "bn": "Usage Access",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Screen time, daily app usage, Reports · requested lazily on Home",
+  "bn": "স্ক্রিন টাইম, দৈনিক অ্যাপ ব্যবহার, Reports · হোমে প্রয়োজনে চাওয়া হয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Notification access",
+  "bn": "নোটিফিকেশন অ্যাক্সেস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Notification Control · silencing other apps' banners",
+  "bn": "Notification Control · অন্য অ্যাপের ব্যানার নীরব করা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Device Admin",
+  "bn": "ডিভাইস অ্যাডমিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Uninstall protection and Commitment Mode",
+  "bn": "আনইন্সটল সুরক্ষা ও Commitment Mode",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Not active",
+  "bn": "সক্রিয় নয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Notifications",
+  "bn": "নোটিফিকেশন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Focus Harbor's own completion alerts",
+  "bn": "Focus Harbor-এর নিজের সমাপ্তি অ্যালার্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Keeps the Accessibility service alive in the background",
+  "bn": "Accessibility সার্ভিস ব্যাকগ্রাউন্ডে চালু রাখে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Background running (OEM)",
+  "bn": "ব্যাকগ্রাউন্ডে চলা (OEM)",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Honor / MagicOS toggle · can't be verified by the app",
+  "bn": "Honor / MagicOS টগল · অ্যাপ যাচাই করতে পারে না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "You confirmed",
+  "bn": "আপনি নিশ্চিত করেছেন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Check",
+  "bn": "দেখুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Exactly the 8 items in 04_TRD.md §4a. Never requested: camera, microphone, location, phone/SMS, contacts, broad storage.",
+  "bn": "04_TRD.md §4a-এর ঠিক ৮টি আইটেম। কখনো চাওয়া হয় না: ক্যামেরা, মাইক্রোফোন, লোকেশন, ফোন/এসএমএস, কনট্যাক্ট, বিস্তৃত স্টোরেজ।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Light",
+  "bn": "লাইট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Warm cream, sage accents",
+  "bn": "উষ্ণ ক্রিম, সেজ অ্যাকসেন্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Dark",
+  "bn": "ডার্ক",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Deep forest surfaces",
+  "bn": "গাঢ় ফরেস্ট সারফেস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "System default",
+  "bn": "সিস্টেম ডিফল্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Follows your phone",
+  "bn": "আপনার ফোন অনুসরণ করে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Green theme was removed from scope on 2026-11-13 — only Light, Dark and System exist.",
+  "bn": "গ্রিন থিম 2026-11-13 তারিখে স্কোপ থেকে বাদ — শুধু Light, Dark ও System আছে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "English everywhere in the app",
+  "bn": "অ্যাপের সব জায়গায় ইংরেজি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The whole app in Bengali",
+  "bn": "পুরো অ্যাপ বাংলায়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": " · Bengali now",
+  "bn": " · এখন বাংলা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": " · English now",
+  "bn": " · এখন ইংরেজি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "System follows the language of your phone: Bengali when the phone is set to Bengali, English otherwise. The button on Home switches between English and বাংলা directly.",
+  "bn": "সিস্টেম আপনার ফোনের ভাষা অনুসরণ করে: ফোন বাংলায় থাকলে বাংলা, নয়তো ইংরেজি। Home-এর বাটন সরাসরি ইংরেজি ও বাংলার মধ্যে বদলায়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Uninstall Protection",
+  "bn": "আনইন্সটল সুরক্ষা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Device Admin · adds friction before an impulse uninstall",
+  "bn": "Device Admin · আবেগপূর্ণ আনইনস্টলের আগে বাধা যোগ করে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "On · turning protection off needs the PIN ·",
+  "bn": "চালু · সুরক্ষা বন্ধ করতে PIN লাগবে ·",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "days left",
+  "bn": "দিন বাকি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Locks settings changes behind your PIN for a chosen period",
+  "bn": "নির্দিষ্ট সময়ের জন্য সেটিংস পরিবর্তন PIN-এর পেছনে লক করে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Set · 5 digits · stored only as a Keystore-backed hash",
+  "bn": "সেট · ৫ সংখ্যা · শুধু Keystore-ব্যাকড হ্যাশ হিসেবে সংরক্ষিত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Not set · 5 digits · stored only as a Keystore-backed hash",
+  "bn": "সেট নয় · ৫ সংখ্যা · শুধু Keystore-ব্যাকড হ্যাশ হিসেবে সংরক্ষিত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Fingerprint unlock",
+  "bn": "ফিঙ্গারপ্রিন্ট আনলক",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Android's own biometric prompt instead of typing the PIN",
+  "bn": "PIN না লিখে Android-এর নিজস্ব বায়োমেট্রিক প্রম্পট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Forgot PIN?",
+  "bn": "PIN ভুলে গেছেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Recover with your phone's biometric or device credential",
+  "bn": "আপনার ফোনের বায়োমেট্রিক বা ডিভাইস ক্রেডেনশিয়াল দিয়ে ফিরে পান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "No Guardian/Parent PIN exists in this app — the Self-Lock PIN is the only PIN.",
+  "bn": "এই অ্যাপে কোনো Guardian/Parent PIN নেই — Self-Lock PIN-ই একমাত্র PIN।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Prototype note: the demo PIN starts as 12345 and the hash is SHA-256 in this browser (a Keystore-backed hash on a real device). Lockout follows §16a in real time (15 s); a full phone restart (simulated Android → About phone → Restart) zeroes the counter and clears any remaining delay.",
+  "bn": "লকআউট §16a অনুযায়ী বাস্তব সময়ে (১৫ সে)। ফোন রিস্টার্ট দিলে (সিমুলেটেড Android → About phone → Restart) কাউন্টার শূন্য হয় ও বাকি বিলম্ব মুছে যায়।",
+  "files": [
+   "views3.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Dashboard card",
+  "bn": "ড্যাশবোর্ড কার্ড",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Hero Stat Row",
+  "bn": "হিরো স্ট্যাট সারি",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Greeting",
+  "bn": "গ্রিটিংস",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Screen time · Time saved",
+  "bn": "স্ক্রিন টাইম · সময় সাশ্রয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Swap",
+  "bn": "বদলান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Greeting line",
+  "bn": "গ্রিটিংস লাইন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Your name",
+  "bn": "আপনার নাম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Shown on Home in place of the hero stat row: the greeting line and your name. Empty means the default.",
+  "bn": "হোমে হিরো স্ট্যাট সারির বদলে দেখায়: গ্রিটিংস লাইন ও আপনার নাম। খালি রাখলে ডিফল্ট।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Quick Access order",
+  "bn": "কুইক অ্যাক্সেস ক্রম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The sliders icon on the Quick Access heading of Home opens this screen. Hold the 6-dot handle and drag a card to reorder — all six cards always stay on Home (no hide toggle).",
+  "bn": "Home-এর Quick Access শিরোনামের স্লাইডারস আইকন থেকে এই স্ক্রিন খোলে। ৬-ডট হ্যান্ডেল ধরে টেনে কার্ডের ক্রম বদলান — ছয়টি কার্ডই সবসময় হোমে থাকে (লুকানোর টগল নেই)।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Customize Home",
+  "bn": "হোম কাস্টমাইজ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "<b>Safety Mode is on.</b> Adult Content responds with Exit immediately until it ends.",
+  "bn": "<b>সেফটি মোড চালু।</b> শেষ হওয়া পর্যন্ত Adult Content Exit immediately দিয়ে সাড়া দেয়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "On-device detection",
+  "bn": "অন-ডিভাইস শনাক্তকরণ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "A second layer on top of DNS. Nothing leaves your phone.",
+  "bn": "DNS-এর উপর দ্বিতীয় স্তর। কিছুই আপনার ফোন থেকে বের হয় না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "When content is detected",
+  "bn": "কনটেন্ট শনাক্ত হলে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Blur · tap to reveal",
+  "bn": "ব্লার · দেখতে ট্যাপ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Exit immediately",
+  "bn": "সঙ্গে সঙ্গে বের করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Scan frequency",
+  "bn": "স্ক্যানের হার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "independent of Low RAM Mode",
+  "bn": "Low RAM Mode থেকে স্বাধীন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "High",
+  "bn": "উচ্চ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Balanced",
+  "bn": "ব্যালান্সড",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Battery Saver",
+  "bn": "ব্যাটারি সেভার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Scan these apps",
+  "bn": "এই অ্যাপ স্ক্যান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "selected",
+  "bn": "নির্বাচিত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Browser",
+  "bn": "ব্রাউজার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Always available as a target",
+  "bn": "সবসময় টার্গেট হিসেবে পাওয়া যায়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Scanning pauses automatically when the screen is off or locked. The exact detection model is still a pending decision (Phase 0.4/0.5) — the pipeline is swappable behind this UI.",
+  "bn": "স্ক্রিন বন্ধ বা লক থাকলে স্ক্যানিং নিজে থেকে বিরতি নেয়। সঠিক শনাক্তকরণ মডেল এখনো অমীমাংসিত সিদ্ধান্ত (Phase 0.4/0.5) — পাইপলাইন এই UI-এর পেছনে বদলানো যায়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Detection is off. DNS-level blocking (Private DNS) is independent of this switch.",
+  "bn": "শনাক্তকরণ বন্ধ। DNS-পর্যায়ের ব্লকিং (প্রাইভেট DNS) এই সুইচ থেকে স্বাধীন।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": " tomorrow",
+  "bn": " আগামীকাল",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Try it outside the app",
+  "bn": "অ্যাপের বাইরে পরীক্ষা করুন",
+  "files": [
+   "views3.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "until 6:00 AM",
+  "bn": "সকাল ৬টা পর্যন্ত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "h",
+  "bn": "ঘণ্টা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "6 AM",
+  "bn": "সকাল ৬টা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Start Strict Focus?",
+  "bn": "স্ট্রিক্ট ফোকাস শুরু করবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "only Focus Harbor is usable · no pause, no early end",
+  "bn": "শুধু Focus Harbor চলবে · পজ বা আগে শেষ নয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "I understand: it can’t be ended early or paused — except once a day with my fingerprint or Self-Lock PIN.",
+  "bn": "বুঝেছি: আগে শেষ বা পজ করা যাবে না — দিনে একবার ফিঙ্গারপ্রিন্ট বা Self-Lock PIN দিয়ে ছাড়া যাবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Start the strict session?",
+  "bn": "স্ট্রিক্ট সেশন শুরু করবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "focus · only Focus Harbor is usable · no pause, no early end",
+  "bn": "ফোকাস · শুধু Focus Harbor চলবে · পজ বা আগে শেষ নয়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "I understand: the session can’t be ended early or paused — except once a day with my fingerprint or Self-Lock PIN.",
+  "bn": "বুঝেছি: সেশন আগে শেষ বা পজ করা যাবে না — দিনে একবার ফিঙ্গারপ্রিন্ট বা Self-Lock PIN দিয়ে ছাড়া যাবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock the phone?",
+  "bn": "ফোন লক করবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "only Phone, Contacts, Messages, Camera and your chosen apps open",
+  "bn": "শুধু Phone, Contacts, Messages, Camera ও আপনার বাছাই করা অ্যাপ খোলবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "I understand: until it ends everything else stays closed — the home screen too; only the parachute key (one a day) or my Self-Lock PIN ends it early.",
+  "bn": "বুঝেছি: শেষ না হওয়া পর্যন্ত অন্য সব বন্ধ থাকবে — হোম স্ক্রিনও; শুধু প্যারাসুট কী (দিনে একটি) বা Self-Lock PIN আগে শেষ করে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock yourself out?",
+  "bn": "নিজেকে বন্ধ রাখবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "I understand: lockouts end by themselves at their time; Release with PIN uses minutes from my Emergency Allowance.",
+  "bn": "বুঝেছি: লকআউট নিজে থেকে নির্দিষ্ট সময়ে শেষ হবে; PIN দিয়ে ছাড়ার মিনিট আমার Emergency Allowance থেকে কাটা হবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turn on Safety Mode?",
+  "bn": "সেফটি মোড চালু করবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "I understand: ending it early needs my Self-Lock PIN and a confirmation; the Emergency Allowance cannot lift it.",
+  "bn": "বুঝেছি: আগে শেষ করতে Self-Lock PIN ও নিশ্চিতকরণ লাগবে; Emergency Allowance দিয়ে তোলা যাবে না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The Study timer’s length — set on the Study tab",
+  "bn": "Study টাইমারের দৈর্ঘ্য — Study ট্যাবে সেট করা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Duration — scroll or tap a tick",
+  "bn": "সময় — স্ক্রল করুন বা কোনো ঘরে ট্যাপ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "SLIDE TO START",
+  "bn": "স্লাইড করে শুরু করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Tick the checkbox first — then slide.",
+  "bn": "আগে চেকবক্সে টিক দিন — তারপর স্লাইড।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Once a day",
+  "bn": "দিনে একবার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End Strict Focus?",
+  "bn": "স্ট্রিক্ট ফোকাস শেষ করবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End the strict session?",
+  "bn": "স্ট্রিক্ট সেশন শেষ করবেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "It would end by itself in ",
+  "bn": "নিজে থেকে শেষ হতো ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": ". After this, the next bypass is tomorrow.",
+  "bn": " পরে। এরপরের বাইপাস আগামীকাল।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Hold to verify your fingerprint",
+  "bn": "ফিঙ্গারপ্রিন্ট যাচাই করতে চেপে ধরুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Hold the fingerprint to verify (simulated)",
+  "bn": "ফিঙ্গারপ্রিন্ট চেপে ধরে যাচাই করুন (নকল)",
+  "files": [
+   "views3.js"
+  ],
+  "prototypeOnly": true
+ },
+ {
+  "en": "Use the Self-Lock PIN instead",
+  "bn": "এর বদলে Self-Lock PIN ব্যবহার করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Ended with today’s bypass (",
+  "bn": "আজকের বাইপাস দিয়ে শেষ (",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "). Other apps are usable again.",
+  "bn": ")। অন্য অ্যাপ আবার ব্যবহার করা যাবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Strict Focus ended — today’s bypass is used",
+  "bn": "স্ট্রিক্ট ফোকাস শেষ — আজকের বাইপাস ব্যবহার হয়েছে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "On · ends",
+  "bn": "চালু · শেষ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Nothing else opens until it ends — not even the Allowed Apps. Phone, Contacts, Messages and Camera always stay open.",
+  "bn": "শেষ না হওয়া পর্যন্ত অন্য কিছু খোলে না — Allowed Apps-ও নয়। Phone, Contacts, Messages ও Camera সবসময় খোলা থাকে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Today’s bypass is used — Strict Focus ends when the timer ends; the next bypass is tomorrow.",
+  "bn": "আজকের বাইপাস ব্যবহার হয়ে গেছে — স্ট্রিক্ট ফোকাস টাইমার শেষে শেষ হবে; পরের বাইপাস আগামীকাল।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End once a day · fingerprint or PIN",
+  "bn": "দিনে একবার শেষ · ফিঙ্গারপ্রিন্ট বা PIN",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Timed · ends by itself",
+  "bn": "সময়সহ · নিজে থেকে শেষ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "On for a set time: the timer, the end time, your OK — nothing else opens until it ends (Phone, Contacts, Messages and Camera always stay open).",
+  "bn": "নির্দিষ্ট সময়ের জন্য চালু: টাইমার, শেষের সময়, আপনার সম্মতি — শেষ না হওয়া পর্যন্ত অন্য কিছু খোলে না (Phone, Contacts, Messages ও Camera সবসময় খোলা থাকে)।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turn on",
+  "bn": "চালু করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "5 min … 4 h on the timer — the minute ruler, the start → end time, the understanding checkbox, Slide to start.",
+  "bn": "টাইমারে ৫ মিনিট … ৪ ঘণ্টা — মিনিট রুলার, শুরু → শেষের সময়, বোঝার চেকবক্স, Slide to start।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Today’s bypass is used — a mode started now ends only when its timer ends.",
+  "bn": "আজকের বাইপাস ব্যবহার হয়ে গেছে — এখন চালু করা মোড শুধু টাইমার শেষে শেষ হবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "A Strict Focus session is running.",
+  "bn": "একটি স্ট্রিক্ট ফোকাস সেশন চলছে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "It ends when the timer ends — no early stop, no pause, no other apps.",
+  "bn": "টাইমার শেষ হলে শেষ হবে — আগে থামানো যাবে না, পজ করা যাবে না, অন্য অ্যাপ নয়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Strict Focus sessions",
+  "bn": "স্ট্রিক্ট ফোকাস সেশন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Default for new sessions",
+  "bn": "নতুন সেশনের ডিফল্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "How it works",
+  "bn": "কীভাবে কাজ করে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Open Study",
+  "bn": "Study খুলুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock yourself out of chosen apps for a set time — no profile needed.",
+  "bn": "বাছাই করা অ্যাপ থেকে নির্দিষ্ট সময়ের জন্য নিজেকে বন্ধ রাখুন — প্রোফাইল লাগবে না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "For how long: chosen on the timer after “Lock me out” — the minute ruler, the start → end time, the understanding checkbox, then Slide to start.",
+  "bn": "কতক্ষণ: “আমাকে বন্ধ রাখুন”-এর পরে টাইমারে বেছে নেওয়া হয় — মিনিট রুলার, শুরু → শেষের সময়, বোঝার চেকবক্স, তারপর Slide to start।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock me out",
+  "bn": "আমাকে বাইরে রাখুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "On · until",
+  "bn": "চালু · পর্যন্ত",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Stronger protection for a set window",
+  "bn": "নির্দিষ্ট সময়ের জন্য শক্তিশালী সুরক্ষা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "How long: chosen on the timer after “Turn on” — the minute ruler (30 min … 8 h, or until 6:00 AM), the start → end time, the understanding checkbox, then Slide to start.",
+  "bn": "কতক্ষণ: “চালু করুন”-এর পরে টাইমারে বেছে নেওয়া হয় — মিনিট রুলার (৩০ মিনিট … ৮ ঘণ্টা, বা সকাল ৬টা পর্যন্ত), শুরু → শেষের সময়, বোঝার চেকবক্স, তারপর Slide to start।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Safety List",
+  "bn": "সেফটি লিস্ট",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "While it is on",
+  "bn": "চালু থাকলে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Ending early needs the Self-Lock PIN and a confirmation. The Emergency Allowance cannot lift Safety Mode.",
+  "bn": "আগে শেষ করতে Self-Lock PIN ও নিশ্চিতকরণ লাগে। Emergency Allowance দিয়ে সেফটি মোড তোলা যায় না।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "A pause before a habit app opens — nothing is blocked",
+  "bn": "অভ্যাসের অ্যাপ খোলার আগে একটি পজ — কিছুই ব্লক হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "A pause and a question before a habit app opens — nothing is blocked",
+  "bn": "অভ্যাসের অ্যাপ খোলার আগে একটি পজ ও একটি প্রশ্ন — কিছুই ব্লক হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pause length",
+  "bn": "পজ কতক্ষণ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Minimum 3s. Opening the same app repeatedly in one day automatically makes the pause longer (3 → 5 → 10 → 20 → 30s). It starts again at midnight.",
+  "bn": "সর্বনিম্ন ৩ সেকেন্ড। দিনে একই অ্যাপ বারবার খুললে পজ নিজে থেকেই লম্বা হতে থাকে (৩ → ৫ → ১০ → ২০ → ৩০ সেকেন্ড)। মাঝরাতে আবার শুরু থেকে গোনা হয়।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Your reminder",
+  "bn": "আপনার রিমাইন্ডার",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Shown on the pause screen — empty means the default line above.",
+  "bn": "পজ স্ক্রিনে দেখানো হয় — খালি রাখলে উপরের ডিফল্ট লেখাটাই থাকবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "After the pause",
+  "bn": "পজ শেষে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Question popup: as before — “What are you opening this for?” with Continue / Go back. Automatically: the app opens as soon as the countdown ends, no popup.",
+  "bn": "প্রশ্নের পপআপ: আগের মতো — “কীসের জন্য খুলছেন?” Continue / Go back সহ। নিজে থেকে: কাউন্টডাউন শেষতেই অ্যাপ খুলে যাবে, কোনো পপআপ নেই।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "When",
+  "bn": "কখন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pauses today",
+  "bn": "আজ পজ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Shown today",
+  "bn": "আজ দেখানো হয়েছে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Opens today",
+  "bn": "আজ খোলা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Time in pauses today",
+  "bn": "আজ পজে কাটানো সময়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Outside the app",
+  "bn": "অ্যাপের বাইরে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "1 · the pause — Breathe in",
+  "bn": "১ · পজ — শ্বাস নিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The app opens on its own",
+  "bn": "অ্যাপ নিজে থেকেই খুলে যায়",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "2 · no popup — when the countdown ends the app opens automatically (After the pause)",
+  "bn": "২ · কোনো পপআপ নেই — কাউন্টডাউন শেষতেই অ্যাপ নিজে থেকে খুলে যায় (পজ শেষে)",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "What are you opening this for?",
+  "bn": "কীসের জন্য খুলছেন?",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "2 · the question — locked copy · Continue opens the app, Go back does not · nothing is stored",
+  "bn": "২ · প্রশ্ন — নির্ধারিত লেখা · Continue অ্যাপ খোলে, Go back খোলে না · কিছুই সেভ হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Go back",
+  "bn": "ফিরে যান",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Stop scrolling, start living!",
+  "bn": "স্ক্রলিং থামান, বাঁচা শুরু করুন!",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turn Off",
+  "bn": "বন্ধ করুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "pauses",
+  "bn": "পজ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "opens today",
+  "bn": "আজ খোলা",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "in it today",
+  "bn": "আজ এতক্ষণ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Total screen time today",
+  "bn": "আজ মোট স্ক্রিন টাইম",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pause",
+  "bn": "পজ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "longer pause",
+  "bn": "আরও লম্বা পজ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Take a 30-Second Breath",
+  "bn": "৩০ সেকেন্ড শ্বাস নিন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Turning the reminder off is a big step. Wait 30 seconds first.",
+  "bn": "রিমাইন্ডার বন্ধ করা বড় সিদ্ধান্ত। আগে ৩০ সেকেন্ড অপেক্ষা করুন।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Keep active",
+  "bn": "চালু রাখুন",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock My Phone ended — every app opens again.",
+  "bn": "ফোন আনলক হয়েছে — সব অ্যাপ আবার খুলবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Lock the whole phone for a set time. Only the four system apps, up to three apps you pick here and Focus Harbor itself stay open — the lock screen comes up at once, and the home screen is not reachable either (v102, D-102).",
+  "bn": "নির্দিষ্ট সময়ের জন্য পুরো ফোন লক করুন। শুধু চারটি সিস্টেম অ্যাপ, এখানে বাছাই করা সর্বোচ্চ তিনটি অ্যাপ ও Focus Harbor নিজে খোলা থাকে — লক স্ক্রিন সঙ্গে সঙ্গে ওঠে, হোম স্ক্রিনেও যাওয়া যায় না (v102, D-102)।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Everything closes except the apps below",
+  "bn": "নিচের অ্যাপ ছাড়া সব বন্ধ থাকে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "End early",
+  "bn": "আগে শেষ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Always open · never blocked",
+  "bn": "সবসময় খোলা · কখনো ব্লক হয় না",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "System app",
+  "bn": "সিস্টেম অ্যাপ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Your 3 apps",
+  "bn": "আপনার ৩টি অ্যাপ",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Pick up to three apps that stay usable while the phone is locked — optional.",
+  "bn": "ফোন লক থাকা অবস্থায় যেসব অ্যাপ চলবে, সেগুলো বাছুন — সর্বোচ্চ তিনটি, না দিলেও চলবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "How long: chosen on the timer after “Turn on” — the minute ruler (5 min … 3 h), the start → end time, the understanding checkbox, then Slide to start. The lock screen follows at once.",
+  "bn": "কতক্ষণ: “চালু করুন”-এর পরে টাইমারে বেছে নেওয়া হয় — মিনিট রুলার (৫ মিনিট … ৩ ঘণ্টা), শুরু → শেষের সময়, বোঝার চেকবক্স, তারপর Slide to start। এরপর সঙ্গে সঙ্গে লক স্ক্রিন ওঠে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "Open while locked",
+  "bn": "লক থাকা অবস্থায় খোলবে",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "No extra app chosen — only the four system apps and Focus Harbor.",
+  "bn": "কোনো বাড়তি অ্যাপ বাছা হয়নি — শুধু চারটি সিস্টেম অ্যাপ ও Focus Harbor খুলবে।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "The lock screen is up while you are outside the app: the remaining time to the second and the end time, the parachute key, the Wave preset (tap = play, swipe = change), SLIDE TO EXIT, End early · Self-Lock PIN, and the apps that open from there — the home screen is closed too.",
+  "bn": "অ্যাপের বাইরে থাকলে লক স্ক্রিন ওঠে: সেকেন্ডসহ বাকি সময় ও শেষের সময়, প্যারাসুট কী, Wave প্রিসেট (ট্যাপ = প্লে, সোয়াইপ = বদল), SLIDE TO EXIT, End early · Self-Lock PIN, আর সেখান থেকে যে অ্যাপগুলো খোলে — হোম স্ক্রিনও বন্ধ।",
+  "files": [
+   "views3.js"
+  ]
+ },
+ {
+  "en": "It ends by itself at its time. The parachute key unlocks it once a day (an unused key is not carried over); ending early with the Self-Lock PIN needs a confirmation. The Emergency Allowance cannot lift it.",
+  "bn": "নির্দিষ্ট সময়ে নিজে থেকে শেষ হয়। প্যারাসুট কী দিনে একবার আনলক করে (ব্যবহার না হওয়া কী জমা থাকে না); Self-Lock PIN দিয়ে আগে শেষ করতে নিশ্চিতকরণ লাগে। Emergency Allowance দিয়ে তোলা যায় না।",
+  "files": [
+   "views3.js"
+  ]
+ }
+]
