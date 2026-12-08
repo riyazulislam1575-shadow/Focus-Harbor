@@ -309,6 +309,10 @@ class AppPreferencesDefaultsTest {
         override suspend fun updateClockStyleJson(clockStyleJson: String) {
             state.value = state.value?.copy(clockStyleJson = clockStyleJson)
         }
+
+        override suspend fun updateReelsShortsToggles(togglesJson: String) {
+            state.value = state.value?.copy(reelsShortsToggles = togglesJson)
+        }
     }
 
     private class FakeStartupPreferencesStore : StartupPreferencesStore {

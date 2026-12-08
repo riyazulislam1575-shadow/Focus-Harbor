@@ -65,6 +65,7 @@ import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.AccessibilityGateState
 import com.focusharbor.platform.ProtectionEnvironmentStatus
 import com.focusharbor.service.accessibility.ReelsShortsConfigParser
+import com.focusharbor.ui.components.AppIcon
 import com.focusharbor.ui.theme.FocusHarborIcon
 import com.focusharbor.ui.theme.FocusHarborIcons
 import com.focusharbor.ui.theme.FocusHarborTheme
@@ -232,6 +233,12 @@ fun ReelsShortsRouteScreen(
                 }
             } else {
                 groups.forEach { groupUi ->
+                    val installedPackageName = remember(groupUi.group, installedPackages) {
+                        ReelsShortsUiBuilder.resolveInstalledPackageName(
+                            group = groupUi.group,
+                            installedPackages = installedPackages,
+                        )
+                    }
                     ReelsGroupSectionHeader(group = groupUi.group)
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -249,6 +256,7 @@ fun ReelsShortsRouteScreen(
                                 }
                                 ReelsSurfaceRow(
                                     group = groupUi.group,
+                                    installedPackageName = installedPackageName,
                                     row = rowUi,
                                     onToggle = {
                                         if (!rowUi.isMandatory) {
@@ -451,6 +459,7 @@ private fun ReelsGroupSectionHeader(
 @Composable
 private fun ReelsSurfaceRow(
     group: ReelsGroupId,
+    installedPackageName: String?,
     row: ReelsSurfaceRowUi,
     onToggle: () -> Unit,
 ) {
@@ -475,23 +484,13 @@ private fun ReelsSurfaceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(Color(group.avatarColorArgb)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = group.avatarAbbr,
-                style = typography.btn.copy(
-                    fontFamily = typography.numericFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                ),
-                color = Color.White,
-            )
-        }
+        AppIcon(
+            packageName = installedPackageName,
+            size = 38.dp,
+            cornerRadius = 11.dp,
+            fallbackAbbr = group.avatarAbbr,
+            fallbackColorArgb = group.avatarColorArgb,
+        )
 
         Column(
             modifier = Modifier.weight(1f),

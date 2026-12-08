@@ -183,6 +183,11 @@ object ReelsShortsUiBuilder {
             }
     }
 
+    fun resolveInstalledPackageName(
+        group: ReelsGroupId,
+        installedPackages: Set<String>,
+    ): String? = group.packages.firstOrNull { it in installedPackages }
+
     fun withOptionalToggle(
         toggles: ReelsShortsToggles,
         rowKey: ReelsSurfaceRowKey,

@@ -476,6 +476,9 @@ class TamperDetectionTest {
         override suspend fun updateDashboardHeader(topCard: String, greetingJson: String) {}
         override suspend fun updateHubJson(hubJson: String?) {}
         override suspend fun updateClockStyleJson(clockStyleJson: String) {}
+        override suspend fun updateReelsShortsToggles(togglesJson: String) {
+            state.value = state.value?.copy(reelsShortsToggles = togglesJson)
+        }
     }
 
     private class InMemoryStartupPreferencesStore : StartupPreferencesStore {
