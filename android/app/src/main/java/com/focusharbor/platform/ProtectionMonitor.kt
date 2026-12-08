@@ -136,7 +136,8 @@ class ProtectionMonitor(
 
         val prefs = preferencesRepository.getSnapshot()
         if (prefs.protectionEnabled) {
-            val settling = (elapsedRealtime() - lastNetworkChangeAtMs) < networkSettleMs
+            val settling = lastNetworkChangeAtMs != 0L &&
+                (elapsedRealtime() - lastNetworkChangeAtMs) < networkSettleMs
             val ignoreDns = !env.hasActiveNetwork || settling
             val cause = detectTamperCause(env, ignoreDns = ignoreDns)
             if (cause != null) {

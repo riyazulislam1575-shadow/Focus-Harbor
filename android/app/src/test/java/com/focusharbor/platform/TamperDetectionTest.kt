@@ -147,6 +147,7 @@ class TamperDetectionTest {
             context = null,
             preferencesRepository = repo,
             scope = backgroundScope,
+            elapsedRealtime = { 10_000L },
             statusInspector = { currentEnv },
         )
 
@@ -294,6 +295,38 @@ class TamperDetectionTest {
         assertFalse(ProtectionStatusChecker.isUsableNetwork(present = true, validated = false))
         assertFalse(ProtectionStatusChecker.isUsableNetwork(present = false, validated = true))
         assertFalse(ProtectionStatusChecker.isUsableNetwork(present = false, validated = false))
+    }
+
+    @Test
+    fun checkNowEvaluatesDnsBeforeAnyNetworkChangeEvenAtLowUptime() = runTest {
+        val dao = InMemoryAppPreferencesDao()
+        val store = InMemoryStartupPreferencesStore()
+        val repo = AppPreferencesRepository(dao, store)
+        repo.ensureDefaultRow()
+        repo.updateSetupState(step = 7, completed = true)
+        repo.updateProtectionState(enabled = true, tamperFlag = null)
+
+        val badDnsUsableNetwork = ProtectionEnvironmentStatus(
+            privateDnsActive = false,
+            privateDnsHostname = "dns.google",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+            ignoringBatteryOptimizations = true,
+        )
+        val monitor = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            elapsedRealtime = { 1_000L },
+            statusInspector = { badDnsUsableNetwork },
+        )
+
+        monitor.checkNow()
+        val snapshot = repo.getSnapshot()
+        assertFalse(snapshot.protectionEnabled)
+        assertEquals("dns", snapshot.dnsTamperFlag)
     }
 
     private class InMemoryAppPreferencesDao : AppPreferencesDao {

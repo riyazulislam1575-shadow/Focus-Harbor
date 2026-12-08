@@ -6,6 +6,14 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// The debug keystore is committed on purpose so every CI build shares one debug signature.
+// If the binary is missing (a workspace sync may drop binaries), rebuild it from the base64 copy.
+if (!file("debug.keystore").exists() && file("debug.keystore.b64").exists()) {
+    file("debug.keystore").writeBytes(
+        java.util.Base64.getDecoder().decode(file("debug.keystore.b64").readText().filterNot { it.isWhitespace() }),
+    )
+}
+
 android {
     namespace = "com.focusharbor"
     compileSdk = 36
