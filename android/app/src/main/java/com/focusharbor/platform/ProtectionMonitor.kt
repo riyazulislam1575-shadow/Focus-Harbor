@@ -9,6 +9,9 @@ import com.focusharbor.service.accessibility.FocusAccessibilityService
 import com.focusharbor.ui.setup.SetupFlowRules
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 enum class TamperCause(val flag: String) {
     DNS("dns"),
@@ -65,23 +69,36 @@ class ProtectionMonitor(
     private val serviceEverConnected = AtomicBoolean(false)
     private val graceScheduled = AtomicBoolean(false)
 
+    private var lastNetworkChangeAtMs: Long = 0L
+    private val networkSettleMs = 2_000L
+    private var networkSettleJob: Job? = null
+
     private val _environmentFlow = MutableStateFlow(statusInspector())
     val environmentFlow: StateFlow<ProtectionEnvironmentStatus> = _environmentFlow.asStateFlow()
 
     private val _tamperEvents = MutableSharedFlow<TamperCause>(extraBufferCapacity = 4)
     val tamperEvents: SharedFlow<TamperCause> = _tamperEvents.asSharedFlow()
 
+    private fun onNetworkChanged() {
+        lastNetworkChangeAtMs = elapsedRealtime()
+        networkSettleJob?.cancel()
+        networkSettleJob = scope.launch {
+            delay(networkSettleMs)
+            checkNow()
+        }
+    }
+
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            scope.launch { checkNow() }
+            onNetworkChanged()
         }
 
         override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
-            scope.launch { checkNow() }
+            onNetworkChanged()
         }
 
         override fun onLost(network: Network) {
-            scope.launch { checkNow() }
+            onNetworkChanged()
         }
     }
 
@@ -114,23 +131,22 @@ class ProtectionMonitor(
     }
 
     suspend fun checkNow(): ProtectionEnvironmentStatus = checkMutex.withLock {
-        val env = statusInspector()
+        val env = withContext(Dispatchers.IO) { statusInspector() }
         _environmentFlow.value = env
 
         val prefs = preferencesRepository.getSnapshot()
         if (prefs.protectionEnabled) {
-            val cause = detectTamperCause(env)
+            val settling = (elapsedRealtime() - lastNetworkChangeAtMs) < networkSettleMs
+            val ignoreDns = !env.hasActiveNetwork || settling
+            val cause = detectTamperCause(env, ignoreDns = ignoreDns)
             if (cause != null) {
-                if (cause == TamperCause.DNS && !env.hasActiveNetwork) {
-                    return@withLock env
-                }
                 if (cause == TamperCause.ACCESSIBILITY && env.accessibilityGranted && !serviceEverConnected.get()) {
                     val elapsed = elapsedRealtime() - startedAtMs
                     if (elapsed < accessibilityGraceMs) {
                         if (graceScheduled.compareAndSet(false, true)) {
                             val remaining = accessibilityGraceMs - elapsed
                             scope.launch {
-                                kotlinx.coroutines.delay(remaining)
+                                delay(remaining)
                                 graceScheduled.set(false)
                                 checkNow()
                             }
@@ -153,8 +169,8 @@ class ProtectionMonitor(
          * Matches `core.js` L312 priority:
          * `dns` -> `accessibility` -> `display`.
          */
-        fun detectTamperCause(env: ProtectionEnvironmentStatus): TamperCause? = when {
-            !env.isPrivateDnsValid -> TamperCause.DNS
+        fun detectTamperCause(env: ProtectionEnvironmentStatus, ignoreDns: Boolean = false): TamperCause? = when {
+            !ignoreDns && !env.isPrivateDnsValid -> TamperCause.DNS
             !env.isAccessibilityOperational -> TamperCause.ACCESSIBILITY
             !env.displayOverOtherAppsGranted -> TamperCause.DISPLAY
             else -> null
@@ -184,7 +200,8 @@ class ProtectionMonitor(
                     ),
                 )
             }
-            val cause = detectTamperCause(env)
+            val ignoreDns = !env.hasActiveNetwork
+            val cause = detectTamperCause(env, ignoreDns = ignoreDns)
             if (cause != null) {
                 val failingStep = SetupFlowRules.firstFailingVerificationStep(env)
                     ?: SetupFlowRules.STEP_PRIVATE_DNS

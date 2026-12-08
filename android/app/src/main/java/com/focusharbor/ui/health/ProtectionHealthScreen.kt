@@ -64,14 +64,16 @@ fun ProtectionHealthRouteScreen(
     val typography = FocusHarborTheme.typography
     val context = LocalContext.current
 
-    val dnsOk = environment.isPrivateDnsValid
+    val dnsOffline = !environment.hasActiveNetwork
+    val dnsOk = environment.isPrivateDnsValid || dnsOffline
+    val dnsFailing = !environment.isPrivateDnsValid && environment.hasActiveNetwork
     val accGate = AccessibilityBlockingGuard.classifyAccessibilityState(environment)
     val accOk = accGate == AccessibilityGateState.OPERATIONAL
     val overlayOk = environment.displayOverOtherAppsGranted
 
-    val failingCount = listOf(dnsOk, accOk, overlayOk).count { !it }
+    val failingCount = listOf(dnsFailing, !accOk, !overlayOk).count { it }
     val tier = when {
-        !dnsOk || !accOk -> HealthTier.ERROR
+        dnsFailing || !accOk -> HealthTier.ERROR
         !overlayOk -> HealthTier.NEEDS_ATTENTION
         else -> HealthTier.HEALTHY
     }
@@ -275,7 +277,9 @@ fun ProtectionHealthRouteScreen(
                     HealthDiagnosticRow(
                         iconKey = FocusHarborIcons.SETUP_DNS,
                         title = stringResource(R.string.setup_step_private_dns),
-                        subtitle = if (dnsOk) {
+                        subtitle = if (dnsOffline) {
+                            stringResource(R.string.prot_status_dns_offline)
+                        } else if (dnsOk) {
                             stringResource(R.string.prot_status_dns_ok)
                         } else {
                             val host = environment.privateDnsHostname
@@ -285,13 +289,27 @@ fun ProtectionHealthRouteScreen(
                                 stringResource(R.string.setup_dns_current_value, host)
                             }
                         },
-                        badgeLabel = if (dnsOk) {
+                        badgeLabel = if (dnsOffline) {
+                            stringResource(R.string.health_badge_inactive)
+                        } else if (dnsOk) {
                             stringResource(R.string.setup_badge_active)
                         } else {
                             stringResource(R.string.setup_badge_perm_required)
                         },
-                        badgeTint = if (dnsOk) colors.success else colors.warning,
-                        badgeIcon = if (dnsOk) FocusHarborIcons.ACTION_CHECK else FocusHarborIcons.STATE_WARNING,
+                        badgeTint = if (dnsOffline) {
+                            colors.secondaryText
+                        } else if (dnsOk) {
+                            colors.success
+                        } else {
+                            colors.warning
+                        },
+                        badgeIcon = if (dnsOffline) {
+                            null
+                        } else if (dnsOk) {
+                            FocusHarborIcons.ACTION_CHECK
+                        } else {
+                            FocusHarborIcons.STATE_WARNING
+                        },
                         onClick = { onOpenSetupStep(2) },
                     )
                     HorizontalDivider(color = colors.outline.copy(alpha = 0.55f))

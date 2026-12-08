@@ -5,6 +5,7 @@ import com.focusharbor.data.datastore.StartupPreferencesStore
 import com.focusharbor.data.db.dao.AppPreferencesDao
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.service.accessibility.FocusAccessibilityService
 import com.focusharbor.ui.setup.SetupFlowRules
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -244,6 +245,7 @@ class TamperDetectionTest {
             context = null,
             preferencesRepository = repo,
             scope = backgroundScope,
+            elapsedRealtime = { currentTime },
             statusInspector = { offlineBadDns },
         )
         monitor3.start()
@@ -256,12 +258,42 @@ class TamperDetectionTest {
             context = null,
             preferencesRepository = repo,
             scope = backgroundScope,
+            elapsedRealtime = { currentTime },
             statusInspector = { onlineBadDns },
         )
         monitor4.start()
         monitor4.checkNow()
         assertFalse(repo.getSnapshot().protectionEnabled)
         assertEquals("dns", repo.getSnapshot().dnsTamperFlag)
+
+        // (f) Service connected once, then not running -> flips immediately even inside grace
+        repo.updateProtectionState(enabled = true, tamperFlag = null)
+        currentTime = 10_000L
+        val monitor5 = ProtectionMonitor(
+            context = null,
+            preferencesRepository = repo,
+            scope = backgroundScope,
+            accessibilityGraceMs = 5_000L,
+            elapsedRealtime = { currentTime },
+            statusInspector = { healthyEnv },
+        )
+        monitor5.start()
+        FocusAccessibilityService.setConnectedForTest(true)
+        testScheduler.advanceUntilIdle()
+        FocusAccessibilityService.setConnectedForTest(false)
+        testScheduler.advanceUntilIdle()
+        monitor5.checkNow()
+        assertFalse(repo.getSnapshot().protectionEnabled)
+        assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
+        FocusAccessibilityService.setConnectedForTest(false)
+    }
+
+    @Test
+    fun isUsableNetworkValidationAndNetworkSettling() {
+        assertTrue(ProtectionStatusChecker.isUsableNetwork(present = true, validated = true))
+        assertFalse(ProtectionStatusChecker.isUsableNetwork(present = true, validated = false))
+        assertFalse(ProtectionStatusChecker.isUsableNetwork(present = false, validated = true))
+        assertFalse(ProtectionStatusChecker.isUsableNetwork(present = false, validated = false))
     }
 
     private class InMemoryAppPreferencesDao : AppPreferencesDao {

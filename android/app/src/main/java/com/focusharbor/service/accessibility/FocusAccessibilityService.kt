@@ -96,5 +96,9 @@ class FocusAccessibilityService : AccessibilityService() {
     companion object {
         private val _isConnected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
+
+        fun setConnectedForTest(connected: Boolean) {
+            _isConnected.value = connected
+        }
     }
 }

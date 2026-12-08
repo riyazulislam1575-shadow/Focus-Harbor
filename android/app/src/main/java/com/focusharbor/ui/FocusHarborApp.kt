@@ -261,6 +261,10 @@ fun FocusHarborApp(
                 navController = navController,
                 startDestination = FocusHarborTab.HOME.route,
                 modifier = Modifier.fillMaxSize(),
+                enterTransition = { fadeIn(androidx.compose.animation.core.tween(180)) },
+                exitTransition = { fadeOut(androidx.compose.animation.core.tween(120)) },
+                popEnterTransition = { fadeIn(androidx.compose.animation.core.tween(180)) },
+                popExitTransition = { fadeOut(androidx.compose.animation.core.tween(120)) },
             ) {
                 composable(FocusHarborRoutes.ROUTE_SETUP) {
                     val setupViewModel: SetupViewModel = viewModel(

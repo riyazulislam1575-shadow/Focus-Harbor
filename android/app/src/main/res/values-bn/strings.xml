@@ -183,4 +183,18 @@
     <string name="setup_restricted_hint_title">টগল ধূসর? \"Controlled by restricted setting\" লেখা আছে?</string>
     <string name="setup_restricted_hint_body">ফাইল থেকে ইনস্টল করা অ্যাপের এই পারমিশন Android আটকে রাখে। একবার অনুমতি দিন: App info → ⋮ (উপরে ডানে) → Allow restricted settings, তারপর ফিরে এসে টগল চালু করুন।</string>
     <string name="setup_restricted_hint_action">App info খুলুন</string>
+
+    <!-- Setup Step 4 Accessibility repair card (Task 1.8b, D-120) -->
+    <string name="access_repair_card_title">Accessibility সার্ভিস বন্ধ হয়ে গেছে</string>
+    <string name="access_repair_card_body">সিস্টেম সেটিংসে টগল চালু আছে, কিন্তু Android বা ফোনের ব্যাটারি নীতি সার্ভিসটি থামিয়ে দিয়েছে। পুনরায় চালু করতে নিচের ধাপগুলো অনুসরণ করুন:</string>
+    <string name="access_repair_step1_label">১. টগলটি একবার বন্ধ করে আবার চালু করুন</string>
+    <string name="access_repair_step1_sub">Accessibility সেটিংসে Focus Harbor বন্ধ করে আবার চালু করুন যাতে Android সার্ভিসটি নতুন করে চালু করে।</string>
+    <string name="access_repair_step1_btn">Accessibility খুলুন</string>
+    <string name="access_repair_step2_label">২. ব্যাকগ্রাউন্ডে চলার অনুমতি দিন</string>
+    <string name="access_repair_step2_sub">%1$s-এ অতিরিক্ত ব্যাটারি সাশ্রয় নীতি সার্ভিস বন্ধ করে দিতে পারে। ব্যাকগ্রাউন্ডে চলা ও অটোস্টার্ট চালু করুন।</string>
+    <string name="access_repair_step2_btn">ব্যাকগ্রাউন্ড সেটিংস খুলুন</string>
+    <string name="access_repair_step3_label">৩. অবস্থা পুনরায় যাচাই করুন</string>
+    <string name="access_repair_step3_btn">পুনরায় যাচাই</string>
+    <string name="access_repair_running">Accessibility সার্ভিস এখন চালু আছে।</string>
+    <string name="prot_status_dns_offline">DNS অফলাইন</string>
 </resources>

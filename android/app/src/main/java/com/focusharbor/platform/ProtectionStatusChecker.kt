@@ -19,6 +19,7 @@ data class ProtectionEnvironmentStatus(
     val privateDnsActive: Boolean,
     val privateDnsHostname: String?,
     val hasActiveNetwork: Boolean,
+    val networkPresent: Boolean = false,
     val displayOverOtherAppsGranted: Boolean,
     val accessibilityGranted: Boolean,
     val accessibilityRunning: Boolean,
@@ -46,14 +47,21 @@ data class ProtectionEnvironmentStatus(
  */
 object ProtectionStatusChecker {
 
+    fun isUsableNetwork(present: Boolean, validated: Boolean): Boolean = present && validated
+
     fun inspect(context: Context): ProtectionEnvironmentStatus {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val activeNetwork = connectivityManager?.activeNetwork
+        val capabilities = activeNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
         val linkProperties = activeNetwork?.let { connectivityManager.getLinkProperties(it) }
 
         val privateDnsActive = linkProperties?.isPrivateDnsActive == true
         val privateDnsHostname = linkProperties?.privateDnsServerName
+
+        val present = activeNetwork != null
+        val validated = capabilities?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        val hasActiveNetwork = isUsableNetwork(present, validated)
 
         val displayOverApps = Settings.canDrawOverlays(context)
         val accessibilityGranted = isAccessibilityServiceEnabled(context)
@@ -66,7 +74,8 @@ object ProtectionStatusChecker {
         return ProtectionEnvironmentStatus(
             privateDnsActive = privateDnsActive,
             privateDnsHostname = privateDnsHostname,
-            hasActiveNetwork = activeNetwork != null,
+            hasActiveNetwork = hasActiveNetwork,
+            networkPresent = present,
             displayOverOtherAppsGranted = displayOverApps,
             accessibilityGranted = accessibilityGranted,
             accessibilityRunning = accessibilityRunning,
@@ -186,6 +195,42 @@ object ProtectionStatusChecker {
         Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS,
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
     )
+
+    data class ComponentIntentSpec(
+        val packageName: String,
+        val className: String,
+    )
+
+    fun oemBackgroundComponents(family: OemFamily): List<ComponentIntentSpec> = when (family) {
+        OemFamily.HONOR -> listOf(
+            ComponentIntentSpec("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"),
+            ComponentIntentSpec("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+            ComponentIntentSpec("com.hihonor.systemmanager", "com.hihonor.systemmanager.appcontrol.activity.StartupAppControlActivity"),
+        )
+        OemFamily.XIAOMI -> listOf(
+            ComponentIntentSpec("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        )
+        OemFamily.OPPO, OemFamily.ONEPLUS -> listOf(
+            ComponentIntentSpec("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+            ComponentIntentSpec("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+            ComponentIntentSpec("com.oplus.safecenter", "com.oplus.safecenter.startupapp.StartupAppListActivity"),
+        )
+        OemFamily.VIVO -> listOf(
+            ComponentIntentSpec("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
+            ComponentIntentSpec("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+        )
+        OemFamily.SAMSUNG -> listOf(
+            ComponentIntentSpec("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+        )
+        OemFamily.GENERIC -> emptyList()
+    }
+
+    fun openOemBackgroundSettings(context: Context, family: OemFamily) {
+        val candidates = oemBackgroundComponents(family).map {
+            componentIntent(it.packageName, it.className)
+        } + appDetailsIntent(context)
+        launchFirstResolvable(context, candidates)
+    }
 
     data class AppInfoIntentSpec(
         val action: String,

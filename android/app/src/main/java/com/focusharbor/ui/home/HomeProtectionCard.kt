@@ -184,7 +184,7 @@ private fun HomeProtectionCard(
             )
 
             SingleLineStatusRow(
-                dnsOk = dnsOk,
+                environment = environment,
                 permsOk = permsOk,
                 onClickDns = onClickDnsStatus,
                 onClickPermissions = onClickPermissionsStatus,
@@ -237,18 +237,32 @@ private fun ProtectionCapsuleToggle(
 
 @Composable
 private fun SingleLineStatusRow(
-    dnsOk: Boolean,
+    environment: ProtectionEnvironmentStatus,
     permsOk: Boolean,
     onClickDns: () -> Unit,
     onClickPermissions: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
     val typography = FocusHarborTheme.typography
-    val dnsLabel = if (dnsOk) {
-        stringResource(R.string.prot_status_dns_ok)
-    } else {
-        stringResource(R.string.prot_status_dns_bad)
+    val dnsOffline = !environment.hasActiveNetwork
+    val dnsOk = environment.isPrivateDnsValid
+
+    val dnsLabel = when {
+        dnsOffline -> stringResource(R.string.prot_status_dns_offline)
+        dnsOk -> stringResource(R.string.prot_status_dns_ok)
+        else -> stringResource(R.string.prot_status_dns_bad)
     }
+    val dnsColor = when {
+        dnsOffline -> colors.secondaryText
+        dnsOk -> colors.success
+        else -> colors.warning
+    }
+    val dnsIcon = when {
+        dnsOffline -> FocusHarborIcons.STATUS_DNS_LOCK
+        dnsOk -> FocusHarborIcons.STATUS_DNS_LOCK
+        else -> FocusHarborIcons.STATE_WARNING
+    }
+
     val permLabel = if (permsOk) {
         stringResource(R.string.prot_status_perm_ok)
     } else {
@@ -284,15 +298,15 @@ private fun SingleLineStatusRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FocusHarborIcon(
-                    key = if (dnsOk) FocusHarborIcons.STATUS_DNS_LOCK else FocusHarborIcons.STATE_WARNING,
+                    key = dnsIcon,
                     contentDescription = null,
                     size = 14.dp,
-                    tint = if (dnsOk) colors.success else colors.warning,
+                    tint = dnsColor,
                 )
                 Text(
                     text = dnsLabel,
                     style = itemStyle,
-                    color = if (dnsOk) colors.success else colors.warning,
+                    color = dnsColor,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,

@@ -183,4 +183,18 @@
     <string name="setup_restricted_hint_title">Toggle greyed out? \"Controlled by restricted setting\"</string>
     <string name="setup_restricted_hint_body">Android blocks these permissions for apps installed from a file. Allow them once: App info → ⋮ (top right) → Allow restricted settings, then come back and switch the toggle on.</string>
     <string name="setup_restricted_hint_action">Open App info</string>
+
+    <!-- Setup Step 4 Accessibility repair card (Task 1.8b, D-120) -->
+    <string name="access_repair_card_title">Accessibility service stopped</string>
+    <string name="access_repair_card_body">The toggle is on in system settings, but Android or your phone\'s battery policy stopped the background process. Follow these steps to restart it:</string>
+    <string name="access_repair_step1_label">1. Turn toggle off then on</string>
+    <string name="access_repair_step1_sub">In Accessibility settings, switch Focus Harbor off and back on to force Android to restart the service.</string>
+    <string name="access_repair_step1_btn">Open Accessibility</string>
+    <string name="access_repair_step2_label">2. Allow background activity</string>
+    <string name="access_repair_step2_sub">On %1$s, aggressive battery management can stop background services. Allow background activity and autostart.</string>
+    <string name="access_repair_step2_btn">Open background settings</string>
+    <string name="access_repair_step3_label">3. Re-check status</string>
+    <string name="access_repair_step3_btn">Re-check</string>
+    <string name="access_repair_running">Accessibility service is now running.</string>
+    <string name="prot_status_dns_offline">DNS offline</string>
 </resources>

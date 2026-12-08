@@ -88,6 +88,9 @@ object SetupFlowRules {
         !environment.isAccessibilityOperational -> STEP_ACCESSIBILITY
         else -> null
     }
+    fun shouldShowAccessibilityRepairCard(environment: ProtectionEnvironmentStatus): Boolean =
+        environment.accessibilityGranted && !environment.accessibilityRunning
+
     /**
      * D-116 (`02_AppFlow.md` §1): shows the sideloaded-install "Allow restricted settings" hint
      * only on Display-over and Accessibility steps, only after returning from that step's system
@@ -178,10 +181,14 @@ class SetupViewModel(
     }
 
     fun refreshEnvironment(context: Context) {
-        oemGuideFlow.value = OemBatteryGuide.detectCurrentDevice()
-        val env = ProtectionStatusChecker.inspect(context.applicationContext)
-        environmentFlow.value = env
-        onReturnedFromSettings(env)
+        viewModelScope.launch {
+            oemGuideFlow.value = OemBatteryGuide.detectCurrentDevice()
+            val env = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                ProtectionStatusChecker.inspect(context.applicationContext)
+            }
+            environmentFlow.value = env
+            onReturnedFromSettings(env)
+        }
     }
 
     fun onOpenStepSettings(step: Int) {

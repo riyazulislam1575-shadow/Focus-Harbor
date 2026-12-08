@@ -33,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.focusharbor.R
 import com.focusharbor.data.repository.PrototypeDefaults
 import com.focusharbor.platform.OemFamily
+import com.focusharbor.platform.OemGuideSpec
 import com.focusharbor.platform.ProtectionStatusChecker
 import com.focusharbor.ui.theme.FocusHarborIcon
 import com.focusharbor.ui.theme.FocusHarborIcons
@@ -157,6 +161,12 @@ fun SetupScreen(
                     },
                     onOpenAppInfo = {
                         ProtectionStatusChecker.openAppInfoSettings(context)
+                    },
+                    onOpenOemBackground = {
+                        ProtectionStatusChecker.openOemBackgroundSettings(context, state.oemGuide.family)
+                    },
+                    onRecheck = {
+                        viewModel.refreshEnvironment(context)
                     },
                     onBack = viewModel::goBackStep,
                     onNext = { viewModel.goToNextStep(context) },
@@ -646,6 +656,8 @@ private fun AccessibilityStepContent(
     state: SetupUiState,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAppInfo: () -> Unit,
+    onOpenOemBackground: () -> Unit,
+    onRecheck: () -> Unit,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
@@ -653,6 +665,48 @@ private fun AccessibilityStepContent(
     val granted = state.environment.accessibilityGranted
     val operational = state.environment.isAccessibilityOperational
     val showRestrictedHint = state.shouldShowRestrictedHintFor(SetupFlowRules.STEP_ACCESSIBILITY)
+    val showRepairCard = SetupFlowRules.shouldShowAccessibilityRepairCard(state.environment)
+
+    var wasRepairCardShown by rememberSaveable { mutableStateOf(false) }
+    if (showRepairCard) {
+        wasRepairCardShown = true
+    }
+
+    if (showRepairCard) {
+        AccessibilityRepairCard(
+            oemGuide = state.oemGuide,
+            onOpenAccessibility = onOpenAccessibilitySettings,
+            onOpenOemBackground = onOpenOemBackground,
+            onRecheck = onRecheck,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+    } else if (wasRepairCardShown && operational) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(FocusHarborTheme.metrics.cardCornerRadius),
+            color = colors.success.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+            border = BorderStroke(1.dp, colors.success.copy(alpha = 0.55f)),
+        ) {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FocusHarborIcon(
+                    key = FocusHarborIcons.ACTION_CHECK,
+                    contentDescription = null,
+                    size = 16.dp,
+                    tint = colors.success,
+                )
+                Text(
+                    text = stringResource(R.string.access_repair_running),
+                    style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                    color = colors.success,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+    }
 
     Text(
         text = stringResource(R.string.setup_step_accessibility),
@@ -737,6 +791,136 @@ private fun AccessibilityStepContent(
         onNext = onNext,
     )
     SetupStepsFooter()
+}
+
+@Composable
+private fun AccessibilityRepairCard(
+    oemGuide: OemGuideSpec,
+    onOpenAccessibility: () -> Unit,
+    onOpenOemBackground: () -> Unit,
+    onRecheck: () -> Unit,
+) {
+    val colors = FocusHarborTheme.colors
+    val shape = RoundedCornerShape(FocusHarborTheme.metrics.cardCornerRadius)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = colors.warning.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+        border = BorderStroke(1.dp, colors.warning.copy(alpha = 0.55f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FocusHarborIcon(
+                    key = FocusHarborIcons.STATE_WARNING,
+                    contentDescription = null,
+                    size = 18.dp,
+                    tint = colors.warning,
+                )
+                Text(
+                    text = stringResource(R.string.access_repair_card_title),
+                    style = FocusHarborTheme.typography.sm.copy(fontWeight = FontWeight.Bold),
+                    color = colors.primaryText,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                text = stringResource(R.string.access_repair_card_body),
+                style = FocusHarborTheme.typography.xs,
+                color = colors.secondaryText,
+            )
+
+            // Step 1: Open Accessibility
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = stringResource(R.string.access_repair_step1_label),
+                    style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                    color = colors.primaryText,
+                )
+                Text(
+                    text = stringResource(R.string.access_repair_step1_sub),
+                    style = FocusHarborTheme.typography.xs,
+                    color = colors.secondaryText,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                OutlinedButton(
+                    onClick = onOpenAccessibility,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, colors.outline),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.access_repair_step1_btn),
+                        style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                        color = colors.primaryText,
+                    )
+                }
+            }
+
+            // Step 2: OEM Background (if not generic)
+            if (oemGuide.family != OemFamily.GENERIC) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = stringResource(R.string.access_repair_step2_label),
+                        style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                        color = colors.primaryText,
+                    )
+                    Text(
+                        text = stringResource(R.string.access_repair_step2_sub, oemGuide.badgeLabel),
+                        style = FocusHarborTheme.typography.xs,
+                        color = colors.secondaryText,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    OutlinedButton(
+                        onClick = onOpenOemBackground,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, colors.outline),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.access_repair_step2_btn),
+                            style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                            color = colors.primaryText,
+                        )
+                    }
+                }
+            }
+
+            // Step 3: Re-check
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = stringResource(R.string.access_repair_step3_label),
+                    style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                    color = colors.primaryText,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                OutlinedButton(
+                    onClick = onRecheck,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, colors.outline),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    FocusHarborIcon(
+                        key = FocusHarborIcons.ACTION_RECHECK,
+                        contentDescription = null,
+                        size = 14.dp,
+                        tint = colors.forestText,
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.access_repair_step3_btn),
+                        style = FocusHarborTheme.typography.xs.copy(fontWeight = FontWeight.Bold),
+                        color = colors.primaryText,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
