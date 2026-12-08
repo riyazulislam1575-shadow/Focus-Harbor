@@ -7,8 +7,10 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.focusharbor.FocusHarborApplication
 import com.focusharbor.data.db.entity.AppPreferencesEntity
+import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.BlockingGateDecision
+import com.focusharbor.platform.ProtectionEnvironmentStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,7 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Accessibility service backbone with Task 1.8 fail-safe enforcement and Task 2.1 surface detection:
+ * Accessibility service backbone with Task 1.8 fail-safe enforcement, Task 2.1 surface detection,
+ * and Task 2.4 App Blocker foreground policy evaluation:
  * - Tracks live bind/connection state (`isConnected`) for `ProtectionStatusChecker` and `ProtectionMonitor`.
  * - Before evaluating any blocker trigger, consults [AccessibilityBlockingGuard];
  *   if Accessibility permission is revoked or the service was stopped, blocking strictly no-ops.
@@ -66,22 +69,47 @@ class FocusAccessibilityService : AccessibilityService() {
         val targetPackage = event.packageName?.toString() ?: return
         if (targetPackage == packageName) return
 
-        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            targetPackage != SYSTEM_UI_PACKAGE &&
-            targetPackage != lastForegroundPackage
-        ) {
+        val isForegroundTransition =
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                targetPackage != SYSTEM_UI_PACKAGE &&
+                targetPackage != lastForegroundPackage
+
+        if (isForegroundTransition) {
             lastForegroundPackage = targetPackage
             lastLoggedKey = null
-        }
-
-        if (!AccessibilitySurfaceDetector.isCandidatePackage(targetPackage)) {
-            return
         }
 
         val app = applicationContext as? FocusHarborApplication ?: return
         val env = app.protectionMonitor.environmentFlow.value
         val prefs = latestPreferences ?: return
 
+        if (AccessibilitySurfaceDetector.isCandidatePackage(targetPackage)) {
+            inspectReelsAndShortsSurface(
+                event = event,
+                targetPackage = targetPackage,
+                app = app,
+                env = env,
+                prefs = prefs,
+            )
+        }
+
+        if (isForegroundTransition && targetPackage !in AccessibilitySurfaceDetector.TIKTOK_PACKAGES) {
+            evaluateAppBlockerOnTransition(
+                app = app,
+                targetPackage = targetPackage,
+                protectionEnabled = prefs.protectionEnabled,
+                env = env,
+            )
+        }
+    }
+
+    private fun inspectReelsAndShortsSurface(
+        event: AccessibilityEvent,
+        targetPackage: String,
+        app: FocusHarborApplication,
+        env: ProtectionEnvironmentStatus,
+        prefs: AppPreferencesEntity,
+    ) {
         val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
             protectionEnabled = prefs.protectionEnabled,
             env = env,
@@ -163,6 +191,45 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun evaluateAppBlockerOnTransition(
+        app: FocusHarborApplication,
+        targetPackage: String,
+        protectionEnabled: Boolean,
+        env: ProtectionEnvironmentStatus,
+    ) {
+        val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
+            protectionEnabled = protectionEnabled,
+            env = env,
+            isPaused = false,
+            packageName = targetPackage,
+            systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
+        )
+        if (gate !is BlockingGateDecision.Enforce) {
+            return
+        }
+
+        serviceScope?.launch {
+            val rule = app.appBlockRulesRepository.getRule(targetPackage)
+            val usedMinutes = if (rule?.blockMode == AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT) {
+                app.dailyUsageMeter.usedMinutesToday(targetPackage)
+            } else {
+                0
+            }
+            val decision = AppBlockPolicy.evaluate(
+                rule = rule,
+                usedMinutesToday = usedMinutes,
+                tempUnlocked = false, // TODO(Task 2.7/2.8): Wire live Temporary Unlock bypass state.
+            )
+            if (decision !is AppBlockDecision.None || (rule != null && rule.blockMode != AppBlockRulesRepository.BLOCK_MODE_NONE)) {
+                Log.d(
+                    APP_BLOCK_TAG,
+                    "pkg=$targetPackage mode=${rule?.blockMode} usedMin=$usedMinutes decision=$decision",
+                )
+            }
+            // TODO(Task 2.10): Launch warning banner / block card when decision is Warning or Blocked.
+        }
+    }
+
     override fun onInterrupt() {
     }
 
@@ -190,6 +257,7 @@ class FocusAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "FocusSurfaceDetect"
+        private const val APP_BLOCK_TAG = "FocusAppBlock"
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
         private const val CONTENT_EVENT_THROTTLE_MS = 250L
 

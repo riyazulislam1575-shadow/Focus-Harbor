@@ -1,10 +1,15 @@
 package com.focusharbor
 
 import android.app.Application
+import android.content.Context
 import com.focusharbor.data.datastore.FocusHarborPreferencesDataStore
 import com.focusharbor.data.db.FocusHarborDatabase
+import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.platform.DailyUsageMeter
+import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionMonitor
+import com.focusharbor.platform.UsageStatsMeter
 import com.focusharbor.service.accessibility.AttemptCounter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +37,20 @@ class FocusHarborApplication : Application() {
         )
     }
 
+    val appBlockRulesRepository: AppBlockRulesRepository by lazy {
+        val seedPrefs = getSharedPreferences("focus_harbor_app_blocker_seed", Context.MODE_PRIVATE)
+        AppBlockRulesRepository(
+            dao = database.trackedAppDao(),
+            ownPackageName = packageName,
+            hasSeededDefaultWhitelist = { seedPrefs.getBoolean("default_whitelist_seeded", false) },
+            markDefaultWhitelistSeeded = { seedPrefs.edit().putBoolean("default_whitelist_seeded", true).apply() },
+        )
+    }
+
+    val dailyUsageMeter: DailyUsageMeter by lazy {
+        UsageStatsMeter(context = this)
+    }
+
     val attemptCounter: AttemptCounter by lazy {
         AttemptCounter(blockedAttemptLogDao = database.blockedAttemptLogDao())
     }
@@ -50,6 +69,9 @@ class FocusHarborApplication : Application() {
         // or dnsTamperFlag state, then start live tamper monitoring.
         applicationScope.launch {
             appPreferencesRepository.ensureDefaultRow()
+            val installedSnapshot = InstalledAppsResolver.loadSnapshot(this@FocusHarborApplication)
+            appBlockRulesRepository.syncSystemApps(installedSnapshot.systemApps)
+            appBlockRulesRepository.seedDefaultWhitelistIfInstalled(installedSnapshot.allInstalledLabels)
             protectionMonitor.start()
         }
         applicationScope.launch {

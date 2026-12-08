@@ -9,6 +9,7 @@ import com.focusharbor.data.db.dao.AppPreferencesDao
 import com.focusharbor.data.db.dao.BlockedAttemptLogDao
 import com.focusharbor.data.db.dao.ScheduleDao
 import com.focusharbor.data.db.dao.SoundAssetDao
+import com.focusharbor.data.db.dao.TrackedAppDao
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.db.entity.BlockedAttemptLogEntity
 import com.focusharbor.data.db.entity.BlockedWebsiteEntity
@@ -64,6 +65,7 @@ abstract class FocusHarborDatabase : RoomDatabase() {
     abstract fun blockedAttemptLogDao(): BlockedAttemptLogDao
     abstract fun scheduleDao(): ScheduleDao
     abstract fun soundAssetDao(): SoundAssetDao
+    abstract fun trackedAppDao(): TrackedAppDao
 
     companion object {
         const val DATABASE_NAME = "focus_harbor.db"
