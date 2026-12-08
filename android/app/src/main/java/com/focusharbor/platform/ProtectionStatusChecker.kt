@@ -25,9 +25,26 @@ data class ProtectionEnvironmentStatus(
     val accessibilityRunning: Boolean,
     val ignoringBatteryOptimizations: Boolean,
     val usageAccessGranted: Boolean = false,
+    val dnsSettingIntact: Boolean = ProtectionStatusChecker.isExpectedAdGuardDns(
+        privateDnsActive,
+        privateDnsHostname,
+    ),
 ) {
+    enum class DnsStatus {
+        ACTIVE,
+        NOT_CHECKED,
+        NOT_SET,
+    }
+
     val isPrivateDnsValid: Boolean
         get() = ProtectionStatusChecker.isExpectedAdGuardDns(privateDnsActive, privateDnsHostname)
+
+    val dnsStatus: DnsStatus
+        get() = when {
+            !hasActiveNetwork || (dnsSettingIntact && !isPrivateDnsValid) -> DnsStatus.NOT_CHECKED
+            !dnsSettingIntact -> DnsStatus.NOT_SET
+            else -> DnsStatus.ACTIVE
+        }
 
     val isAccessibilityOperational: Boolean
         get() = accessibilityGranted && accessibilityRunning
@@ -70,6 +87,12 @@ object ProtectionStatusChecker {
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val ignoringBattery = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
         val usageAccess = isUsageAccessGranted(context)
+        val dnsValidated = isExpectedAdGuardDns(privateDnsActive, privateDnsHostname)
+        val dnsSettingIntact = runCatching {
+            val mode = Settings.Global.getString(context.contentResolver, "private_dns_mode")
+            val specifier = Settings.Global.getString(context.contentResolver, "private_dns_specifier")
+            isDnsSettingIntact(mode, specifier, dnsValidated)
+        }.getOrDefault(dnsValidated)
 
         return ProtectionEnvironmentStatus(
             privateDnsActive = privateDnsActive,
@@ -81,7 +104,18 @@ object ProtectionStatusChecker {
             accessibilityRunning = accessibilityRunning,
             ignoringBatteryOptimizations = ignoringBattery,
             usageAccessGranted = usageAccess,
+            dnsSettingIntact = dnsSettingIntact,
         )
+    }
+
+    fun isDnsSettingIntact(
+        mode: String?,
+        specifier: String?,
+        validated: Boolean,
+    ): Boolean = when (mode) {
+        "hostname" -> specifier?.trim().equals(PrototypeDefaults.REQUIRED_PRIVATE_DNS_HOST, ignoreCase = true)
+        null -> validated
+        else -> false
     }
 
     fun isExpectedAdGuardDns(

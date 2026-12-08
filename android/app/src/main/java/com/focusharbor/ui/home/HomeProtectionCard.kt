@@ -114,7 +114,6 @@ private fun HomeProtectionCard(
         label = "prot_badge_fg",
     )
 
-    val dnsOk = environment.isPrivateDnsValid
     val permsOk = environment.isAccessibilityOperational && environment.displayOverOtherAppsGranted
 
     Surface(
@@ -244,23 +243,20 @@ private fun SingleLineStatusRow(
 ) {
     val colors = FocusHarborTheme.colors
     val typography = FocusHarborTheme.typography
-    val dnsOffline = !environment.hasActiveNetwork
-    val dnsOk = environment.isPrivateDnsValid
-
-    val dnsLabel = when {
-        dnsOffline -> stringResource(R.string.prot_status_dns_offline)
-        dnsOk -> stringResource(R.string.prot_status_dns_ok)
-        else -> stringResource(R.string.prot_status_dns_bad)
+    val dnsLabel = when (environment.dnsStatus) {
+        ProtectionEnvironmentStatus.DnsStatus.ACTIVE -> stringResource(R.string.prot_status_dns_ok)
+        ProtectionEnvironmentStatus.DnsStatus.NOT_SET -> stringResource(R.string.prot_status_dns_bad)
+        ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED -> stringResource(R.string.prot_status_dns_offline)
     }
-    val dnsColor = when {
-        dnsOffline -> colors.secondaryText
-        dnsOk -> colors.success
-        else -> colors.warning
+    val dnsColor = when (environment.dnsStatus) {
+        ProtectionEnvironmentStatus.DnsStatus.ACTIVE -> colors.success
+        ProtectionEnvironmentStatus.DnsStatus.NOT_SET -> colors.warning
+        ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED -> colors.secondaryText
     }
-    val dnsIcon = when {
-        dnsOffline -> FocusHarborIcons.STATUS_DNS_LOCK
-        dnsOk -> FocusHarborIcons.STATUS_DNS_LOCK
-        else -> FocusHarborIcons.STATE_WARNING
+    val dnsIcon = when (environment.dnsStatus) {
+        ProtectionEnvironmentStatus.DnsStatus.ACTIVE -> FocusHarborIcons.STATUS_DNS_LOCK
+        ProtectionEnvironmentStatus.DnsStatus.NOT_SET -> FocusHarborIcons.STATE_WARNING
+        ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED -> FocusHarborIcons.STATUS_DNS_LOCK
     }
 
     val permLabel = if (permsOk) {

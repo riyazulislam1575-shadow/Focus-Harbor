@@ -171,7 +171,7 @@ class ProtectionMonitor(
          * `dns` -> `accessibility` -> `display`.
          */
         fun detectTamperCause(env: ProtectionEnvironmentStatus, ignoreDns: Boolean = false): TamperCause? = when {
-            !ignoreDns && !env.isPrivateDnsValid -> TamperCause.DNS
+            !ignoreDns && !env.dnsSettingIntact -> TamperCause.DNS
             !env.isAccessibilityOperational -> TamperCause.ACCESSIBILITY
             !env.displayOverOtherAppsGranted -> TamperCause.DISPLAY
             else -> null

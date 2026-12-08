@@ -64,9 +64,8 @@ fun ProtectionHealthRouteScreen(
     val typography = FocusHarborTheme.typography
     val context = LocalContext.current
 
-    val dnsOffline = !environment.hasActiveNetwork
-    val dnsOk = environment.isPrivateDnsValid || dnsOffline
-    val dnsFailing = !environment.isPrivateDnsValid && environment.hasActiveNetwork
+    val dnsStatus = environment.dnsStatus
+    val dnsFailing = dnsStatus == ProtectionEnvironmentStatus.DnsStatus.NOT_SET
     val accGate = AccessibilityBlockingGuard.classifyAccessibilityState(environment)
     val accOk = accGate == AccessibilityGateState.OPERATIONAL
     val overlayOk = environment.displayOverOtherAppsGranted
@@ -277,38 +276,37 @@ fun ProtectionHealthRouteScreen(
                     HealthDiagnosticRow(
                         iconKey = FocusHarborIcons.SETUP_DNS,
                         title = stringResource(R.string.setup_step_private_dns),
-                        subtitle = if (dnsOffline) {
-                            stringResource(R.string.prot_status_dns_offline)
-                        } else if (dnsOk) {
-                            stringResource(R.string.prot_status_dns_ok)
-                        } else {
-                            val host = environment.privateDnsHostname
-                            if (host.isNullOrBlank()) {
-                                stringResource(R.string.setup_dns_current_auto)
-                            } else {
-                                stringResource(R.string.setup_dns_current_value, host)
+                        subtitle = when (dnsStatus) {
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED ->
+                                stringResource(R.string.prot_status_dns_offline)
+                            ProtectionEnvironmentStatus.DnsStatus.ACTIVE ->
+                                stringResource(R.string.prot_status_dns_ok)
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_SET -> {
+                                val host = environment.privateDnsHostname
+                                if (host.isNullOrBlank()) {
+                                    stringResource(R.string.setup_dns_current_auto)
+                                } else {
+                                    stringResource(R.string.setup_dns_current_value, host)
+                                }
                             }
                         },
-                        badgeLabel = if (dnsOffline) {
-                            stringResource(R.string.health_badge_inactive)
-                        } else if (dnsOk) {
-                            stringResource(R.string.setup_badge_active)
-                        } else {
-                            stringResource(R.string.setup_badge_perm_required)
+                        badgeLabel = when (dnsStatus) {
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED ->
+                                stringResource(R.string.health_badge_inactive)
+                            ProtectionEnvironmentStatus.DnsStatus.ACTIVE ->
+                                stringResource(R.string.setup_badge_active)
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_SET ->
+                                stringResource(R.string.setup_badge_perm_required)
                         },
-                        badgeTint = if (dnsOffline) {
-                            colors.secondaryText
-                        } else if (dnsOk) {
-                            colors.success
-                        } else {
-                            colors.warning
+                        badgeTint = when (dnsStatus) {
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED -> colors.secondaryText
+                            ProtectionEnvironmentStatus.DnsStatus.ACTIVE -> colors.success
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_SET -> colors.warning
                         },
-                        badgeIcon = if (dnsOffline) {
-                            null
-                        } else if (dnsOk) {
-                            FocusHarborIcons.ACTION_CHECK
-                        } else {
-                            FocusHarborIcons.STATE_WARNING
+                        badgeIcon = when (dnsStatus) {
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED -> null
+                            ProtectionEnvironmentStatus.DnsStatus.ACTIVE -> FocusHarborIcons.ACTION_CHECK
+                            ProtectionEnvironmentStatus.DnsStatus.NOT_SET -> FocusHarborIcons.STATE_WARNING
                         },
                         onClick = { onOpenSetupStep(2) },
                     )

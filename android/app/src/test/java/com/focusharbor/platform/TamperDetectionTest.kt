@@ -37,6 +37,7 @@ class TamperDetectionTest {
         val accAndDisplayBad = allBad.copy(
             privateDnsActive = true,
             privateDnsHostname = "family.adguard-dns.com",
+            dnsSettingIntact = true,
         )
         assertEquals(TamperCause.ACCESSIBILITY, ProtectionMonitor.detectTamperCause(accAndDisplayBad))
 
@@ -76,7 +77,10 @@ class TamperDetectionTest {
             protectionEnabled = false,
             setupCompleted = true,
             setupStep = 7,
-            env = healthy.copy(privateDnsHostname = "dns.google"),
+            env = healthy.copy(
+                privateDnsHostname = "dns.google",
+                dnsSettingIntact = false,
+            ),
         )
         assertEquals(
             ProtectionToggleAction.OpenSetupAtStep(
@@ -157,7 +161,10 @@ class TamperDetectionTest {
         assertNull(repo.getSnapshot().dnsTamperFlag)
 
         // User changes Private DNS -> immediately flips Protection OFF and persists tamper = "dns"
-        currentEnv = currentEnv.copy(privateDnsHostname = "one.one.one.one")
+        currentEnv = currentEnv.copy(
+            privateDnsHostname = "one.one.one.one",
+            dnsSettingIntact = false,
+        )
         val firstTamperEvent = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
             monitor.tamperEvents.first()
         }
@@ -168,7 +175,10 @@ class TamperDetectionTest {
         assertEquals(TamperCause.DNS, firstTamperEvent.await())
 
         // User restores Private DNS outside the app / across restart -> MUST NOT silently resume!
-        currentEnv = currentEnv.copy(privateDnsHostname = "family.adguard-dns.com")
+        currentEnv = currentEnv.copy(
+            privateDnsHostname = "family.adguard-dns.com",
+            dnsSettingIntact = true,
+        )
         monitor.checkNow()
         val afterRestore = repo.getSnapshot()
         assertFalse(afterRestore.protectionEnabled)
@@ -241,6 +251,7 @@ class TamperDetectionTest {
             privateDnsActive = false,
             privateDnsHostname = "dns.google",
             hasActiveNetwork = false,
+            dnsSettingIntact = false,
         )
         val monitor3 = ProtectionMonitor(
             context = null,
@@ -266,27 +277,49 @@ class TamperDetectionTest {
         monitor4.checkNow()
         assertFalse(repo.getSnapshot().protectionEnabled)
         assertEquals("dns", repo.getSnapshot().dnsTamperFlag)
+    }
 
-        // (f) Service connected once, then not running -> flips immediately even inside grace
-        repo.updateProtectionState(enabled = true, tamperFlag = null)
-        currentTime = 10_000L
-        val monitor5 = ProtectionMonitor(
-            context = null,
-            preferencesRepository = repo,
-            scope = backgroundScope,
-            accessibilityGraceMs = 5_000L,
-            elapsedRealtime = { currentTime },
-            statusInspector = { healthyEnv },
-        )
-        monitor5.start()
-        FocusAccessibilityService.setConnectedForTest(true)
-        testScheduler.advanceUntilIdle()
+    @Test
+    fun serviceConnectedOnceThenStoppedFlipsImmediatelyInsideGrace() = runTest {
         FocusAccessibilityService.setConnectedForTest(false)
-        testScheduler.advanceUntilIdle()
-        monitor5.checkNow()
-        assertFalse(repo.getSnapshot().protectionEnabled)
-        assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
-        FocusAccessibilityService.setConnectedForTest(false)
+        try {
+            val dao = InMemoryAppPreferencesDao()
+            val store = InMemoryStartupPreferencesStore()
+            val repo = AppPreferencesRepository(dao, store)
+            repo.ensureDefaultRow()
+            repo.updateSetupState(step = 7, completed = true)
+            repo.updateProtectionState(enabled = true, tamperFlag = null)
+
+            val currentTime = 10_000L
+            val env = ProtectionEnvironmentStatus(
+                privateDnsActive = true,
+                privateDnsHostname = "family.adguard-dns.com",
+                hasActiveNetwork = true,
+                displayOverOtherAppsGranted = true,
+                accessibilityGranted = true,
+                accessibilityRunning = false,
+                ignoringBatteryOptimizations = true,
+            )
+
+            val monitor = ProtectionMonitor(
+                context = null,
+                preferencesRepository = repo,
+                scope = backgroundScope,
+                accessibilityGraceMs = 5_000L,
+                elapsedRealtime = { currentTime },
+                statusInspector = { env },
+            )
+            monitor.start()
+            FocusAccessibilityService.setConnectedForTest(true)
+            testScheduler.advanceUntilIdle()
+            FocusAccessibilityService.setConnectedForTest(false)
+            testScheduler.advanceUntilIdle()
+            monitor.checkNow()
+            assertFalse(repo.getSnapshot().protectionEnabled)
+            assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
+        } finally {
+            FocusAccessibilityService.setConnectedForTest(false)
+        }
     }
 
     @Test
@@ -327,6 +360,62 @@ class TamperDetectionTest {
         val snapshot = repo.getSnapshot()
         assertFalse(snapshot.protectionEnabled)
         assertEquals("dns", snapshot.dnsTamperFlag)
+    }
+
+    @Test
+    fun isDnsSettingIntactUsesPrivateDnsSettingAndFallback() {
+        assertTrue(
+            ProtectionStatusChecker.isDnsSettingIntact(
+                mode = "hostname",
+                specifier = "family.adguard-dns.com",
+                validated = false,
+            ),
+        )
+        assertFalse(
+            ProtectionStatusChecker.isDnsSettingIntact(
+                mode = "hostname",
+                specifier = "dns.google",
+                validated = true,
+            ),
+        )
+        assertFalse(
+            ProtectionStatusChecker.isDnsSettingIntact(
+                mode = "off",
+                specifier = null,
+                validated = true,
+            ),
+        )
+        assertTrue(
+            ProtectionStatusChecker.isDnsSettingIntact(
+                mode = null,
+                specifier = null,
+                validated = true,
+            ),
+        )
+        assertFalse(
+            ProtectionStatusChecker.isDnsSettingIntact(
+                mode = null,
+                specifier = null,
+                validated = false,
+            ),
+        )
+
+        val unvalidatedButIntact = ProtectionEnvironmentStatus(
+            privateDnsActive = false,
+            privateDnsHostname = null,
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+            ignoringBatteryOptimizations = true,
+            dnsSettingIntact = true,
+        )
+        assertEquals(ProtectionEnvironmentStatus.DnsStatus.NOT_CHECKED, unvalidatedButIntact.dnsStatus)
+        assertNull(ProtectionMonitor.detectTamperCause(unvalidatedButIntact))
+
+        val tamperedSetting = unvalidatedButIntact.copy(dnsSettingIntact = false)
+        assertEquals(ProtectionEnvironmentStatus.DnsStatus.NOT_SET, tamperedSetting.dnsStatus)
+        assertEquals(TamperCause.DNS, ProtectionMonitor.detectTamperCause(tamperedSetting))
     }
 
     private class InMemoryAppPreferencesDao : AppPreferencesDao {
