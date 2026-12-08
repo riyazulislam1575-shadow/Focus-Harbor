@@ -32,6 +32,7 @@ Then open prototype/index.html in a browser and keep it open as the reference fo
 - Adult-content detection: on-device only, selected apps only, Blur / Exit immediately / Off.
 - Calm Space: Breathing, Mindful Pause and Grounding store nothing; only Brain Dump and Worry Time persist (local only).
 - Schema changes only through Room Migration objects; never fallbackToDestructiveMigration().
+- The prototype's simulation-only parts are never built (`02_AppFlow.md` §0b): the fake phone / launcher, simulated settings, biometrics and notifications, the "Try it outside the app" buttons, demo sources, and every string marked `prototypeOnly` in strings/strings.json.
 
 ## Process
 - Work through docs/06_Plan.md top to bottom, one task at a time, respecting dependencies; after each task mark it [x] and append a dated one-line Change Log entry in 06_Plan.md; commit atomically.
@@ -39,6 +40,9 @@ Then open prototype/index.html in a browser and keep it open as the reference fo
 - Before implementing a screen, open it in the prototype (both languages, light and dark) and read its section in 02 and 03; implement what you see, not what you would design.
 - Keep the Bengali and English strings in values/ and values-bn/ generated from strings/strings.json; the six Noise briefs stay English exactly as given.
 - Run the project's unit tests after every task; keep the build green.
+- JVM unit tests for `ProtectionMonitor`: one scenario group per test with a fixed injected clock; `start()` launches work in `backgroundScope`, which `testScheduler.advanceUntilIdle()` does not run, so use `testScheduler.runCurrent()` before emitting on a process-wide flow. Never build several monitors in one test.
+- `android/app/debug.keystore` is intentional (debug signing + CI depend on it): never delete or regenerate it. If it is missing, `android/app/build.gradle.kts` recreates it from the committed `android/app/debug.keystore.b64`; keep both files in the repository.
+- CI: `.github/workflows/android-build.yml` (manual run) builds the debug APK, runs the unit tests and lists failed tests as run annotations; read them before asking for logs.
 - When anything in the documents is ambiguous or missing: stop and ask. Do not guess.
 
 ## Deliverable

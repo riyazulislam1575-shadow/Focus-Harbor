@@ -1,0 +1,239 @@
+{
+  "_about": "EN ↔ BN pairs for the directives received after the hand-off package was built (08 rows D-112 – D-121; RECONCILIATION §6). The prototype does not contain these strings — the Bengali column is agent-written and needs the human's review before any store listing, exactly like the rest of the Bengali copy. The `access_repair_*` pairs are the keys as built in the app (aligned 8 Dec 2026 to android/app/src/main/res/values/strings.xml at commit 4199d03); use every pair verbatim in values/ and values-bn/.",
+  "pairs": [
+    {
+      "id": "quran_download",
+      "en": "Download",
+      "bn": "ডাউনলোড",
+      "where": "02 §10j — the glyph button on each Live-stream surah row (contentDescription / label)"
+    },
+    {
+      "id": "quran_downloading",
+      "en": "Downloading · {n} %",
+      "bn": "ডাউনলোড হচ্ছে · {n} %",
+      "where": "02 §10j — while the file downloads"
+    },
+    {
+      "id": "quran_downloaded",
+      "en": "Downloaded",
+      "bn": "ডাউনলোড হয়েছে",
+      "where": "02 §10j — the row state after a complete download"
+    },
+    {
+      "id": "quran_download_done_toast",
+      "en": "Surah downloaded · {name}",
+      "bn": "সুরাহ ডাউনলোড হয়েছে · {name}",
+      "where": "02 §10j — toast on completion"
+    },
+    {
+      "id": "quran_download_failed_toast",
+      "en": "Download failed. Check your connection and try again.",
+      "bn": "ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+      "where": "02 §10j — toast on failure (sheet open)"
+    },
+    {
+      "id": "quran_source_live",
+      "en": "Live stream",
+      "bn": "লাইভ স্ট্রিম",
+      "where": "02 §10j — source segment, first option (already in strings.json as the player label)"
+    },
+    {
+      "id": "quran_source_offline",
+      "en": "Offline",
+      "bn": "অফলাইন",
+      "where": "02 §10j — source segment, second option (replaces the prototype's demo source)"
+    },
+    {
+      "id": "quran_offline_empty",
+      "en": "No surah downloaded yet. Download one from the Live stream list.",
+      "bn": "এখনো কোনো সুরাহ ডাউনলোড হয়নি। Live stream তালিকা থেকে একটি ডাউনলোড করুন।",
+      "where": "02 §10j — Offline list empty state"
+    },
+    {
+      "id": "quran_offline_remove",
+      "en": "Remove",
+      "bn": "সরানো",
+      "where": "02 §10j — the remove glyph on an Offline row"
+    },
+    {
+      "id": "quran_offline_remove_confirm",
+      "en": "Remove this downloaded surah? {name} ({size})",
+      "bn": "এই ডাউনলোড করা সুরাহ সরাবেন? {name} ({size})",
+      "where": "02 §10j — confirm box"
+    },
+    {
+      "id": "quran_offline_removed_toast",
+      "en": "Removed",
+      "bn": "সরানো হয়েছে",
+      "where": "02 §10j — toast"
+    },
+    {
+      "id": "storage_quran_row",
+      "en": "Quran audio",
+      "bn": "কুরআন অডিও",
+      "where": "02 §16d — the third storage row title"
+    },
+    {
+      "id": "storage_quran_row_sub",
+      "en": "Downloaded surahs · {n} files",
+      "bn": "ডাউনলোড করা সুরাহ · {n}টি ফাইল",
+      "where": "02 §16d — row sub-line when n ≥ 1"
+    },
+    {
+      "id": "storage_quran_none",
+      "en": "None",
+      "bn": "নেই",
+      "where": "02 §16d — row sub-line when nothing is downloaded"
+    },
+    {
+      "id": "storage_clear_quran",
+      "en": "Clear Quran audio",
+      "bn": "কুরআন অডিও মুছুন",
+      "where": "02 §16d — the second button (beside Clear cache)"
+    },
+    {
+      "id": "storage_clear_quran_confirm_title",
+      "en": "Clear Quran audio?",
+      "bn": "কুরআন অডিও মুছবেন?",
+      "where": "02 §16d — confirm box title"
+    },
+    {
+      "id": "storage_clear_quran_confirm_body",
+      "en": "All downloaded surahs ({size}) are removed. Settings, profiles, study log, mixes and pause history stay.",
+      "bn": "ডাউনলোড করা সব সুরাহ ({size}) মুছে যাবে। আপনার সেটিংস, প্রোফাইল, পড়ার হিসাব, মিক্স ও বিরতির ইতিহাস থাকবে।",
+      "where": "02 §16d — confirm box body"
+    },
+    {
+      "id": "storage_clear_quran_toast",
+      "en": "Quran audio cleared",
+      "bn": "কুরআন অডিও মুছে ফেলা হয়েছে",
+      "where": "02 §16d — toast"
+    },
+    {
+      "id": "storage_clear_cache_hint",
+      "en": "Temporary files only — downloaded Quran audio stays.",
+      "bn": "শুধু অস্থায়ী ফাইল — ডাউনলোড করা কুরআন অডিও থাকবে।",
+      "where": "02 §16d — one-line hint under the two buttons (agent addition)"
+    },
+    {
+      "id": "my_audio_play_error_toast",
+      "en": "This audio file could not be played.",
+      "bn": "এই অডিও ফাইলটি চালানো যায়নি।",
+      "where": "02 §10 My Audio — replaces the prototype's browser-worded error (prototypeOnly)"
+    },
+    {
+      "id": "setup_restricted_hint_title",
+      "en": "Toggle greyed out? \"Controlled by restricted setting\"",
+      "bn": "টগল ধূসর? \"Controlled by restricted setting\" লেখা আছে?",
+      "where": "02 §1 — title of the conditional hint card on the Display over apps and Accessibility setup steps (D-116)"
+    },
+    {
+      "id": "setup_restricted_hint_body",
+      "en": "Android blocks these permissions for apps installed from a file. Allow them once: App info → ⋮ (top right) → Allow restricted settings, then come back and switch the toggle on.",
+      "bn": "ফাইল থেকে ইনস্টল করা অ্যাপের এই পারমিশন Android আটকে রাখে। একবার অনুমতি দিন: App info → ⋮ (উপরে ডানে) → Allow restricted settings, তারপর ফিরে এসে টগল চালু করুন।",
+      "where": "02 §1 — body of the hint card"
+    },
+    {
+      "id": "setup_restricted_hint_action",
+      "en": "Open App info",
+      "bn": "App info খুলুন",
+      "where": "02 §1 — the hint card's button; opens Settings.ACTION_APPLICATION_DETAILS_SETTINGS for the app's package"
+    },
+    {
+      "id": "setup_oem_intro_recognized",
+      "en": "%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.",
+      "bn": "%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।",
+      "where": "02 §1 — intro of the Battery Optimisation step on a recognised brand (D-118: reworded from \"these three things\" to the one row); %1$s = brand, %2$s = skin name"
+    },
+    {
+      "id": "setup_oem_intro_generic",
+      "en": "Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.",
+      "bn": "কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।",
+      "where": "02 §1 — intro of the Battery Optimisation step on an unrecognised device (D-118: reworded)"
+    },
+    {
+      "id": "setup_next_oem",
+      "en": "Next: Battery",
+      "bn": "পরের ধাপ: ব্যাটারি",
+      "where": "02 §1 — the Accessibility step's Next button (was \"Next: Battery / Autostart\"; D-118)"
+    },
+    {
+      "id": "setup_oem_open_first_hint",
+      "en": "Tap Open first — Next unlocks afterwards. Cancel in the dialog is fine.",
+      "bn": "আগে Open চাপুন — এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই।",
+      "where": "02 §1 — the small line under the battery row while Next is still disabled (D-119); hidden once Open has been tapped"
+    },
+    {
+      "id": "access_repair_card_title",
+      "en": "Accessibility service stopped",
+      "bn": "Accessibility সার্ভিস বন্ধ হয়ে গেছে",
+      "where": "Accessibility step, repair card title (02 §1, D-120)"
+    },
+    {
+      "id": "access_repair_card_body",
+      "en": "The toggle is on in system settings, but Android or your phone's battery policy stopped the background process. Follow these steps to restart it:",
+      "bn": "সিস্টেম সেটিংসে টগল চালু আছে, কিন্তু Android বা ফোনের ব্যাটারি নীতি সার্ভিসটি থামিয়ে দিয়েছে। পুনরায় চালু করতে নিচের ধাপগুলো অনুসরণ করুন:",
+      "where": "Accessibility step, repair card body"
+    },
+    {
+      "id": "access_repair_step1_label",
+      "en": "1. Turn toggle off then on",
+      "bn": "১. টগলটি একবার বন্ধ করে আবার চালু করুন",
+      "where": "Accessibility step, repair card step 1"
+    },
+    {
+      "id": "access_repair_step1_sub",
+      "en": "In Accessibility settings, switch Focus Harbor off and back on to force Android to restart the service.",
+      "bn": "Accessibility সেটিংসে Focus Harbor বন্ধ করে আবার চালু করুন যাতে Android সার্ভিসটি নতুন করে চালু করে।",
+      "where": "Accessibility step, repair card step 1"
+    },
+    {
+      "id": "access_repair_step1_btn",
+      "en": "Open Accessibility",
+      "bn": "Accessibility খুলুন",
+      "where": "Accessibility step, repair card step 1 button"
+    },
+    {
+      "id": "access_repair_step2_label",
+      "en": "2. Allow background activity",
+      "bn": "২. ব্যাকগ্রাউন্ডে চলার অনুমতি দিন",
+      "where": "Accessibility step, repair card step 2 (recognised OEMs only)"
+    },
+    {
+      "id": "access_repair_step2_sub",
+      "en": "On %1$s, aggressive battery management can stop background services. Allow background activity and autostart.",
+      "bn": "%1$s-এ অতিরিক্ত ব্যাটারি সাশ্রয় নীতি সার্ভিস বন্ধ করে দিতে পারে। ব্যাকগ্রাউন্ডে চলা ও অটোস্টার্ট চালু করুন।",
+      "where": "Accessibility step, repair card step 2 (%1$s = skin name)"
+    },
+    {
+      "id": "access_repair_step2_btn",
+      "en": "Open background settings",
+      "bn": "ব্যাকগ্রাউন্ড সেটিংস খুলুন",
+      "where": "Accessibility step, repair card step 2 button"
+    },
+    {
+      "id": "access_repair_step3_label",
+      "en": "3. Re-check status",
+      "bn": "৩. অবস্থা পুনরায় যাচাই করুন",
+      "where": "Accessibility step, repair card step 3"
+    },
+    {
+      "id": "access_repair_step3_btn",
+      "en": "Re-check",
+      "bn": "পুনরায় যাচাই",
+      "where": "Accessibility step, repair card step 3 button"
+    },
+    {
+      "id": "access_repair_running",
+      "en": "Accessibility service is now running.",
+      "bn": "Accessibility সার্ভিস এখন চালু আছে।",
+      "where": "Accessibility step, after Re-check when the service is connected"
+    },
+    {
+      "id": "prot_status_dns_offline",
+      "en": "DNS offline",
+      "bn": "DNS অফলাইন",
+      "where": "Home protection card chip + Health Private DNS row while offline (02 §1, D-121)"
+    }
+  ]
+}

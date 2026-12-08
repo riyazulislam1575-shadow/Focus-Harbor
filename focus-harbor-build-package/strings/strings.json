@@ -43,7 +43,8 @@
   "bn": "Android সেটিংস (ডেমো)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Worry Time reminder cancelled",
@@ -462,7 +463,8 @@
   "bn": "স্ট্রিক্ট ফোকাস ডেমো সেশন শেষ হয়েছে",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Focus complete — long break",
@@ -1671,14 +1673,16 @@
   "bn": "কল হচ্ছে… (নকল)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Photo taken (simulated)",
   "bn": "ছবি তোলা হয়েছে (নকল)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Honesty Reminder on",
@@ -1743,7 +1747,8 @@
   "bn": "পরীক্ষার জন্য Honesty Reminder চালু হলো",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Main Protection is off — turn it on first",
@@ -1757,14 +1762,16 @@
   "bn": "Instagram ১ ঘণ্টা লক হলো (পরীক্ষার জন্য)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Safety Mode on · 1 hour (for the try)",
   "bn": "সেফটি মোড চালু · ১ ঘণ্টা (পরীক্ষার জন্য)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "A session is already running — begin a Strict Focus session from Study to try it",
@@ -1778,14 +1785,16 @@
   "bn": "স্ট্রিক্ট ফোকাস ডেমো সেশন · ১ মিনিট",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Phone locked for 1 hour — Calculator, Notion and Ludo King stay open (for the try)",
   "bn": "ফোন ১ ঘণ্টা লক — Calculator, Notion ও Ludo King খোলা থাকবে (পরীক্ষার জন্য)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Use Focus Harbor?",
@@ -1971,14 +1980,16 @@
   "bn": "সব ডেটা রিসেট?",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Every setting, profile, session and mix stored in this browser is deleted.",
   "bn": "এই ব্রাউজারে সংরক্ষিত সব সেটিংস, প্রোফাইল, সেশন ও মিক্স মুছে যাবে।",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Reset done",
@@ -2035,7 +2046,8 @@
   "bn": "আপনার ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক দিয়ে নিশ্চিত করুন (Android BiometricPrompt, ডেমো)।",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Use fingerprint",
@@ -2050,7 +2062,8 @@
   "bn": "ব্যর্থ করান (ডেমো)",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Recovery",
@@ -2186,7 +2199,8 @@
   "bn": "ফোন রিস্টার্ট হয়েছে (ডেমো) — Self PIN-এর ভুলের হিসাব ও লক মুছে গেছে",
   "files": [
    "actions.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "No audio files in that folder",
@@ -2208,7 +2222,8 @@
   "files": [
    "audio.js",
    "views1.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Live stream",
@@ -2273,14 +2288,16 @@
   "bn": "ডেমো অডিও তৈরি করা যায়নি",
   "files": [
    "audio.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Stream unavailable (offline or blocked) — switched to the demo audio",
   "bn": "স্ট্রিম পাওয়া যাচ্ছে না (অফলাইন বা ব্লক) — ডেমো অডিওতে চলে এসেছে",
   "files": [
    "audio.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Quran audio could not be played",
@@ -2294,14 +2311,16 @@
   "bn": "এই ফাইলটি চালানো যায়নি",
   "files": [
    "audio.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Strict Focus demo session ended",
   "bn": "স্ট্রিক্ট ফোকাস ডেমো সেশন শেষ",
   "files": [
    "core.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Device authentication failed",
@@ -2385,7 +2404,8 @@
   "bn": "সেন্সরে আঙুল রাখুন (Android BiometricPrompt-এর ডেমো)",
   "files": [
    "core.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Protection OFF",
@@ -2492,7 +2512,8 @@
   "bn": "ডেমো শেষ · স্ট্রিক্ট ফোকাসে ফিরে যান",
   "files": [
    "device.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Back to the session",
@@ -4543,14 +4564,16 @@
   "bn": "লাইভ স্ট্রিম: everyayah.com — এই প্রোটোটাইপের নমুনা উৎস, ইন্টারনেট লাগবে।",
   "files": [
    "views1.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Demo: a placeholder tone generated on this device, for checking without internet; if the stream fails, the demo plays instead.",
   "bn": "ডেমো: এই ডিভাইসে তৈরি একটি প্লেসহোল্ডার টোন, ইন্টারনেট ছাড়া চেক করার জন্য; স্ট্রিম না পেলে ডেমো বাজে।",
   "files": [
    "views1.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Quran Audio",
@@ -4769,7 +4792,8 @@
   "bn": "সূরা · রিসাইটার · লাইভ স্ট্রিম বা ডেমো",
   "files": [
    "views1.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Your own files · MP3 / WAV / M4A / OGG",
@@ -5402,7 +5426,8 @@
   "bn": "Android সেটিংস খুলুন (ডেমো ফোন)",
   "files": [
    "views2.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Points your phone at AdGuard Family DNS so adult sites are blocked at the DNS level. Focus Harbor can only verify this — Android doesn't let an app set it for you.",
@@ -5829,7 +5854,8 @@
   "bn": "দেখতে চাইলে ডেমো ফোনে Instagram → Reels খুলুন",
   "files": [
    "views2.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "No skip · no dismiss",
@@ -7402,7 +7428,8 @@
   "bn": "ডেমো ফোনে একটি ফোকাস সেশন চালান বা কিছু ব্লক করুন — Reports তখন আসল হিসাব দিয়ে ভরবে।",
   "files": [
    "views3.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Screen time by hour",
@@ -7829,7 +7856,8 @@
   "bn": "ওভারলে প্রিভিউ",
   "files": [
    "views3.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Android doesn't let an app slow another app's scroll — the pause overlay is the real mechanism, and the copy describes the experience honestly.",
@@ -7969,7 +7997,8 @@
   "bn": "ডেমো ফোনে ফেক অ্যাপ থেকে নোটিফিকেশন আসে; নীরব করা গুলো বাদ পড়ে, বাকিরা ব্যানার হিসেবে দেখায়। Focus Harbor-এর নিজের অ্যালার্ট আসল নিয়মে পরীক্ষিত।",
   "files": [
    "views3.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Reels/Shorts blocking, App Blocker, on-device scanning in selected apps",
@@ -8270,7 +8299,8 @@
   "bn": "লকআউট §16a অনুযায়ী বাস্তব সময়ে (১৫ সে)। ফোন রিস্টার্ট দিলে (সিমুলেটেড Android → About phone → Restart) কাউন্টার শূন্য হয় ও বাকি বিলম্ব মুছে যায়।",
   "files": [
    "views3.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Dashboard card",
@@ -8480,7 +8510,8 @@
   "bn": "অ্যাপের বাইরে পরীক্ষা করুন",
   "files": [
    "views3.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "until 6:00 AM",
@@ -8669,7 +8700,8 @@
   "bn": "ফিঙ্গারপ্রিন্ট চেপে ধরে যাচাই করুন (নকল)",
   "files": [
    "views3.js"
-  ]
+  ],
+  "prototypeOnly": true
  },
  {
   "en": "Use the Self-Lock PIN instead",

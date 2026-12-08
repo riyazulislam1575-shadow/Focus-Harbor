@@ -1,73 +1,96 @@
-# Wave Sound Sources — Moodist Reference Table (`02_AppFlow.md` §10e, `05_Schema.md` §2.10b)
+# Wave sound sources — the 60 sounds and where each one comes from
 
-This table maps all **60** built-in Wave sounds in Focus Harbor (`prototype/parts/audio.js`) 1:1 to their corresponding Moodist catalogue entries in `github.com/remvze/moodist` (`main`, `src/data/sounds/*.tsx`).
+Companion to `docs/02_AppFlow.md` §10d–§10e and `docs/05_Schema.md` §2.10b. One row per sound of the prototype's library (`prototype/parts/audio.js`, `SOUNDS`), matched against the public Moodist catalogue (`github.com/remvze/moodist`, branch `main`, `src/data/sounds/*.tsx`, read on 6 December 2026). **All 60 match** — 56 by identical id, 4 by name (the id differs; see the Notes column).
 
-- **Pre-fill state in `SoundAssetEntity` (`sound_assets`)**: all 60 rows are pre-populated with `originalSource = "Moodist"`, `licenseName = ""` (empty until individually verified), and `verificationStatus = "pending_verification"`.
-- **Gate (`06_Plan.md` Phase 0.10 / `02_AppFlow.md` §10e)**: **No audio files are fetched or bundled yet.** Nothing may ship or be marked `approved_for_release` until each individual recording's upstream source URL, creator, and Pixabay Content License / CC0 status are verified (Moodist's MIT license covers its app code, not third-party audio recordings).
-- **Catalogue diffs flagged (`isNearMatch` / name differences)**:
-  - Four id-only / label differences: `rain-on-a-window ↔ rain-on-window`, `frogs ↔ frog`, `village-at-night ↔ night-village`, `vinyl-crackle ↔ vinyl-effect`.
-  - Three binaural tones: `binaural-alpha ↔ alpha`, `binaural-beta ↔ beta`, `binaural-gamma ↔ gamma` (Moodist labels `Plain Alpha` / `Plain Beta` / `Plain Gamma` under category **Binaural Beats**).
-  - Remaining 53 sounds carry identical `id` values across Focus Harbor and Moodist.
+- **Our id never changes** (loved sounds and saved mixes key on it). The Moodist id / file name is given only so the right recording can be fetched; it is *not* our id.
+- **Moodist file** = the path inside the Moodist project; the Moodist web app serves it from its own origin (`moodist.mvze.net` + path). The repository does not contain the audio. Fetch each file from the running app or its release bundle, and record the exact URL + SHA-256 you used in the licence tracker (`02_AppFlow.md` §10e) before it ships.
+- **Licence:** Moodist's code is MIT. Its README states that its sounds come from third-party providers under the **Pixabay Content License** or **CC0**, *per recording*. Which of the two applies to each of these 60 files is **not stated per file** by Moodist — that per-recording verification is still open (`RECONCILIATION.md` §4 item 5, `06_Plan.md` task 0.10). Nothing here is a licence grant; it is a map.
+- **Prototype:** every sound is synthesised in-browser (`audio.js`); no audio file is shipped in this package.
 
-| # | Focus Harbor `id` | Focus Harbor EN `name` | Focus Harbor `category` | Noise `brief` | Moodist `id` | Moodist `label` | Moodist Category (`src/data/sounds/*.tsx`) | Moodist Audio Path (`public`) | Licence / Verification Status |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | `light-rain` | Light Rain | `rain` | — | `light-rain` | Light Rain | Rain (`rain.tsx`) | `/sounds/rain/light-rain.mp3` | `pending_verification` |
-| 2 | `heavy-rain` | Heavy Rain | `rain` | — | `heavy-rain` | Heavy Rain | Rain (`rain.tsx`) | `/sounds/rain/heavy-rain.mp3` | `pending_verification` |
-| 3 | `thunder` | Thunder | `rain` | — | `thunder` | Thunder | Rain (`rain.tsx`) | `/sounds/rain/thunder.mp3` | `pending_verification` |
-| 4 | `rain-on-car-roof` | Rain on Car Roof | `rain` | — | `rain-on-car-roof` | Rain on Car Roof | Rain (`rain.tsx`) | `/sounds/rain/rain-on-car-roof.mp3` | `pending_verification` |
-| 5 | `rain-on-umbrella` | Rain on Umbrella | `rain` | — | `rain-on-umbrella` | Rain on Umbrella | Rain (`rain.tsx`) | `/sounds/rain/rain-on-umbrella.mp3` | `pending_verification` |
-| 6 | `rain-on-tent` | Rain on Tent | `rain` | — | `rain-on-tent` | Rain on Tent | Rain (`rain.tsx`) | `/sounds/rain/rain-on-tent.mp3` | `pending_verification` |
-| 7 | `rain-on-leaves` | Rain on Leaves | `rain` | — | `rain-on-leaves` | Rain on Leaves | Rain (`rain.tsx`) | `/sounds/rain/rain-on-leaves.mp3` | `pending_verification` |
-| 8 | `rain-on-a-window` | Rain on Window | `rain` | — | `rain-on-window` | Rain on Window | Rain (`rain.tsx`) | `/sounds/rain/rain-on-window.mp3` | `pending_verification` *(id diff)* |
-| 9 | `river` | River | `nature` | — | `river` | River | Nature (`nature.tsx`) | `/sounds/nature/river.mp3` | `pending_verification` |
-| 10 | `waves` | Waves | `nature` | — | `waves` | Waves | Nature (`nature.tsx`) | `/sounds/nature/waves.mp3` | `pending_verification` |
-| 11 | `waterfall` | Waterfall | `nature` | — | `waterfall` | Waterfall | Nature (`nature.tsx`) | `/sounds/nature/waterfall.mp3` | `pending_verification` |
-| 12 | `droplets` | Droplets | `nature` | — | `droplets` | Droplets | Nature (`nature.tsx`) | `/sounds/nature/droplets.mp3` | `pending_verification` |
-| 13 | `campfire` | Campfire | `nature` | — | `campfire` | Campfire | Nature (`nature.tsx`) | `/sounds/nature/campfire.mp3` | `pending_verification` |
-| 14 | `wind` | Wind | `nature` | — | `wind` | Wind | Nature (`nature.tsx`) | `/sounds/nature/wind.mp3` | `pending_verification` |
-| 15 | `howling-wind` | Howling Wind | `nature` | — | `howling-wind` | Howling Wind | Nature (`nature.tsx`) | `/sounds/nature/howling-wind.mp3` | `pending_verification` |
-| 16 | `wind-in-trees` | Wind in Trees | `nature` | — | `wind-in-trees` | Wind in Trees | Nature (`nature.tsx`) | `/sounds/nature/wind-in-trees.mp3` | `pending_verification` |
-| 17 | `jungle` | Jungle | `nature` | — | `jungle` | Jungle | Nature (`nature.tsx`) | `/sounds/nature/jungle.mp3` | `pending_verification` |
-| 18 | `walk-on-leaves` | Walk on Leaves | `nature` | — | `walk-on-leaves` | Walk on Leaves | Nature (`nature.tsx`) | `/sounds/nature/walk-on-leaves.mp3` | `pending_verification` |
-| 19 | `birds` | Birds | `animals` | — | `birds` | Birds | Animals (`animals.tsx`) | `/sounds/animals/birds.mp3` | `pending_verification` |
-| 20 | `crickets` | Crickets | `animals` | — | `crickets` | Crickets | Animals (`animals.tsx`) | `/sounds/animals/crickets.mp3` | `pending_verification` |
-| 21 | `owl` | Owl | `animals` | — | `owl` | Owl | Animals (`animals.tsx`) | `/sounds/animals/owl.mp3` | `pending_verification` |
-| 22 | `seagulls` | Seagulls | `animals` | — | `seagulls` | Seagulls | Animals (`animals.tsx`) | `/sounds/animals/seagulls.mp3` | `pending_verification` |
-| 23 | `whale` | Whale | `animals` | — | `whale` | Whale | Animals (`animals.tsx`) | `/sounds/animals/whale.mp3` | `pending_verification` |
-| 24 | `cat-purring` | Cat Purring | `animals` | — | `cat-purring` | Cat Purring | Animals (`animals.tsx`) | `/sounds/animals/cat-purring.mp3` | `pending_verification` |
-| 25 | `beehive` | Beehive | `animals` | — | `beehive` | Beehive | Animals (`animals.tsx`) | `/sounds/animals/beehive.mp3` | `pending_verification` |
-| 26 | `horse-gallop` | Horse Gallop | `animals` | — | `horse-gallop` | Horse Gallop | Animals (`animals.tsx`) | `/sounds/animals/horse-gallop.mp3` | `pending_verification` |
-| 27 | `frogs` | Frog | `animals` | — | `frog` | Frog | Animals (`animals.tsx`) | `/sounds/animals/frog.mp3` | `pending_verification` *(id diff)* |
-| 28 | `airport` | Airport | `places` | — | `airport` | Airport | Places (`places.tsx`) | `/sounds/places/airport.mp3` | `pending_verification` |
-| 29 | `underwater` | Underwater | `places` | — | `underwater` | Underwater | Places (`places.tsx`) | `/sounds/places/underwater.mp3` | `pending_verification` |
-| 30 | `laboratory` | Laboratory | `places` | — | `laboratory` | Laboratory | Places (`places.tsx`) | `/sounds/places/laboratory.mp3` | `pending_verification` |
-| 31 | `office` | Office | `places` | — | `office` | Office | Places (`places.tsx`) | `/sounds/places/office.mp3` | `pending_verification` |
-| 32 | `restaurant` | Restaurant | `places` | — | `restaurant` | Restaurant | Places (`places.tsx`) | `/sounds/places/restaurant.mp3` | `pending_verification` |
-| 33 | `library` | Library | `places` | — | `library` | Library | Places (`places.tsx`) | `/sounds/places/library.mp3` | `pending_verification` |
-| 34 | `subway-station` | Subway Station | `places` | — | `subway-station` | Subway Station | Places (`places.tsx`) | `/sounds/places/subway-station.mp3` | `pending_verification` |
-| 35 | `cafe` | Café | `places` | — | `cafe` | Cafe | Places (`places.tsx`) | `/sounds/places/cafe.mp3` | `pending_verification` |
-| 36 | `village-at-night` | Night Village | `places` | — | `night-village` | Night Village | Places (`places.tsx`) | `/sounds/places/night-village.mp3` | `pending_verification` *(id diff)* |
-| 37 | `train` | Train | `transport` | — | `train` | Train | Transport (`transport.tsx`) | `/sounds/transport/train.mp3` | `pending_verification` |
-| 38 | `inside-a-train` | Inside a Train | `transport` | — | `inside-a-train` | Inside a Train | Transport (`transport.tsx`) | `/sounds/transport/inside-a-train.mp3` | `pending_verification` |
-| 39 | `airplane` | Airplane | `transport` | — | `airplane` | Airplane | Transport (`transport.tsx`) | `/sounds/transport/airplane.mp3` | `pending_verification` |
-| 40 | `sailboat` | Sailboat | `transport` | — | `sailboat` | Sailboat | Transport (`transport.tsx`) | `/sounds/transport/sailboat.mp3` | `pending_verification` |
-| 41 | `rowing-boat` | Rowing Boat | `transport` | — | `rowing-boat` | Rowing Boat | Transport (`transport.tsx`) | `/sounds/transport/rowing-boat.mp3` | `pending_verification` |
-| 42 | `submarine` | Submarine | `transport` | — | `submarine` | Submarine | Transport (`transport.tsx`) | `/sounds/transport/submarine.mp3` | `pending_verification` |
-| 43 | `keyboard` | Keyboard | `things` | — | `keyboard` | Keyboard | Things (`things.tsx`) | `/sounds/things/keyboard.mp3` | `pending_verification` |
-| 44 | `typewriter` | Typewriter | `things` | — | `typewriter` | Typewriter | Things (`things.tsx`) | `/sounds/things/typewriter.mp3` | `pending_verification` |
-| 45 | `paper` | Paper | `things` | — | `paper` | Paper | Things (`things.tsx`) | `/sounds/things/paper.mp3` | `pending_verification` |
-| 46 | `clock` | Clock | `things` | — | `clock` | Clock | Things (`things.tsx`) | `/sounds/things/clock.mp3` | `pending_verification` |
-| 47 | `ceiling-fan` | Ceiling Fan | `things` | — | `ceiling-fan` | Ceiling Fan | Things (`things.tsx`) | `/sounds/things/ceiling-fan.mp3` | `pending_verification` |
-| 48 | `boiling-water` | Boiling Water | `things` | — | `boiling-water` | Boiling Water | Things (`things.tsx`) | `/sounds/things/boiling-water.mp3` | `pending_verification` |
-| 49 | `vinyl-crackle` | Vinyl Effect | `things` | — | `vinyl-effect` | Vinyl Effect | Things (`things.tsx`) | `/sounds/things/vinyl-effect.mp3` | `pending_verification` *(id diff)* |
-| 50 | `busy-street` | Busy Street | `urban` *(UI: City)* | — | `busy-street` | Busy Street | Urban (`urban.tsx`) | `/sounds/urban/busy-street.mp3` | `pending_verification` |
-| 51 | `traffic` | Traffic | `urban` *(UI: City)* | — | `traffic` | Traffic | Urban (`urban.tsx`) | `/sounds/urban/traffic.mp3` | `pending_verification` |
-| 52 | `highway` | Highway | `urban` *(UI: City)* | — | `highway` | Highway | Urban (`urban.tsx`) | `/sounds/urban/highway.mp3` | `pending_verification` |
-| 53 | `road` | Road | `urban` *(UI: City)* | — | `road` | Road | Urban (`urban.tsx`) | `/sounds/urban/road.mp3` | `pending_verification` |
-| 54 | `crowd` | Crowd | `urban` *(UI: City)* | — | `crowd` | Crowd | Urban (`urban.tsx`) | `/sounds/urban/crowd.mp3` | `pending_verification` |
-| 55 | `brown-noise` | Brown Noise | `noise` | `deep and warm` | `brown-noise` | Brown Noise | Noise (`noise.tsx`) | `/sounds/noise/brown-noise.wav` | `pending_verification` |
-| 56 | `pink-noise` | Pink Noise | `noise` | `soft, like rainfall` | `pink-noise` | Pink Noise | Noise (`noise.tsx`) | `/sounds/noise/pink-noise.wav` | `pending_verification` |
-| 57 | `white-noise` | White Noise | `noise` | `bright, blocks voices` | `white-noise` | White Noise | Noise (`noise.tsx`) | `/sounds/noise/white-noise.wav` | `pending_verification` |
-| 58 | `binaural-alpha` | Binaural Alpha | `noise` | `10 Hz, calm. headphones` | `alpha` | Plain Alpha | Binaural Beats (`binaural.tsx`) | `/sounds/binaural/alpha.wav` *(or synthesised)* | `pending_verification` |
-| 59 | `binaural-beta` | Binaural Beta | `noise` | `15 Hz, alert. headphones` | `beta` | Plain Beta | Binaural Beats (`binaural.tsx`) | `/sounds/binaural/beta.wav` *(or synthesised)* | `pending_verification` |
-| 60 | `binaural-gamma` | Binaural Gamma | `noise` | `40 Hz, sharp. headphones` | `gamma` | Plain Gamma | Binaural Beats (`binaural.tsx`) | `/sounds/binaural/gamma.wav` *(or synthesised)* | `pending_verification` |
+
+| # | Our category (count) | Our name (EN) | Our id | Moodist label | Moodist id | Moodist category | Moodist file | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Rain (8) | Light Rain | `light-rain` | Light Rain | `light-rain` | Rain | `/sounds/rain/light-rain.mp3` |  |
+| 2 | Rain (8) | Heavy Rain | `heavy-rain` | Heavy Rain | `heavy-rain` | Rain | `/sounds/rain/heavy-rain.mp3` |  |
+| 3 | Rain (8) | Thunder | `thunder` | Thunder | `thunder` | Rain | `/sounds/rain/thunder.mp3` |  |
+| 4 | Rain (8) | Rain on Car Roof | `rain-on-car-roof` | Rain on Car Roof | `rain-on-car-roof` | Rain | `/sounds/rain/rain-on-car-roof.mp3` |  |
+| 5 | Rain (8) | Rain on Umbrella | `rain-on-umbrella` | Rain on Umbrella | `rain-on-umbrella` | Rain | `/sounds/rain/rain-on-umbrella.mp3` |  |
+| 6 | Rain (8) | Rain on Tent | `rain-on-tent` | Rain on Tent | `rain-on-tent` | Rain | `/sounds/rain/rain-on-tent.mp3` |  |
+| 7 | Rain (8) | Rain on Leaves | `rain-on-leaves` | Rain on Leaves | `rain-on-leaves` | Rain | `/sounds/rain/rain-on-leaves.mp3` |  |
+| 8 | Rain (8) | Rain on Window | `rain-on-a-window` | Rain on Window | `rain-on-window` | Rain | `/sounds/rain/rain-on-window.mp3` | Moodist id is rain-on-window (same recording) |
+| 9 | Nature (10) | River | `river` | River | `river` | Nature | `/sounds/nature/river.mp3` |  |
+| 10 | Nature (10) | Waves | `waves` | Waves | `waves` | Nature | `/sounds/nature/waves.mp3` |  |
+| 11 | Nature (10) | Waterfall | `waterfall` | Waterfall | `waterfall` | Nature | `/sounds/nature/waterfall.mp3` |  |
+| 12 | Nature (10) | Droplets | `droplets` | Droplets | `droplets` | Nature | `/sounds/nature/droplets.mp3` |  |
+| 13 | Nature (10) | Campfire | `campfire` | Campfire | `campfire` | Nature | `/sounds/nature/campfire.mp3` |  |
+| 14 | Nature (10) | Wind | `wind` | Wind | `wind` | Nature | `/sounds/nature/wind.mp3` |  |
+| 15 | Nature (10) | Howling Wind | `howling-wind` | Howling Wind | `howling-wind` | Nature | `/sounds/nature/howling-wind.mp3` |  |
+| 16 | Nature (10) | Wind in Trees | `wind-in-trees` | Wind in Trees | `wind-in-trees` | Nature | `/sounds/nature/wind-in-trees.mp3` |  |
+| 17 | Nature (10) | Jungle | `jungle` | Jungle | `jungle` | Nature | `/sounds/nature/jungle.mp3` |  |
+| 18 | Nature (10) | Walk on Leaves | `walk-on-leaves` | Walk on Leaves | `walk-on-leaves` | Nature | `/sounds/nature/walk-on-leaves.mp3` |  |
+| 19 | Animals (9) | Birds | `birds` | Birds | `birds` | Animals | `/sounds/animals/birds.mp3` |  |
+| 20 | Animals (9) | Crickets | `crickets` | Crickets | `crickets` | Animals | `/sounds/animals/crickets.mp3` |  |
+| 21 | Animals (9) | Owl | `owl` | Owl | `owl` | Animals | `/sounds/animals/owl.mp3` |  |
+| 22 | Animals (9) | Seagulls | `seagulls` | Seagulls | `seagulls` | Animals | `/sounds/animals/seagulls.mp3` |  |
+| 23 | Animals (9) | Whale | `whale` | Whale | `whale` | Animals | `/sounds/animals/whale.mp3` |  |
+| 24 | Animals (9) | Cat Purring | `cat-purring` | Cat Purring | `cat-purring` | Animals | `/sounds/animals/cat-purring.mp3` |  |
+| 25 | Animals (9) | Beehive | `beehive` | Beehive | `beehive` | Animals | `/sounds/animals/beehive.mp3` |  |
+| 26 | Animals (9) | Horse Gallop | `horse-gallop` | Horse Gallop | `horse-gallop` | Animals | `/sounds/animals/horse-gallop.mp3` |  |
+| 27 | Animals (9) | Frog | `frogs` | Frog | `frog` | Animals | `/sounds/animals/frog.mp3` | Moodist id is frog (same recording) |
+| 28 | Places (9) | Airport | `airport` | Airport | `airport` | Places | `/sounds/places/airport.mp3` |  |
+| 29 | Places (9) | Underwater | `underwater` | Underwater | `underwater` | Places | `/sounds/places/underwater.mp3` |  |
+| 30 | Places (9) | Laboratory | `laboratory` | Laboratory | `laboratory` | Places | `/sounds/places/laboratory.mp3` |  |
+| 31 | Places (9) | Office | `office` | Office | `office` | Places | `/sounds/places/office.mp3` |  |
+| 32 | Places (9) | Restaurant | `restaurant` | Restaurant | `restaurant` | Places | `/sounds/places/restaurant.mp3` |  |
+| 33 | Places (9) | Library | `library` | Library | `library` | Places | `/sounds/places/library.mp3` |  |
+| 34 | Places (9) | Subway Station | `subway-station` | Subway Station | `subway-station` | Places | `/sounds/places/subway-station.mp3` |  |
+| 35 | Places (9) | Café | `cafe` | Cafe | `cafe` | Places | `/sounds/places/cafe.mp3` |  |
+| 36 | Places (9) | Night Village | `village-at-night` | Night Village | `night-village` | Places | `/sounds/places/night-village.mp3` | Moodist id is night-village (same recording) |
+| 37 | Transport (6) | Train | `train` | Train | `train` | Transport | `/sounds/transport/train.mp3` |  |
+| 38 | Transport (6) | Inside a Train | `inside-a-train` | Inside a Train | `inside-a-train` | Transport | `/sounds/transport/inside-a-train.mp3` |  |
+| 39 | Transport (6) | Airplane | `airplane` | Airplane | `airplane` | Transport | `/sounds/transport/airplane.mp3` |  |
+| 40 | Transport (6) | Sailboat | `sailboat` | Sailboat | `sailboat` | Transport | `/sounds/transport/sailboat.mp3` |  |
+| 41 | Transport (6) | Rowing Boat | `rowing-boat` | Rowing Boat | `rowing-boat` | Transport | `/sounds/transport/rowing-boat.mp3` |  |
+| 42 | Transport (6) | Submarine | `submarine` | Submarine | `submarine` | Transport | `/sounds/transport/submarine.mp3` |  |
+| 43 | Things (7) | Keyboard | `keyboard` | Keyboard | `keyboard` | Things | `/sounds/things/keyboard.mp3` |  |
+| 44 | Things (7) | Typewriter | `typewriter` | Typewriter | `typewriter` | Things | `/sounds/things/typewriter.mp3` |  |
+| 45 | Things (7) | Paper | `paper` | Paper | `paper` | Things | `/sounds/things/paper.mp3` |  |
+| 46 | Things (7) | Clock | `clock` | Clock | `clock` | Things | `/sounds/things/clock.mp3` |  |
+| 47 | Things (7) | Ceiling Fan | `ceiling-fan` | Ceiling Fan | `ceiling-fan` | Things | `/sounds/things/ceiling-fan.mp3` |  |
+| 48 | Things (7) | Boiling Water | `boiling-water` | Boiling Water | `boiling-water` | Things | `/sounds/things/boiling-water.mp3` |  |
+| 49 | Things (7) | Vinyl Effect | `vinyl-crackle` | Vinyl Effect | `vinyl-effect` | Things | `/sounds/things/vinyl-effect.mp3` | Moodist id is vinyl-effect (same recording) |
+| 50 | City (5) | Busy Street | `busy-street` | Busy Street | `busy-street` | Urban | `/sounds/urban/busy-street.mp3` |  |
+| 51 | City (5) | Traffic | `traffic` | Traffic | `traffic` | Urban | `/sounds/urban/traffic.mp3` |  |
+| 52 | City (5) | Highway | `highway` | Highway | `highway` | Urban | `/sounds/urban/highway.mp3` |  |
+| 53 | City (5) | Road | `road` | Road | `road` | Urban | `/sounds/urban/road.mp3` |  |
+| 54 | City (5) | Crowd | `crowd` | Crowd | `crowd` | Urban | `/sounds/urban/crowd.mp3` |  |
+| 55 | Noise (6) | Brown Noise | `brown-noise` | Brown Noise | `brown-noise` | Noise | `/sounds/noise/brown-noise.wav` | Moodist ships this one as .wav (the other sounds are .mp3) |
+| 56 | Noise (6) | Pink Noise | `pink-noise` | Pink Noise | `pink-noise` | Noise | `/sounds/noise/pink-noise.wav` | Moodist ships this one as .wav (the other sounds are .mp3) |
+| 57 | Noise (6) | White Noise | `white-noise` | White Noise | `white-noise` | Noise | `/sounds/noise/white-noise.wav` | Moodist ships this one as .wav (the other sounds are .mp3) |
+| 58 | Noise (6) | Binaural Alpha | `binaural-alpha` | Alpha | `binaural-alpha` | Binaural Beats | `/sounds/binaural/binaural-alpha.wav` | Moodist labels it 'Alpha' in its own 'Binaural Beats' category; our name adds the word Binaural and it sits in our Noise category (6 = 3 noise + 3 binaural) |
+| 59 | Noise (6) | Binaural Beta | `binaural-beta` | Beta | `binaural-beta` | Binaural Beats | `/sounds/binaural/binaural-beta.wav` | Moodist labels it 'Beta' (Binaural Beats category); same note as Alpha |
+| 60 | Noise (6) | Binaural Gamma | `binaural-gamma` | Gamma | `binaural-gamma` | Binaural Beats | `/sounds/binaural/binaural-gamma.wav` | Moodist labels it 'Gamma' (Binaural Beats category); same note as Alpha |
+
+## Totals
+
+| Category | Ours | Moodist category | Moodist category size (whole catalogue) |
+|---|---|---|---|
+| Rain | 8 | Rain | 8 |
+| Nature | 10 | Nature | 12 |
+| Animals | 9 | Animals | 16 |
+| Places | 9 | Places | 16 |
+| Transport | 6 | Transport | 6 |
+| Things | 7 | Things | 16 |
+| City | 5 | Urban | 7 |
+| Noise | 6 | Binaural Beats + Noise | 5 + 3 |
+| **Total** | **60** | | **89 (whole Moodist catalogue)** |
+
+Moodist's catalogue is larger (89 sounds in 9 categories when read); Focus Harbor uses 60 of them. The Credits caption in the app ("60 recordings come from Moodist …") therefore stays truthful.
+
+## Bonus candidates (not in the library)
+
+`02_AppFlow.md` §10d names two pending candidates: **Forest** and **Tin roof**. Neither is in the Moodist catalogue under that name today (Nature: River · Waves · Campfire · Wind · Howling Wind · Wind in Trees · Waterfall · Walk in Snow · Walk on Leaves · Walk on Gravel · Droplets · Jungle; Things has no tin-roof entry). If they are ever added they need their own source and licence record, and the Credits figure must be raised with them.
+
+## The 13 presets
+
+Preset definitions are in `02_AppFlow.md` §10c (`PRESETS` in `audio.js`). A preset is a mix of sound ids + volumes; the ids above are the ones it references. Deep Focus = `brown-noise` 55 · `binaural-alpha` 30.

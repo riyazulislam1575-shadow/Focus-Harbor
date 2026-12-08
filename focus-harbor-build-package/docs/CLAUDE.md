@@ -9,13 +9,13 @@ You are acting as the implementation engineer for **Focus Harbor**, a native And
 | `00_START_HERE.md` | read first — the map of the package |
 | `docs/01_PRD.md` … `docs/09_PrivacyPolicy.md` | the clean, final-state specification (01–09 below) |
 | `docs-original-amended/` | the same documents as they were before this consolidation (with all in-place amendments) — the backup; use only to see how a rule evolved |
-| `reference/` | `main-doc-updates.txt` (the directive ledger), `VERSIONS.md` (the per-version prototype history), `photos-MANIFEST.txt` |
+| `reference/` | `main-doc-updates.txt` (the directive ledger), `VERSIONS.md` (the per-version prototype history), `photos-MANIFEST.txt`, `sound-sources.md` (the 60 sounds ↔ their Moodist source entries) |
 | `prototype/index.html` | the approved prototype — open it in a browser; it is the authority for behaviour, copy and look |
 | `prototype/parts/` | the prototype's readable source (`core.js`, `actions.js`, `views1-3.js`, `audio.js`, `device.js`, `icons.js`, `app.css`, `art/`) |
 | `assets/logo/` | the one logo — `in-use/icon-128.png`, `exports/` (vector + 192 / 512 / 1024 PNG) |
 | `assets/preset-photos/` | the 13 human-approved Wave preset photos + the default hero photo |
 | `assets/proof/` | the screenshots the human approved |
-| `strings/strings.json` | every EN ↔ BN string pair of the prototype with its source location |
+| `strings/strings.json` | every EN ↔ BN string pair of the prototype with its source location. **`strings/strings-docs-only.json`** holds the pairs of the three directives received after the package (Quran offline downloads, Clear Quran audio) — features the prototype does not have; use them the same way |
 
 ## Mandatory Read Order (every session, before any task)
 
@@ -38,7 +38,7 @@ If any of these files is missing, stop and tell the user — do not proceed from
 3. **Never contradict `01_PRD.md` §Out of Scope.** If a task seems to require a Non-Goal, stop and ask.
 4. **Respect "HOLD" and "pending spec" markers literally.** Still open at hand-off: the adult-content model version / threshold, Mindful Scroll's real-device feasibility, the Facebook Lite Stories toggle (`fbl_stories` — do not add silently), the Study Mode "Keep" item, the per-recording licence of every Wave sound, the "proposed" icons (18 dp radius on the nav bar; the Pomodoro / Reports / Protection glyphs), and the architecture sign-off (`04_TRD.md` §2 — stated as locked for implementation, never formally declared final). Build honest placeholders or flag for a decision — never guess a final answer.
 5. **Never invent screens, flows, or copy** not in `02_AppFlow.md` / `03_UI_Spec.md` / the prototype. Every focus tool is fully specified — build exactly what §3 says.
-6. **The prototype is the behavioural reference, not the product.** It is web code (HTML / CSS / JS) simulating a phone; the Android build reproduces its behaviour and look with Compose. Where the prototype and the docs disagree, the prototype's *behaviour* wins (it is what the human approved) — flag the disagreement in `RECONCILIATION.md`'s style and ask if it is a rule.
+6. **The prototype is the behavioural reference, not the product.** It is web code (HTML / CSS / JS) simulating a phone; the Android build reproduces its behaviour and look with Compose. Where the prototype and the docs disagree, the prototype's *behaviour* wins (it is what the human approved) — flag the disagreement in `RECONCILIATION.md`'s style and ask if it is a rule. Its simulation-only parts — the fake phone and launcher, the simulated settings / biometrics / notifications, the *Try it outside the app* buttons and demo sessions, demo sources, and every string marked `"prototypeOnly": true` in `strings/strings.json` — are never built (`02_AppFlow.md` §0b).
 7. **Schema changes follow `05_Schema.md` §4:** Room `Migration` objects only, exported schema JSON committed, never `fallbackToDestructiveMigration()` in a shipped build.
 8. **No cloud backend, login system, or remote sync** without explicit human approval — local-first / on-device by design.
 9. **Security non-negotiables:** PIN stored as a Keystore-backed hash only; Accessibility-gated features fail safe and visibly, never silently; on-device adult-content processing only — no frame / image data leaves the device; the Set New PIN screen deliberately has no `FLAG_SECURE`.
@@ -46,6 +46,7 @@ If any of these files is missing, stop and tell the user — do not proceed from
 11. **Locked product rules — never change silently:** exactly 5 tabs in the fixed order; the four system apps (Phone, Contacts, Messages, Camera) are never blocked by anything; sound ids never change; the six Noise briefs are used verbatim; Deep Focus = Brown Noise 55 · Binaural Alpha 30; the Credits figure equals the library count (60); the PIN lockout starts at the 3rd wrong attempt; the four system apps aside, every block screen has exactly one primary action.
 12. **When uncertain, ask — don't guess.** Treat every "pending" / "HOLD" as a stop sign, not an invitation to fill the gap.
 13. **Keep commits atomic and scoped to one plan item.**
+14. **Repository invariants:** the committed `android/app/debug.keystore` and `debug.keystore.b64` are intentional (never delete or regenerate them); JVM unit tests never call `SystemClock.elapsedRealtime()` (inject the clock) and keep one monitor scenario per test (`backgroundScope` work needs `runCurrent()`); keep `.github/workflows/android-build.yml` green before a task is called done.
 
 ## Session Startup Checklist (silently, before responding to the first real task)
 - [ ] Read all 9 docs above — Plan, then BugFixes, then the Decision Log last.

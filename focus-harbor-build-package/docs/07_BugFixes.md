@@ -74,6 +74,32 @@ YouTube link / playlist playback (`02_AppFlow.md` §10h) was flagged in §6 / §
 
 ---
 
+## 16. Performance and DNS-offline handling (added 2026-12-08)
+
+### 16a. App feels slow, tab switching, battery report (7 Dec 2026)
+- **Causes found at source level and fixed in 9f84546:** (1) the accessibility service received every `typeWindowContentChanged` event; `accessibility_service_config.xml` now declares `typeWindowStateChanged` + `flagDefault` + `canRetrieveWindowContent` with a 300 ms timeout; (2) `ProtectionStatusChecker.inspect()` does Binder work and ran on Main; `refreshEnvironment` now calls it on `Dispatchers.IO`; (3) the Compose NavHost default 700 ms cross-fade is replaced by `fadeIn(tween(180))` / `fadeOut(tween(120))` on all four transitions.
+- **Verified on the Honor 400 Lite (run-17 and run-18 APKs):** tab switching is fast. The battery report the user sent was judged normal: foreground 70.68 mAh in 23 min 25 s = 1.35 % of the 5230 mAh battery (about 3.5 %/h), background 3.73 mAh/day = 0.07 %. A post-fix battery-usage screenshot is still open.
+- **Not changed (needs the human's OK):** the splash scene holds 3600 / 1300 / 1200 ms + a 280 ms fade (`BootSplashRules`; `splashAnimationEnabled` defaults to true and has no UI toggle). Per `02_AppFlow.md` §0a the hold times are the agent's choice; a shorter scene is a one-line change once approved. Debug builds are also slower than release builds; judge performance on a release build before tuning further.
+
+### 16b. No network must not look like a DNS tamper (8 Dec 2026)
+- **Layer 1 (9f84546):** an unvalidated network reports `isPrivateDnsActive = false`; the monitor ignores the DNS check when there is no active network or within 2 s of a network change (the network-settling guard).
+- **Layer 2 (607a597):** on some skins the cellular network stays VALIDATED for a while after mobile data is switched off while `LinkProperties` already reports no Private DNS, so a network-based rule cannot tell "no DNS right now" from "setting changed". The tamper decision therefore reads the Private DNS **setting**: `Settings.Global` `private_dns_mode` / `private_dns_specifier`. `"hostname"` with `family.adguard-dns.com` (case-insensitive, trimmed) = intact; `"off"` / `"opportunistic"` = changed; `null` (unreadable) falls back to the network check (`isDnsSettingIntact(mode, specifier, validated)`). `ProtectionMonitor.detectTamperCause` uses `dnsSettingIntact`; the setup gate keeps `isPrivateDnsValid`.
+- **UI:** `ProtectionEnvironmentStatus.dnsStatus` is `ACTIVE` (green *Private DNS active*), `NOT_SET` (warning *Private DNS not set*) or `NOT_CHECKED` (neutral *DNS offline*, `prot_status_dns_offline`); the Home chip and the Health Private DNS row use it. While offline the Home card shows the OFF-looking state; the database keeps Protection ON and the card returns to ON by itself when the network is back (**kept by D-121**). A real change (Private DNS set to Off with the network on) turns Protection OFF with the banner; restoring the DNS does not resume Protection by itself (device-verified 8 Dec 2026, run-18 APK).
+- **Flagged for Phase 4 polish:** while offline the OFF-looking card still opens the pause flow when tapped, because Protection is actually ON.
+
+### 16c. Unit tests and CI (runs #10 – #20, 7 – 8 Dec 2026)
+- JVM unit tests cannot call `SystemClock.elapsedRealtime()`; every `ProtectionMonitor` built in a test injects `elapsedRealtime` (320edae).
+- One scenario group per monitor test, with a fixed clock inside the test: `start()` launches `checkNow()` and the collector in `backgroundScope`; those stay queued while a test moves on and re-enable Protection, then run with an older grace window and flip the state (runs #17 – #19).
+- `testScheduler.advanceUntilIdle()` does not run tasks launched in `backgroundScope` (it stops when no foreground tasks remain); use `testScheduler.runCurrent()` to let a monitor's collector subscribe before emitting on a process-wide flow (`drop(1)` would otherwise discard the first value) — 97f8b43, 4199d03.
+- Gradle Kotlin DSL: never write `java.util.X` inline in `.gradle.kts` (`java` resolves to the Gradle extension); use `import java.util.Base64` (55749fb, run #16).
+- Typed `combine` stops at 5 flows; 6 or more need the `vararg` overload (13409c5, runs #7 / #8).
+- The committed debug keystore is intentional: it was deleted once in a "chore" commit (run #13); since 320edae `build.gradle.kts` recreates it from the committed `debug.keystore.b64` when missing.
+- The workflow now prints failed unit tests as run annotations (4199d03), so the test names are visible without downloading the log. Run #20 (4199d03): 47 tests, 0 failed, APK built.
+
 ## Fix log (append one dated line per verified fix: item · device · build · what was verified)
 
-- (none yet — the new build starts with every item above open, except §1 whose asset now exists)
+- 2026-12-07 · Honor 400 Lite · CI run #9 (13409c5) → fix 71589a2 · **Protection OFF after every reboot** with the banner *Accessibility service stopped* while the Accessibility toggle was on. Cause: the fail-safe ran at process start before the system re-bound the service (and treated "no network" as a DNS change). Fix: 20 s grace for an enabled-but-unbound service, offline is not DNS tamper, `onInterrupt` no longer marks the service disconnected. Verified by the human: Protection stays ON across a reboot (7 Dec). Follow-up: when the service is enabled but genuinely stopped (OEM background kill), the Accessibility step shows the repair card (D-120, Task 1.8b).
+- 2026-12-08 · Honor 400 Lite · CI run #17 APK (55749fb, fixes from 9f84546) · **App feels slow / tab switching** — accessibility event flood, `inspect()` on Main and the 700 ms NavHost fade fixed; verified: tab switching fast. Battery report judged normal (foreground 1.35 % of the battery in 23 min; background 3.73 mAh / day).
+- 2026-12-08 · Honor 400 Lite · CI run #17 APK · **Protection stays ON across a reboot** (re-check of the 71589a2 fix) — verified.
+- 2026-12-08 · Honor 400 Lite · CI run #18 APK (607a597) · **Data off must not raise a DNS tamper** — setting-based DNS check; verified: data off → Home card OFF-looking with the *DNS offline* chip, no banner, back to ON by itself when the network returns (kept, D-121); Private DNS set to Off with the network on → Protection OFF + banner; DNS restored → stays OFF until the card is tapped.
+- 2026-12-08 · CI run #20 (4199d03) · **First green unit-test run since #9** — 47 tests, 0 failed, APK built (test-only fixes 320edae, 97f8b43, 4199d03; see §16c).

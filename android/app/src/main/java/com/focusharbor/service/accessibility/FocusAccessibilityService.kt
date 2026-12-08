@@ -2,6 +2,8 @@ package com.focusharbor.service.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.os.SystemClock
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.focusharbor.FocusHarborApplication
 import com.focusharbor.data.db.entity.AppPreferencesEntity
@@ -18,10 +20,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Accessibility service backbone with Task 1.8 fail-safe enforcement:
+ * Accessibility service backbone with Task 1.8 fail-safe enforcement and Task 2.1 surface detection:
  * - Tracks live bind/connection state (`isConnected`) for `ProtectionStatusChecker` and `ProtectionMonitor`.
- * - Before evaluating any future Phase 2 blocker/scroll trigger, consults [AccessibilityBlockingGuard];
+ * - Before evaluating any blocker trigger, consults [AccessibilityBlockingGuard];
  *   if Accessibility permission is revoked or the service was stopped, blocking strictly no-ops.
+ * - Filters to candidate platforms before reading the node tree and throttles content-change bursts
+ *   to keep navigation responsive (`07_BugFixes.md` §16a).
  */
 class FocusAccessibilityService : AccessibilityService() {
 
@@ -30,6 +34,15 @@ class FocusAccessibilityService : AccessibilityService() {
 
     @Volatile
     private var latestPreferences: AppPreferencesEntity? = null
+
+    @Volatile
+    private var lastContentInspectAtMs: Long = 0L
+
+    @Volatile
+    private var lastLoggedKey: String? = null
+
+    @Volatile
+    private var lastForegroundPackage: String? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -52,6 +65,18 @@ class FocusAccessibilityService : AccessibilityService() {
         val targetPackage = event.packageName?.toString() ?: return
         if (targetPackage == packageName) return
 
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            targetPackage != SYSTEM_UI_PACKAGE &&
+            targetPackage != lastForegroundPackage
+        ) {
+            lastForegroundPackage = targetPackage
+            lastLoggedKey = null
+        }
+
+        if (!AccessibilitySurfaceDetector.isCandidatePackage(targetPackage)) {
+            return
+        }
+
         val app = applicationContext as? FocusHarborApplication ?: return
         val env = app.protectionMonitor.environmentFlow.value
         val prefs = latestPreferences ?: return
@@ -64,10 +89,59 @@ class FocusAccessibilityService : AccessibilityService() {
         )
         if (gate !is BlockingGateDecision.Enforce) {
             // Fail-safe no-op whenever permission is revoked, service is disconnected, or Protection is off.
+            lastLoggedKey = null
             return
         }
 
-        // TODO(Task 2.1): Foreground app, Reels & Shorts, Stories, Mindful Scroll, and NSFW triggers.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastContentInspectAtMs < CONTENT_EVENT_THROTTLE_MS) {
+                return
+            }
+            lastContentInspectAtMs = nowMs
+        }
+
+        val snapshot = runCatching {
+            AccessibilityNodeExtractor.extract(
+                event = event,
+                root = rootInActiveWindow,
+                targetPackage = targetPackage,
+            )
+        }.getOrNull() ?: return
+
+        val toggles = ReelsShortsConfigParser.parseToggles(prefs.reelsShortsToggles)
+        when (
+            val outcome = AccessibilitySurfaceDetector.inspectWithGuard(
+                snapshot = snapshot,
+                protectionEnabled = prefs.protectionEnabled,
+                env = env,
+                toggles = toggles,
+            )
+        ) {
+            is AccessibilityInspectionOutcome.Detected -> {
+                val detected = outcome.result
+                val logKey = "${targetPackage}:${detected.surface.shortFormSubType}:${detected.blockEnabled}"
+                if (logKey != lastLoggedKey) {
+                    lastLoggedKey = logKey
+                    Log.d(
+                        TAG,
+                        "Detected surface=${detected.surface.shortFormSubType} " +
+                            "app=${detected.surface.platform.appId} " +
+                            "pkg=$targetPackage " +
+                            "blockEnabled=${detected.blockEnabled} " +
+                            "countsTowardLock=${detected.surface.countsTowardLock} " +
+                            "reason=${detected.reason}",
+                    )
+                }
+                // TODO(Task 2.2 / Task 2.10): Attempt counting, 10s hard-lock, and block overlay screens.
+            }
+            is AccessibilityInspectionOutcome.NoMatch -> {
+                lastLoggedKey = null
+            }
+            is AccessibilityInspectionOutcome.Ignored -> {
+                lastLoggedKey = null
+            }
+        }
     }
 
     override fun onInterrupt() {
@@ -91,9 +165,15 @@ class FocusAccessibilityService : AccessibilityService() {
         serviceScope?.cancel()
         serviceScope = null
         latestPreferences = null
+        lastLoggedKey = null
+        lastForegroundPackage = null
     }
 
     companion object {
+        private const val TAG = "FocusSurfaceDetect"
+        private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
+        private const val CONTENT_EVENT_THROTTLE_MS = 250L
+
         private val _isConnected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 

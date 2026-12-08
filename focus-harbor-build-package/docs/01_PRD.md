@@ -25,9 +25,9 @@ Focus Harbor takes an **enforcement-first** approach: real OS-level blocking (Ac
 ## 3. User Stories
 
 ### Epic A — Protection Setup
-- **US-01** — As a new user, I complete a guided **seven-step first-time setup** (Tutorial → Private DNS → Display-over-other-apps permission → Accessibility permission → the OEM battery / Autostart / background-running step → Verification → Enable) so Main Protection is correctly configured before it can be turned on. Every system permission dialog is preceded by an in-app rationale in plain language.
+- **US-01** — As a new user, I complete a guided **seven-step first-time setup** (Tutorial → Private DNS → Display-over-other-apps permission → Accessibility permission → the battery-optimisation step → Verification → Enable) so Main Protection is correctly configured before it can be turned on. Every system permission dialog is preceded by an in-app rationale in plain language.
 - **US-02** — If any required permission is missing or DNS is tampered with, Main Protection cannot be enabled and I am shown exactly what is missing.
-- **US-02a** — On an OEM with aggressive battery management (Xiaomi / Oppo / Vivo / Honor and similar) I am shown manufacturer-specific instructions to exempt Focus Harbor from battery optimisation, enable Autostart and allow background running — a strongly recommended, acknowledged step rather than a hard-verified one (Android offers no reliable way to confirm it was done).
+- **US-02a** — On an OEM with aggressive battery management (Xiaomi / Oppo / Vivo / Honor and similar) I am shown how to exempt Focus Harbor from battery optimisation — one instruction row with an Open button to the system dialog — a strongly recommended, informational step rather than a hard-verified one (Android offers no reliable way to confirm it was done); Next unlocks once I have tapped Open and seen the system dialog, whatever I choose there (D-117 – D-119).
 - **US-03** — I see the Protection Status (ON / OFF) clearly on my Home dashboard at all times.
 
 ### Epic B — Reels & Shorts Blocking

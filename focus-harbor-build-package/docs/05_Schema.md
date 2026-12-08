@@ -53,7 +53,6 @@ Standing rules that cross every table:
 |---|---|---|
 | `setupStep` | `Int` | default `1` — how far the seven-step first-time setup got (1 … 7) |
 | `setupCompleted` (= `onboardingCompleted`) | `Boolean` | default `false` |
-| `batteryOptimizationAcknowledged` | `Boolean` | default `false` — the user tapped "I've done this" on the OEM battery / Autostart / background-running guide. An acknowledgment flag, not a verified system state |
 | `protectionEnabled` | `Boolean` | Main Protection's current state |
 | `dnsTamperFlag` | `String?` | null, or a note of the detected Private-DNS tamper (shown on the Protection Card) |
 
@@ -140,7 +139,7 @@ Standing rules that cross every table:
 | `waveShuffle` | `Boolean` | default `false` |
 | `waveCrossfade` | `Boolean` | default `true` |
 | `myAudioVolume` | `Int` | default `80` |
-| `quranReciter` / `quranSource` | `String` | default `alafasy` / `stream` (`stream` = the live stream, `demo` = the bundled demo) |
+| `quranReciter` / `quranSource` | `String` | default `alafasy` / `stream` (`stream` = the Live-stream segment, `offline` = the Offline segment of downloaded surahs, D-113; the prototype's `demo` value is prototype-only and never written on Android — `02_AppFlow.md` §0b) |
 
 **Calm Space settings** (see §2.14)
 | Column | Type | Notes |
@@ -317,6 +316,21 @@ The live remaining state — distinct from `AppPreferences.dailyPauseAllowanceMi
 | `trackId` | `String` | PK (surah + reciter identifier) |
 | `positionMs` | `Long` | last playback position |
 | `updatedAt` | `Long` | epoch millis |
+
+### 2.12b `QuranOfflineAudio` — the surahs downloaded for offline listening (D-113)
+One row per complete download. A download in progress or a failed one has **no row** (its partial file is deleted); the live progress is in-memory state only.
+
+| Column | Type | Notes |
+|---|---|---|
+| `trackId` | `String` | PK — the same surah + reciter identifier as `QuranProgress.trackId` |
+| `surahNumber` | `Int` | 1–114 |
+| `reciterId` | `String` | `alafasy` · `husary` · `minshawi` · `abdulbasit` (the prototype's four) |
+| `fileName` | `String` | relative path under `filesDir/quran/` — `quran/<reciterId>/<NNN>.mp3` |
+| `bytes` | `Long` | file size at completion (shown in the Offline list and the Data & Storage row) |
+| `downloadedAt` | `Long` | epoch millis |
+| `sourceUrl` | `String` | the exact URL the file came from (for the record; never re-fetched automatically) |
+
+Cleared as a whole by Settings → Data & Storage → **Clear Quran audio** (`02_AppFlow.md` §16d); removed one by one from the Offline list. Deleting a row does not touch `QuranProgress` (the position is simply unused once the file is gone).
 
 ### 2.13 `NotificationSilenceRule`
 | Column | Type | Notes |

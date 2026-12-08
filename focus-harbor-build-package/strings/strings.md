@@ -1,5 +1,8 @@
 # Focus Harbor — UI strings (English ↔ Bengali), extracted from the prototype source
 
+> **`prototypeOnly`** — pairs marked with this flag belong to the prototype's phone simulation (fake launcher, simulated settings / biometrics / notifications, "Try it outside the app", demo sources — `02_AppFlow.md` §0b). The Android app never shows them; the string generator must skip them.
+
+
 1289 unique pairs, pulled mechanically from `prototype/parts/*.js` (`t('EN', 'BN')` calls and the tutorial / Focus Hub `en`/`bn`, `sen`/`sbn` fields). The Bengali is meaning-based with English feature names (the human's rule). This table is a convenience; `prototype/parts/` is the authority (it also has the few strings built with template literals, which a regex cannot catch).
 
 | # | English | বাংলা | defined in |

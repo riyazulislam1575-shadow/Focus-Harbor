@@ -19,9 +19,11 @@ A native Android focus / digital-wellbeing app in Bengali and English: five tabs
 | `reference/main-doc-updates.txt` | the directive ledger the prototype rounds were driven from (1,184 lines) |
 | `reference/VERSIONS.md` | the per-version history of the prototype |
 | `reference/photos-MANIFEST.txt` | the photo / logo manifest with SHA-256 per file |
-| `reference/sound-sources.md` | 1:1 mapping of all 60 Wave sounds to Moodist upstream paths & categories (pending per-recording licence verification) |
+| `strings/strings-docs-only.json` | EN ↔ BN pairs of the three post-package directives (Quran offline downloads, Clear Quran audio) — features the prototype does not have |
+| `reference/icon-options/` | the two Reels & Shorts icon option sheets shown to the human for D-115 (the chosen one is A = `vertical-video`) |
+| `reference/sound-sources.md` | the 60 Wave sounds one per row: our id and name ↔ the Moodist catalogue entry (label, id, category, file path) — the source map for the licence tracker (`02` §10e) |
 | `prototype/index.html` | **the approved prototype** — open in a browser (desktop: a phone frame with a side panel). It is the authority for behaviour, copy and look. |
-| `prototype/parts/` | the prototype's readable source: `core.js` (state `DEFAULTS`, router), `actions.js`, `views1-3.js` (screens), `audio.js` (the 60 sound recipes, 13 presets, surah list), `device.js` (the simulated phone: launcher, Android settings, block screens, the lock screen), `icons.js` (172 glyphs; 174 declarations with `users` and `camera` twice, 367 `<path>` elements, see `RECONCILIATION.md` `P-21`), `app.css`, `art/` (the inline photos as files), `assemble.py` / `split.py` (how `index.html` is built from the parts) |
+| `prototype/parts/` | the prototype's readable source: `core.js` (state `DEFAULTS`, router), `actions.js`, `views1-3.js` (screens), `audio.js` (the 60 sound recipes, 13 presets, surah list), `device.js` (the simulated phone: launcher, Android settings, block screens, the lock screen), `icons.js` (172 glyphs), `app.css`, `art/` (the inline photos as files), `assemble.py` / `split.py` (how `index.html` is built from the parts) |
 | `assets/logo/` | `in-use/icon-128.png` + `exports/` (vector, 192/512/1024, adaptive-icon layers, mono) |
 | `assets/preset-photos/` | 13 preset photos + the default photo, in 192 / 320 / 640 px builds + `source-full-size/` |
 | `assets/proof/` | the 42 images decoded from the prototype (proof set) |
