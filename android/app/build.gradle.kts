@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,7 +12,7 @@ plugins {
 // If the binary is missing (a workspace sync may drop binaries), rebuild it from the base64 copy.
 if (!file("debug.keystore").exists() && file("debug.keystore.b64").exists()) {
     file("debug.keystore").writeBytes(
-        java.util.Base64.getDecoder().decode(file("debug.keystore.b64").readText().filterNot { it.isWhitespace() }),
+        Base64.getDecoder().decode(file("debug.keystore.b64").readText().filterNot { it.isWhitespace() }),
     )
 }
 
