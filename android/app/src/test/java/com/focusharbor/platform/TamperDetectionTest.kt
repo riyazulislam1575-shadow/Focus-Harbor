@@ -310,6 +310,7 @@ class TamperDetectionTest {
                 statusInspector = { env },
             )
             monitor.start()
+            testScheduler.advanceUntilIdle()
             FocusAccessibilityService.setConnectedForTest(true)
             testScheduler.advanceUntilIdle()
             FocusAccessibilityService.setConnectedForTest(false)
