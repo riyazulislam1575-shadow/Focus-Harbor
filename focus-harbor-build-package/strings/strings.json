@@ -9306,8 +9306,8 @@
   ]
  },
  {
-  "en": "One toggle here — not duplicated in App Blocker",
-  "bn": "এখানেই একটি টগল — App Blocker-এ আলাদা করে নেই",
+  "en": "One toggle here; it is not duplicated in App Blocker",
+  "bn": "এখানেই একটি টগল, App Blocker-এ আলাদা করে নেই",
   "files": [
    "views2.js"
   ]

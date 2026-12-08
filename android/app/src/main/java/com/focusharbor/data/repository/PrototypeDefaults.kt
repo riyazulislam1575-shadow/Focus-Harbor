@@ -124,7 +124,7 @@ object PrototypeDefaults {
         DefaultSubjectSpec(id = "ch", name = "Chemistry", color = "#B58B70"),
     )
     val DEFAULT_STUDY_TODOS: List<DefaultTodoSpec> = listOf(
-        DefaultTodoSpec(id = "t1", title = "Ch. 4 problems 1–10", isCompleted = true),
+        DefaultTodoSpec(id = "t1", title = "Ch. 4 problems 1-10", isCompleted = true),
         DefaultTodoSpec(id = "t2", title = "Revise thermodynamics notes", isCompleted = false),
     )
 

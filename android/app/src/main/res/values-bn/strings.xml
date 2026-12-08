@@ -38,19 +38,19 @@
     <string name="setup_open_settings">সেটিংস খুলুন</string>
 
     <string name="setup_tutorial_headline">মন রক্ষা করুন, সময় ফিরে পান, মনোযোগ গড়ুন।</string>
-    <string name="setup_tutorial_body">Main Protection Reels ও Shorts, আপনার বাছাই করা অ্যাপ এবং অ্যাডাল্ট কনটেন্ট ব্লক করে — Private DNS ও Accessibility সার্ভিস ব্যবহার করে। সেটআপে ছয়টি ধাপ:</string>
+    <string name="setup_tutorial_body">Main Protection Reels ও Shorts, আপনার বাছাই করা অ্যাপ এবং অ্যাডাল্ট কনটেন্ট ব্লক করে। এতে ব্যবহার হয় Private DNS ও Accessibility সার্ভিস। সেটআপে ছয়টি ধাপ:</string>
     <string name="setup_tutorial_adguard_sub">AdGuard Family DNS</string>
     <string name="setup_tutorial_permission_sub">পারমিশন</string>
     <string name="setup_tutorial_oem_sub">ফোন অনুযায়ী নির্দেশনা</string>
 
-    <string name="setup_dns_rationale">আপনার ফোন AdGuard Family DNS ব্যবহার করলে অ্যাডাল্ট সাইটগুলো DNS থেকেই ব্লক হয়ে যায়। Focus Harbor শুধু দেখতে পারে এটা চালু আছে কি না — Android কোনো অ্যাপকে এটা বদলাতে দেয় না।</string>
+    <string name="setup_dns_rationale">আপনার ফোন AdGuard Family DNS ব্যবহার করলে অ্যাডাল্ট সাইটগুলো DNS থেকেই ব্লক হয়ে যায়। Focus Harbor শুধু দেখতে পারে এটা চালু আছে কি না, কারণ Android কোনো অ্যাপকে এটা বদলাতে দেয় না।</string>
     <string name="setup_dns_instr_1_prefix">খুলুন </string>
     <string name="setup_dns_instr_1_bold">Settings → Network &amp; internet → Private DNS</string>
     <string name="setup_dns_instr_2_prefix">বেছে নিন </string>
     <string name="setup_dns_instr_2_bold">“Private DNS provider hostname”</string>
     <string name="setup_dns_instr_3_prefix">লিখুন </string>
     <string name="setup_dns_instr_3_suffix"> এবং সেভ করুন</string>
-    <string name="setup_dns_instr_4">এরপর এখানে ফিরে আসুন — আমরা নিজে থেকেই যাচাই করে নেব</string>
+    <string name="setup_dns_instr_4">এরপর এখানে ফিরে আসুন, আমরা নিজে থেকেই যাচাই করে নেব</string>
     <string name="setup_dns_open_btn">প্রাইভেট DNS সেট করুন</string>
     <string name="setup_dns_detected">AdGuard Family DNS পাওয়া গেছে</string>
     <string name="setup_dns_waiting">AdGuard Family DNS-এর জন্য অপেক্ষা…</string>
@@ -68,7 +68,7 @@
     <string name="setup_overlay_grant_btn">Display over apps দিন</string>
     <string name="setup_next_accessibility">পরের ধাপ: Accessibility</string>
 
-    <string name="setup_acc_rationale">Reels ও Shorts ব্লক, App Blocker এবং ফোনেই পরীক্ষা — সবই Android-এর Accessibility সার্ভিস দিয়ে সামনের অ্যাপ দেখে করে। আপনি যা লেখেন তার কিছুই জমা রাখা বা কোথাও পাঠানো হয় না।</string>
+    <string name="setup_acc_rationale">Reels ও Shorts ব্লক, App Blocker এবং ফোনেই পরীক্ষা, সবই Android-এর Accessibility সার্ভিস দিয়ে সামনের অ্যাপ দেখে করে। আপনি যা লেখেন তার কিছুই জমা রাখা বা কোথাও পাঠানো হয় না।</string>
     <string name="setup_acc_title">Accessibility সার্ভিস</string>
     <string name="setup_acc_running">দেওয়া আছে এবং চলছে</string>
     <string name="setup_acc_stopped">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে</string>
@@ -80,11 +80,11 @@
 
     <string name="setup_oem_title">চালু রাখুন</string>
     <string name="setup_oem_detected_badge">%1$s শনাক্ত</string>
-    <string name="setup_oem_intro_recognized">%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।</string>
-    <string name="setup_oem_intro_generic">কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।</string>
+    <string name="setup_oem_intro_recognized">%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান, এটা খুব জরুরি।</string>
+    <string name="setup_oem_intro_generic">কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান, এটা খুব জরুরি।</string>
     <string name="setup_oem_battery_title">ব্যাটারি সাশ্রয় এড়িয়ে যান</string>
     <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted। ট্যাপ করলে সিস্টেম ডায়ালগ খুলবে।</string>
-    <string name="setup_oem_open_first_hint">আগে Open চাপুন — এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই।</string>
+    <string name="setup_oem_open_first_hint">আগে Open চাপুন, এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই।</string>
 
     <string name="setup_verify_desc">Main Protection যে তিনটি জিনিসের উপর নির্ভর করে, সেগুলো যাচাই করা হয়। তিনটিই ঠিক না হওয়া পর্যন্ত কিছুই চালু হয় না।</string>
     <string name="setup_badge_verified">যাচাই হয়েছে</string>
@@ -93,7 +93,7 @@
     <string name="setup_next_enable">পরের ধাপ: Main Protection চালু করা</string>
 
     <string name="setup_enable_title">Main Protection চালু করুন</string>
-    <string name="setup_enable_desc">সব প্রস্তুত। এখন থেকে Reels ও Shorts, আপনার ব্লক করা অ্যাপ, Focus Profile ও অ্যাডাল্ট কনটেন্ট সুরক্ষিত থাকবে — আর কোনো পারমিশন হারালে সুরক্ষা নিজে থেকেই বন্ধ হয়ে যাবে, চালু থাকার ভান করবে না।</string>
+    <string name="setup_enable_desc">সব প্রস্তুত। এখন থেকে Reels ও Shorts, আপনার ব্লক করা অ্যাপ, Focus Profile ও অ্যাডাল্ট কনটেন্ট সুরক্ষিত থাকবে। আর কোনো পারমিশন হারালে সুরক্ষা নিজে থেকেই বন্ধ হয়ে যাবে, চালু থাকার ভান করবে না।</string>
     <string name="setup_enable_card_title">সুরক্ষা চালু</string>
     <string name="setup_enable_card_sub">প্রাইভেট DNS · Accessibility · Display over apps</string>
     <string name="setup_enable_guard_error">আগে যাচাই পাস করতে হবে</string>
@@ -111,7 +111,7 @@
     <string name="tamper_banner_dns_title">Private DNS বদলে গেছে।</string>
     <string name="tamper_banner_acc_title">Accessibility সার্ভিস বন্ধ হয়ে গেছে।</string>
     <string name="tamper_banner_display_title">অন্য অ্যাপের উপরে দেখানোর পারমিশন বাতিল হয়েছে।</string>
-    <string name="tamper_banner_body">তাই সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে — যাতে ভুল বোঝানো না হয়।</string>
+    <string name="tamper_banner_body">তাই সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে, যাতে ভুল বোঝানো না হয়।</string>
     <string name="action_fix_now">এখনই ঠিক করুন</string>
 
     <string name="toast_tamper_prefix">সুরক্ষা নিজে থেকেই বন্ধ হয়ে গেছে: </string>
@@ -122,8 +122,8 @@
 
     <!-- Accessibility fail-safe banner & Protection Health route (Task 1.8, 02_AppFlow.md §15 & §20) -->
     <string name="banner_blocking_not_working_title">ব্লকিং এখন কাজ করছে না।</string>
-    <string name="banner_acc_revoked_body">Accessibility সার্ভিস চলছে না — নিয়মগুলো সেভ থাকে কিন্তু প্রয়োগ হয় না।</string>
-    <string name="banner_acc_stopped_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে — আবার চালু না হওয়া পর্যন্ত ব্লকিং প্রয়োগ হবে না।</string>
+    <string name="banner_acc_revoked_body">Accessibility সার্ভিস চলছে না, তাই নিয়মগুলো সেভ থাকে কিন্তু প্রয়োগ হয় না।</string>
+    <string name="banner_acc_stopped_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে। আবার চালু না হওয়া পর্যন্ত ব্লকিং প্রয়োগ হবে না।</string>
     <string name="action_fix_in_setup">সেটআপ থেকে ঠিক করুন</string>
 
     <string name="health_title">সুরক্ষার অবস্থা</string>
@@ -138,8 +138,8 @@
     <string name="health_main_on_sub">দরকারি সব অংশ একসাথে কাজ করছে</string>
     <string name="health_main_off_sub">বন্ধ</string>
     <string name="health_overlay_sub">হার্ড-লক স্ক্রিন ও ওভারলে</string>
-    <string name="health_acc_stopped_title">Accessibility সার্ভিস — সার্ভিস চলছে না</string>
-    <string name="health_acc_repair_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে (প্রায়ই OEM ব্যাটারি নীতির কারণে)। মেরামত Focus Harbor-এর নিজস্ব লিসেনার আবার নিবন্ধন করে আটকে থাকা অবস্থা পরিষ্কার করে — এটি Android পারমিশন বা আপনার ফোনের ব্যাটারি সেটিংস বদলাতে পারে না।</string>
+    <string name="health_acc_stopped_title">Accessibility সার্ভিস: সার্ভিস চলছে না</string>
+    <string name="health_acc_repair_body">দেওয়া আছে, কিন্তু সিস্টেম থামিয়ে দিয়েছে (প্রায়ই OEM ব্যাটারি নীতির কারণে)। মেরামত Focus Harbor-এর নিজস্ব লিসেনার আবার নিবন্ধন করে আটকে থাকা অবস্থা পরিষ্কার করে। এটি Android পারমিশন বা আপনার ফোনের ব্যাটারি সেটিংস বদলাতে পারে না।</string>
     <string name="health_repair">মেরামত</string>
     <string name="toast_repair_rechecked">লিসেনার আবার নিবন্ধিত · আবার যাচাই…</string>
     <string name="health_badge_inactive">বন্ধ</string>
@@ -147,7 +147,7 @@
     <!-- Usage Access lazy request, Hero Stat Row & Reports usage prompt (Task 1.8a, 02_AppFlow.md §2h & §13) -->
     <string name="hero_screen_time">স্ক্রিন টাইম</string>
     <string name="hero_enable_usage_access">এটি দেখতে Usage Access দিন ›</string>
-    <string name="hero_first_day">আপনার প্রথম দিন — অ্যাপ ব্যবহার করলে পরিসংখ্যান আসবে</string>
+    <string name="hero_first_day">আপনার প্রথম দিন। অ্যাপ ব্যবহার করলে পরিসংখ্যান আসবে</string>
     <string name="hero_no_usage_yesterday">গতকালের ব্যবহার নেই</string>
     <string name="hero_vs_yesterday">গতকালের তুলনায়</string>
     <string name="hero_time_saved">সময় সাশ্রয়</string>
@@ -178,7 +178,7 @@
     <string name="storage_clear_quran_confirm_title">কুরআন অডিও মুছবেন?</string>
     <string name="storage_clear_quran_confirm_body">ডাউনলোড করা সব সুরাহ (%1$s) মুছে যাবে। আপনার সেটিংস, প্রোফাইল, পড়ার হিসাব, মিক্স ও বিরতির ইতিহাস থাকবে।</string>
     <string name="storage_clear_quran_toast">কুরআন অডিও মুছে ফেলা হয়েছে</string>
-    <string name="storage_clear_cache_hint">শুধু অস্থায়ী ফাইল — ডাউনলোড করা কুরআন অডিও থাকবে।</string>
+    <string name="storage_clear_cache_hint">শুধু অস্থায়ী ফাইল। ডাউনলোড করা কুরআন অডিও থাকবে।</string>
     <string name="my_audio_play_error_toast">এই অডিও ফাইলটি চালানো যায়নি।</string>
     <string name="setup_restricted_hint_title">টগল ধূসর? \"Controlled by restricted setting\" লেখা আছে?</string>
     <string name="setup_restricted_hint_body">ফাইল থেকে ইনস্টল করা অ্যাপের এই পারমিশন Android আটকে রাখে। একবার অনুমতি দিন: App info → ⋮ (উপরে ডানে) → Allow restricted settings, তারপর ফিরে এসে টগল চালু করুন।</string>
@@ -229,7 +229,7 @@
     <string name="reels_desc_ig_reels">উল্লম্ব শর্ট-ফর্ম ফিড</string>
     <string name="reels_desc_yt_shorts">সাধারণ লম্বা ভিডিও ব্রাউজিংয়ে কোনো বাধা নেই</string>
     <string name="reels_desc_yt_comments">ঐচ্ছিক · কমেন্ট বন্ধ থাকে, ভিডিও স্বাভাবিকভাবে চলে</string>
-    <string name="reels_desc_tiktok_full">এখানেই একটি টগল — App Blocker-এ আলাদা করে নেই</string>
+    <string name="reels_desc_tiktok_full">এখানেই একটি টগল, App Blocker-এ আলাদা করে নেই</string>
     <string name="reels_footer_note">Accessibility পারমিশন বাতিল হলে এই স্ক্রিনে টগলের বদলে একটি ব্যানার দেখায়, যেখান থেকে সেটআপে ফিরে যাওয়া যায়।</string>
     <string name="reels_no_apps_title">সমর্থিত কোনো অ্যাপ ইনস্টল করা নেই</string>
     <string name="reels_no_apps_body">Facebook, Facebook Lite, Instagram, YouTube ও TikTok ইনস্টল থাকলে তাদের সুইচ এখানে দেখাবে।</string>

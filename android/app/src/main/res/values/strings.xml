@@ -38,19 +38,19 @@
     <string name="setup_open_settings">Open settings</string>
 
     <string name="setup_tutorial_headline">Protect Your Mind, Reclaim Your Time, Build Your Focus.</string>
-    <string name="setup_tutorial_body">Main Protection blocks Reels &amp; Shorts, apps you choose, and adult content — using Private DNS and the Accessibility service. Setup takes six steps:</string>
+    <string name="setup_tutorial_body">Main Protection blocks Reels &amp; Shorts, apps you choose, and adult content, using Private DNS and the Accessibility service. Setup takes six steps:</string>
     <string name="setup_tutorial_adguard_sub">AdGuard Family DNS</string>
     <string name="setup_tutorial_permission_sub">Permission</string>
     <string name="setup_tutorial_oem_sub">Device-specific guide</string>
 
-    <string name="setup_dns_rationale">Points your phone at AdGuard Family DNS so adult sites are blocked at the DNS level. Focus Harbor can only verify this — Android doesn\'t let an app set it for you.</string>
+    <string name="setup_dns_rationale">Points your phone at AdGuard Family DNS so adult sites are blocked at the DNS level. Focus Harbor can only verify this, because Android doesn\'t let an app set it for you.</string>
     <string name="setup_dns_instr_1_prefix">Open </string>
     <string name="setup_dns_instr_1_bold">Settings → Network &amp; internet → Private DNS</string>
     <string name="setup_dns_instr_2_prefix">Choose </string>
     <string name="setup_dns_instr_2_bold">“Private DNS provider hostname”</string>
     <string name="setup_dns_instr_3_prefix">Enter </string>
     <string name="setup_dns_instr_3_suffix"> and save</string>
-    <string name="setup_dns_instr_4">Come back here — we check automatically</string>
+    <string name="setup_dns_instr_4">Come back here. We check automatically</string>
     <string name="setup_dns_open_btn">Set Private DNS</string>
     <string name="setup_dns_detected">AdGuard Family DNS detected</string>
     <string name="setup_dns_waiting">Waiting for AdGuard Family DNS…</string>
@@ -80,11 +80,11 @@
 
     <string name="setup_oem_title">Keep it running</string>
     <string name="setup_oem_detected_badge">%1$s detected</string>
-    <string name="setup_oem_intro_recognized">%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.</string>
-    <string name="setup_oem_intro_generic">Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.</string>
+    <string name="setup_oem_intro_recognized">%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor (strongly recommended).</string>
+    <string name="setup_oem_intro_generic">Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor (strongly recommended).</string>
     <string name="setup_oem_battery_title">Ignore battery optimizations</string>
     <string name="setup_oem_battery_sub">Apps → Focus Harbor → Battery → Unrestricted. Tapping opens the system dialog.</string>
-    <string name="setup_oem_open_first_hint">Tap Open first — Next unlocks afterwards. Cancel in the dialog is fine.</string>
+    <string name="setup_oem_open_first_hint">Tap Open first; Next unlocks afterwards. Cancel in the dialog is fine.</string>
 
     <string name="setup_verify_desc">We check the three things Main Protection depends on. Nothing is enabled until all of them pass.</string>
     <string name="setup_badge_verified">Verified</string>
@@ -93,7 +93,7 @@
     <string name="setup_next_enable">Next: Enable Main Protection</string>
 
     <string name="setup_enable_title">Enable Main Protection</string>
-    <string name="setup_enable_desc">Everything is in place. From now on Reels &amp; Shorts, the apps you block, your focus profiles and adult content are protected — and if any permission is lost, protection turns itself off instead of pretending.</string>
+    <string name="setup_enable_desc">Everything is in place. From now on Reels &amp; Shorts, the apps you block, your focus profiles and adult content are protected, and if any permission is lost, protection turns itself off instead of pretending.</string>
     <string name="setup_enable_card_title">Protection ON</string>
     <string name="setup_enable_card_sub">Private DNS · Accessibility · Display over apps</string>
     <string name="setup_enable_guard_error">Verification must pass first</string>
@@ -122,8 +122,8 @@
 
     <!-- Accessibility fail-safe banner & Protection Health route (Task 1.8, 02_AppFlow.md §15 & §20) -->
     <string name="banner_blocking_not_working_title">Blocking is not working.</string>
-    <string name="banner_acc_revoked_body">The Accessibility service isn\'t running — rules are saved but not enforced.</string>
-    <string name="banner_acc_stopped_body">Granted, but the system stopped it — blocking is not enforced until it runs again.</string>
+    <string name="banner_acc_revoked_body">The Accessibility service isn\'t running, so rules are saved but not enforced.</string>
+    <string name="banner_acc_stopped_body">Granted, but the system stopped it, so blocking is not enforced until it runs again.</string>
     <string name="action_fix_in_setup">Fix in setup</string>
 
     <string name="health_title">Protection Health</string>
@@ -138,8 +138,8 @@
     <string name="health_main_on_sub">All required components working together</string>
     <string name="health_main_off_sub">Off</string>
     <string name="health_overlay_sub">Hard-lock screen and overlays</string>
-    <string name="health_acc_stopped_title">Accessibility Service — Service Not Running</string>
-    <string name="health_acc_repair_body">Granted, but the system stopped it (often the OEM battery policy). Repair re-registers Focus Harbor\'s own listeners and clears stuck state — it can\'t change an Android permission or your phone\'s battery settings.</string>
+    <string name="health_acc_stopped_title">Accessibility Service: Service Not Running</string>
+    <string name="health_acc_repair_body">Granted, but the system stopped it (often the OEM battery policy). Repair re-registers Focus Harbor\'s own listeners and clears stuck state. It can\'t change an Android permission or your phone\'s battery settings.</string>
     <string name="health_repair">Repair</string>
     <string name="toast_repair_rechecked">Listeners re-registered · re-checking…</string>
     <string name="health_badge_inactive">Inactive</string>
@@ -147,7 +147,7 @@
     <!-- Usage Access lazy request, Hero Stat Row & Reports usage prompt (Task 1.8a, 02_AppFlow.md §2h & §13) -->
     <string name="hero_screen_time">Screen time</string>
     <string name="hero_enable_usage_access">Enable Usage Access to see this ›</string>
-    <string name="hero_first_day">Your first day — stats appear as you use apps</string>
+    <string name="hero_first_day">Your first day. Stats appear as you use apps</string>
     <string name="hero_no_usage_yesterday">No usage yesterday</string>
     <string name="hero_vs_yesterday">vs yesterday</string>
     <string name="hero_time_saved">Time saved</string>
@@ -178,7 +178,7 @@
     <string name="storage_clear_quran_confirm_title">Clear Quran audio?</string>
     <string name="storage_clear_quran_confirm_body">All downloaded surahs (%1$s) are removed. Settings, profiles, study log, mixes and pause history stay.</string>
     <string name="storage_clear_quran_toast">Quran audio cleared</string>
-    <string name="storage_clear_cache_hint">Temporary files only — downloaded Quran audio stays.</string>
+    <string name="storage_clear_cache_hint">Temporary files only. Downloaded Quran audio stays.</string>
     <string name="my_audio_play_error_toast">This audio file could not be played.</string>
     <string name="setup_restricted_hint_title">Toggle greyed out? \"Controlled by restricted setting\"</string>
     <string name="setup_restricted_hint_body">Android blocks these permissions for apps installed from a file. Allow them once: App info → ⋮ (top right) → Allow restricted settings, then come back and switch the toggle on.</string>
@@ -229,7 +229,7 @@
     <string name="reels_desc_ig_reels">Vertical short-form feed</string>
     <string name="reels_desc_yt_shorts">Normal long-form browsing is never affected</string>
     <string name="reels_desc_yt_comments">Optional · comments stay closed, videos play normally</string>
-    <string name="reels_desc_tiktok_full">One toggle here — not duplicated in App Blocker</string>
+    <string name="reels_desc_tiktok_full">One toggle here; it is not duplicated in App Blocker</string>
     <string name="reels_footer_note">If Accessibility permission is revoked, this screen shows a blocking banner with a link back to setup instead of these toggles.</string>
     <string name="reels_no_apps_title">No supported apps installed</string>
     <string name="reels_no_apps_body">Facebook, Facebook Lite, Instagram, YouTube, and TikTok rows appear here automatically when installed.</string>
