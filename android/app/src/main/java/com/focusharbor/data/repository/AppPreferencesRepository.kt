@@ -141,6 +141,11 @@ class AppPreferencesRepository(
         dao.updateClockStyleJson(PrototypeDefaults.json.encodeToString(clockStyle))
     }
 
+    suspend fun updateReelsShortsToggles(toggles: ReelsShortsToggles) {
+        ensureDefaultRow()
+        dao.updateReelsShortsToggles(PrototypeDefaults.json.encodeToString(toggles))
+    }
+
     companion object {
         /** Reorder-only rule (`03_UI_Spec.md` §7.1, `core.js` `normaliseQa`). */
         fun normaliseDashboardOrder(raw: List<String>): List<String> {

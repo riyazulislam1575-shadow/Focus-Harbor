@@ -197,4 +197,40 @@
     <string name="access_repair_step3_btn">পুনরায় যাচাই</string>
     <string name="access_repair_running">Accessibility সার্ভিস এখন চালু আছে।</string>
     <string name="prot_status_dns_offline">DNS অফলাইন</string>
+
+    <!-- Home Quick Access (Task 2.3, 02_AppFlow.md §2e, views1.js L15-22) -->
+    <string name="qa_section_title">কুইক অ্যাক্সেস</string>
+    <string name="qa_customize">কাস্টমাইজ</string>
+    <string name="qa_schedule_title">Focus Profile</string>
+    <string name="qa_schedule_desc">নির্দিষ্ট সময়ে অ্যাপ ব্লক</string>
+    <string name="qa_reels_title">রিলস ও শর্টস</string>
+    <string name="qa_reels_desc">শর্ট ভিডিও স্ক্রল থামান</string>
+    <string name="qa_clock_title">ঘড়ি</string>
+    <string name="qa_clock_desc">টাইমার ও স্টপওয়াচ</string>
+    <string name="qa_appblocker_title">অ্যাপ ব্লকার</string>
+    <string name="qa_appblocker_desc">অ্যাপ ব্লক বা লিমিট</string>
+    <string name="qa_calm_title">Calm Space</string>
+    <string name="qa_calm_desc">টান সামলান</string>
+    <string name="qa_tutorial_title">টিউটোরিয়াল</string>
+    <string name="qa_tutorial_desc">সব ফিচার, ধাপে ধাপে</string>
+
+    <!-- Reels & Shorts Settings Screen (Task 2.3, 02_AppFlow.md §4, 03_UI_Spec.md §7.12, views2.js L241-254) -->
+    <string name="reels_title">রিলস ও শর্টস</string>
+    <string name="reels_error_banner_body">Reels ও Shorts ব্লক করার জন্য Accessibility পারমিশন দরকার।</string>
+    <string name="reels_info_prefix">পরপর ৩ বার চেষ্টা → অ্যাপ বন্ধ হয়ে</string>
+    <string name="reels_info_bold">১০ সেকেন্ডের পূর্ণ-পর্দা লক</string>
+    <string name="reels_info_suffix">চলে। এরপর আবার হোমে ফিরে যাবেন।</string>
+    <string name="reels_separate_app">· আলাদা অ্যাপ</string>
+    <string name="reels_badge_always">সবসময়</string>
+    <string name="reels_desc_fb_short">বাধ্যতামূলক নিয়ম · সবসময় চালু</string>
+    <string name="reels_desc_optional">ঐচ্ছিক</string>
+    <string name="reels_desc_stories">ঐচ্ছিক · শুধু Stories অংশ</string>
+    <string name="reels_desc_fbl_short">বাধ্যতামূলক · আলাদা শনাক্তকরণ, Facebook-এর মতোই নিয়ম</string>
+    <string name="reels_desc_ig_reels">উল্লম্ব শর্ট-ফর্ম ফিড</string>
+    <string name="reels_desc_yt_shorts">সাধারণ লম্বা ভিডিও ব্রাউজিংয়ে কোনো বাধা নেই</string>
+    <string name="reels_desc_yt_comments">ঐচ্ছিক · কমেন্ট বন্ধ থাকে, ভিডিও স্বাভাবিকভাবে চলে</string>
+    <string name="reels_desc_tiktok_full">এখানেই একটি টগল — App Blocker-এ আলাদা করে নেই</string>
+    <string name="reels_footer_note">Accessibility পারমিশন বাতিল হলে এই স্ক্রিনে টগলের বদলে একটি ব্যানার দেখায়, যেখান থেকে সেটআপে ফিরে যাওয়া যায়।</string>
+    <string name="reels_no_apps_title">সমর্থিত কোনো অ্যাপ ইনস্টল করা নেই</string>
+    <string name="reels_no_apps_body">Facebook, Facebook Lite, Instagram, YouTube ও TikTok ইনস্টল থাকলে তাদের সুইচ এখানে দেখাবে।</string>
 </resources>

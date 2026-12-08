@@ -68,4 +68,7 @@ interface AppPreferencesDao {
 
     @Query("UPDATE app_preferences SET clockStyleJson = :clockStyleJson WHERE id = 1")
     suspend fun updateClockStyleJson(clockStyleJson: String)
+
+    @Query("UPDATE app_preferences SET reelsShortsToggles = :togglesJson WHERE id = 1")
+    suspend fun updateReelsShortsToggles(togglesJson: String)
 }

@@ -9206,5 +9206,124 @@
   "files": [
    "views3.js"
   ]
+ },
+ {
+  "en": "Block apps by time windows",
+  "bn": "নির্দিষ্ট সময়ে অ্যাপ ব্লক",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Stop short-form scrolling",
+  "bn": "শর্ট ভিডিও স্ক্রল থামান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Timer & stopwatch",
+  "bn": "টাইমার ও স্টপওয়াচ",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Block apps or set limits",
+  "bn": "অ্যাপ ব্লক বা লিমিট",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Ride out an urge",
+  "bn": "টান সামলান",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Every feature, step by step",
+  "bn": "সব ফিচার, ধাপে ধাপে",
+  "files": [
+   "views1.js"
+  ]
+ },
+ {
+  "en": "Reels & Shorts blocking requires Accessibility permission",
+  "bn": "Reels ও Shorts ব্লক করার জন্য Accessibility পারমিশন দরকার।",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Mandatory rule · always on",
+  "bn": "বাধ্যতামূলক নিয়ম · সবসময় চালু",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Optional",
+  "bn": "ঐচ্ছিক",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Optional · only the Stories surface",
+  "bn": "ঐচ্ছিক · শুধু Stories অংশ",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Mandatory · own detection, same rules as Facebook",
+  "bn": "বাধ্যতামূলক · আলাদা শনাক্তকরণ, Facebook-এর মতোই নিয়ম",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Vertical short-form feed",
+  "bn": "উল্লম্ব শর্ট-ফর্ম ফিড",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Normal long-form browsing is never affected",
+  "bn": "সাধারণ লম্বা ভিডিও ব্রাউজিংয়ে কোনো বাধা নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Optional · comments stay closed, videos play normally",
+  "bn": "ঐচ্ছিক · কমেন্ট বন্ধ থাকে, ভিডিও স্বাভাবিকভাবে চলে",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "One toggle here — not duplicated in App Blocker",
+  "bn": "এখানেই একটি টগল — App Blocker-এ আলাদা করে নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "No supported apps installed",
+  "bn": "সমর্থিত কোনো অ্যাপ ইনস্টল করা নেই",
+  "files": [
+   "views2.js"
+  ]
+ },
+ {
+  "en": "Facebook, Facebook Lite, Instagram, YouTube, and TikTok rows appear here automatically when installed.",
+  "bn": "Facebook, Facebook Lite, Instagram, YouTube ও TikTok ইনস্টল থাকলে তাদের সুইচ এখানে দেখাবে।",
+  "files": [
+   "views2.js"
+  ]
  }
 ]

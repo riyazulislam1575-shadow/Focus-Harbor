@@ -69,6 +69,9 @@ class BottomNavTest {
         assertTrue(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_REPORTS))
         assertEquals(FocusHarborTab.HOME, FocusHarborRoutes.tabForRoute(FocusHarborRoutes.ROUTE_REPORTS))
 
+        assertTrue(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_REELS))
+        assertEquals(FocusHarborTab.HOME, FocusHarborRoutes.tabForRoute(FocusHarborRoutes.ROUTE_REELS))
+
         assertFalse(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_CLOCK))
         assertFalse(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_STUDY_SESSION))
         assertFalse(FocusHarborRoutes.shouldShowBottomBar(FocusHarborRoutes.ROUTE_LOCK_SCREEN))

@@ -63,14 +63,18 @@ import com.focusharbor.platform.ProtectionStatusChecker
 import com.focusharbor.platform.ProtectionToggleAction
 import com.focusharbor.platform.TamperCause
 import com.focusharbor.platform.UsageStatsReader
+import com.focusharbor.service.accessibility.ReelsShortsConfigParser
 import com.focusharbor.ui.components.AccessibilityRevokedBanner
 import com.focusharbor.ui.health.ProtectionHealthRouteScreen
 import com.focusharbor.ui.home.HomeHeroStatRow
 import com.focusharbor.ui.home.HomeProtectionSection
+import com.focusharbor.ui.home.HomeQuickAccessGrid
 import com.focusharbor.ui.home.UsageAccessRationaleDialog
 import com.focusharbor.ui.navigation.FocusHarborBottomBar
 import com.focusharbor.ui.navigation.FocusHarborRoutes
 import com.focusharbor.ui.navigation.FocusHarborTab
+import com.focusharbor.ui.reels.ReelsShortsRouteScreen
+import com.focusharbor.ui.reels.ReelsShortsUiBuilder
 import com.focusharbor.ui.reports.ReportsRouteScreen
 import com.focusharbor.ui.setup.SetupFlowRules
 import com.focusharbor.ui.setup.SetupScreen
@@ -322,6 +326,30 @@ fun FocusHarborApp(
                         onRequestUsageAccess = { showUsageRationaleDialog = true },
                     )
                 }
+                composable(FocusHarborRoutes.ROUTE_REELS) {
+                    ReelsShortsRouteScreen(
+                        reelsShortsTogglesJson = preferences.reelsShortsToggles,
+                        environment = environment,
+                        contentPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onOpenProtectionSetupAccessibility = {
+                            openSetupAt(SetupFlowRules.STEP_ACCESSIBILITY)
+                        },
+                        onToggleOptionalSurface = { rowKey, newEnabled ->
+                            coroutineScope.launch {
+                                val latestToggles = ReelsShortsConfigParser.parseToggles(
+                                    preferencesRepository.getSnapshot().reelsShortsToggles,
+                                )
+                                val updated = ReelsShortsUiBuilder.withOptionalToggle(
+                                    toggles = latestToggles,
+                                    rowKey = rowKey,
+                                    enabled = newEnabled,
+                                )
+                                preferencesRepository.updateReelsShortsToggles(updated)
+                            }
+                        },
+                    )
+                }
                 composable(FocusHarborTab.HOME.route) {
                     HomeTabDestinationHost(
                         preferences = preferences,
@@ -333,6 +361,12 @@ fun FocusHarborApp(
                                 launchSingleTop = true
                             }
                         },
+                        onOpenReelsShorts = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_REELS) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onQuickAccessUnavailable = ::showCapsuleToast,
                         onToggleProtection = ::handleProtectionCardToggle,
                         onClickDnsStatus = {
                             openSetupAt(SetupFlowRules.STEP_PRIVATE_DNS)
@@ -480,6 +514,8 @@ private fun HomeTabDestinationHost(
     usageSummary: HomeUsageSummary,
     onRequestUsageAccess: () -> Unit,
     onOpenReports: () -> Unit,
+    onOpenReelsShorts: () -> Unit,
+    onQuickAccessUnavailable: (String) -> Unit,
     onToggleProtection: () -> Unit,
     onClickDnsStatus: () -> Unit,
     onClickPermissionsStatus: () -> Unit,
@@ -487,19 +523,14 @@ private fun HomeTabDestinationHost(
     contentPadding: PaddingValues,
 ) {
     val tamperCause = TamperCause.fromFlag(preferences.dnsTamperFlag)
-    val bannerVisible = tamperCause != null && !preferences.protectionEnabled
-    val scrollModifier = if (bannerVisible) {
-        Modifier.verticalScroll(rememberScrollState())
-    } else {
-        Modifier
-    }
+    val customizeToastTitle = stringResource(R.string.qa_customize)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .then(scrollModifier)
+            .verticalScroll(rememberScrollState())
             .padding(contentPadding)
             .padding(top = 12.dp),
     ) {
@@ -529,6 +560,18 @@ private fun HomeTabDestinationHost(
             onClickDnsStatus = onClickDnsStatus,
             onClickPermissionsStatus = onClickPermissionsStatus,
             onFixTamper = onFixTamper,
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        HomeQuickAccessGrid(
+            dashboardCardOrder = preferences.dashboardCardOrder,
+            onCustomizeClick = { onQuickAccessUnavailable(customizeToastTitle) },
+            onCardClick = { id, title ->
+                if (id == "reels") {
+                    onOpenReelsShorts()
+                } else {
+                    onQuickAccessUnavailable(title)
+                }
+            },
         )
     }
 }

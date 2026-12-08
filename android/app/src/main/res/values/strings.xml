@@ -197,4 +197,40 @@
     <string name="access_repair_step3_btn">Re-check</string>
     <string name="access_repair_running">Accessibility service is now running.</string>
     <string name="prot_status_dns_offline">DNS offline</string>
+
+    <!-- Home Quick Access (Task 2.3, 02_AppFlow.md §2e, views1.js L15-22) -->
+    <string name="qa_section_title">Quick Access</string>
+    <string name="qa_customize">Customize</string>
+    <string name="qa_schedule_title">Focus Profile</string>
+    <string name="qa_schedule_desc">Block apps by time windows</string>
+    <string name="qa_reels_title">Reels &amp; Shorts</string>
+    <string name="qa_reels_desc">Stop short-form scrolling</string>
+    <string name="qa_clock_title">Clock</string>
+    <string name="qa_clock_desc">Timer &amp; stopwatch</string>
+    <string name="qa_appblocker_title">App Blocker</string>
+    <string name="qa_appblocker_desc">Block apps or set limits</string>
+    <string name="qa_calm_title">Calm Space</string>
+    <string name="qa_calm_desc">Ride out an urge</string>
+    <string name="qa_tutorial_title">Tutorial</string>
+    <string name="qa_tutorial_desc">Every feature, step by step</string>
+
+    <!-- Reels & Shorts Settings Screen (Task 2.3, 02_AppFlow.md §4, 03_UI_Spec.md §7.12, views2.js L241-254) -->
+    <string name="reels_title">Reels &amp; Shorts</string>
+    <string name="reels_error_banner_body">Reels &amp; Shorts blocking requires Accessibility permission</string>
+    <string name="reels_info_prefix">3 consecutive attempts → the app closes and a</string>
+    <string name="reels_info_bold">10-second full-screen lock</string>
+    <string name="reels_info_suffix">follows. Then you\'re back on Home.</string>
+    <string name="reels_separate_app">· separate app</string>
+    <string name="reels_badge_always">Always</string>
+    <string name="reels_desc_fb_short">Mandatory rule · always on</string>
+    <string name="reels_desc_optional">Optional</string>
+    <string name="reels_desc_stories">Optional · only the Stories surface</string>
+    <string name="reels_desc_fbl_short">Mandatory · own detection, same rules as Facebook</string>
+    <string name="reels_desc_ig_reels">Vertical short-form feed</string>
+    <string name="reels_desc_yt_shorts">Normal long-form browsing is never affected</string>
+    <string name="reels_desc_yt_comments">Optional · comments stay closed, videos play normally</string>
+    <string name="reels_desc_tiktok_full">One toggle here — not duplicated in App Blocker</string>
+    <string name="reels_footer_note">If Accessibility permission is revoked, this screen shows a blocking banner with a link back to setup instead of these toggles.</string>
+    <string name="reels_no_apps_title">No supported apps installed</string>
+    <string name="reels_no_apps_body">Facebook, Facebook Lite, Instagram, YouTube, and TikTok rows appear here automatically when installed.</string>
 </resources>
