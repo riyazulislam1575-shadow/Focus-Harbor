@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import com.focusharbor.data.db.dao.AppPreferencesDao
+import com.focusharbor.data.db.dao.BlockedAttemptLogDao
 import com.focusharbor.data.db.dao.ScheduleDao
 import com.focusharbor.data.db.dao.SoundAssetDao
 import com.focusharbor.data.db.entity.AppPreferencesEntity
@@ -60,6 +61,7 @@ import com.focusharbor.data.db.entity.WorryTimeScheduleEntity
 )
 abstract class FocusHarborDatabase : RoomDatabase() {
     abstract fun appPreferencesDao(): AppPreferencesDao
+    abstract fun blockedAttemptLogDao(): BlockedAttemptLogDao
     abstract fun scheduleDao(): ScheduleDao
     abstract fun soundAssetDao(): SoundAssetDao
 

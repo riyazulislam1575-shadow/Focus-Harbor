@@ -5,6 +5,7 @@ import com.focusharbor.data.datastore.FocusHarborPreferencesDataStore
 import com.focusharbor.data.db.FocusHarborDatabase
 import com.focusharbor.data.repository.AppPreferencesRepository
 import com.focusharbor.platform.ProtectionMonitor
+import com.focusharbor.service.accessibility.AttemptCounter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +32,10 @@ class FocusHarborApplication : Application() {
         )
     }
 
+    val attemptCounter: AttemptCounter by lazy {
+        AttemptCounter(blockedAttemptLogDao = database.blockedAttemptLogDao())
+    }
+
     val protectionMonitor: ProtectionMonitor by lazy {
         ProtectionMonitor(
             context = this,
@@ -46,6 +51,11 @@ class FocusHarborApplication : Application() {
         applicationScope.launch {
             appPreferencesRepository.ensureDefaultRow()
             protectionMonitor.start()
+        }
+        applicationScope.launch {
+            appPreferencesRepository.preferencesFlow.collect { prefs ->
+                attemptCounter.onProtectionEnabledChanged(prefs.protectionEnabled)
+            }
         }
     }
 }

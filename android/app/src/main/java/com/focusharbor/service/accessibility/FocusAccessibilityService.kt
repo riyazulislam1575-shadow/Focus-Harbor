@@ -53,6 +53,7 @@ class FocusAccessibilityService : AccessibilityService() {
         prefsCollectorJob = scope.launch {
             app.appPreferencesRepository.preferencesFlow.collect { prefs ->
                 latestPreferences = prefs
+                app.attemptCounter.onProtectionEnabledChanged(prefs.protectionEnabled)
             }
         }
         scope.launch {
@@ -132,8 +133,26 @@ class FocusAccessibilityService : AccessibilityService() {
                             "countsTowardLock=${detected.surface.countsTowardLock} " +
                             "reason=${detected.reason}",
                     )
+                    if (detected.blockEnabled) {
+                        val safetyActive = AttemptCounter.isSafetyModeActive(
+                            safetyModeJson = prefs.safetyModeJson,
+                            nowMillis = System.currentTimeMillis(),
+                        )
+                        serviceScope?.launch {
+                            val decision = app.attemptCounter.onSurfaceDetected(
+                                packageName = targetPackage,
+                                surface = detected.surface,
+                                blockEnabled = true,
+                                reason = detected.reason,
+                                protectionEnabled = prefs.protectionEnabled,
+                                bypassActive = false,
+                                safetyModeActive = safetyActive,
+                            )
+                            Log.d(TAG, AttemptCounter.formatLogLine(decision))
+                        }
+                    }
                 }
-                // TODO(Task 2.2 / Task 2.10): Attempt counting, 10s hard-lock, and block overlay screens.
+                // TODO(Task 2.10): Force-exit app, launch block card, and show 10s hard-lock countdown UI.
             }
             is AccessibilityInspectionOutcome.NoMatch -> {
                 lastLoggedKey = null
