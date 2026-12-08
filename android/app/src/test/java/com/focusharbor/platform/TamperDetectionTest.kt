@@ -186,7 +186,7 @@ class TamperDetectionTest {
     }
 
     @Test
-    fun protectionMonitorBootGraceAndOfflineDnsHandling() = runTest {
+    fun protectionMonitorBootGraceHoldsThenFlipsWhenGraceElapses() = runTest {
         val dao = InMemoryAppPreferencesDao()
         val store = InMemoryStartupPreferencesStore()
         val repo = AppPreferencesRepository(dao, store)
@@ -215,66 +215,95 @@ class TamperDetectionTest {
         )
         monitor.start()
 
-        // (a) Within grace period -> stays enabled, no flip
+        // Within the grace period -> stays enabled, no flip
         monitor.checkNow()
         assertTrue(repo.getSnapshot().protectionEnabled)
 
-        // (b) When grace elapses -> flips to false with "accessibility"
+        // When the grace period elapses -> flips to false with "accessibility"
         currentTime = 7_000L
         monitor.checkNow()
         assertFalse(repo.getSnapshot().protectionEnabled)
         assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
+    }
 
-        // Reset protection for next scenarios
+    @Test
+    fun accessibilityPermissionRevokedFlipsImmediatelyInsideGrace() = runTest {
+        val dao = InMemoryAppPreferencesDao()
+        val store = InMemoryStartupPreferencesStore()
+        val repo = AppPreferencesRepository(dao, store)
+        repo.ensureDefaultRow()
+        repo.updateSetupState(step = 7, completed = true)
         repo.updateProtectionState(enabled = true, tamperFlag = null)
 
-        // (c) accessibilityGranted = false -> flips immediately even inside grace
-        currentTime = 8_000L
-        val noPermEnv = healthyEnv.copy(accessibilityGranted = false)
-        val monitor2 = ProtectionMonitor(
+        val noPermEnv = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = false,
+            accessibilityRunning = false,
+            ignoringBatteryOptimizations = true,
+        )
+
+        val monitor = ProtectionMonitor(
             context = null,
             preferencesRepository = repo,
             scope = backgroundScope,
             accessibilityGraceMs = 5_000L,
-            elapsedRealtime = { currentTime },
+            elapsedRealtime = { 8_000L },
             statusInspector = { noPermEnv },
         )
-        monitor2.start()
-        monitor2.checkNow()
+        monitor.start()
+
+        // accessibilityGranted = false -> flips immediately even inside the grace period
+        monitor.checkNow()
         assertFalse(repo.getSnapshot().protectionEnabled)
         assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)
+    }
 
-        // (d) DNS wrong with hasActiveNetwork = false -> no flip
+    @Test
+    fun offlineNetworkIgnoresDnsTamperWhileOnlineNetworkFlipsImmediately() = runTest {
+        val dao = InMemoryAppPreferencesDao()
+        val store = InMemoryStartupPreferencesStore()
+        val repo = AppPreferencesRepository(dao, store)
+        repo.ensureDefaultRow()
+        repo.updateSetupState(step = 7, completed = true)
         repo.updateProtectionState(enabled = true, tamperFlag = null)
-        currentTime = 9_000L
-        val offlineBadDns = healthyEnv.copy(
+
+        val offlineBadDns = ProtectionEnvironmentStatus(
             privateDnsActive = false,
             privateDnsHostname = "dns.google",
             hasActiveNetwork = false,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = false,
+            ignoringBatteryOptimizations = true,
             dnsSettingIntact = false,
         )
-        val monitor3 = ProtectionMonitor(
+
+        // DNS wrong with hasActiveNetwork = false -> no flip
+        val offlineMonitor = ProtectionMonitor(
             context = null,
             preferencesRepository = repo,
             scope = backgroundScope,
-            elapsedRealtime = { currentTime },
+            elapsedRealtime = { 9_000L },
             statusInspector = { offlineBadDns },
         )
-        monitor3.start()
-        monitor3.checkNow()
+        offlineMonitor.start()
+        offlineMonitor.checkNow()
         assertTrue(repo.getSnapshot().protectionEnabled)
 
-        // (e) DNS wrong with hasActiveNetwork = true -> flips immediately with "dns"
+        // DNS wrong with hasActiveNetwork = true -> flips immediately with "dns"
         val onlineBadDns = offlineBadDns.copy(hasActiveNetwork = true)
-        val monitor4 = ProtectionMonitor(
+        val onlineMonitor = ProtectionMonitor(
             context = null,
             preferencesRepository = repo,
             scope = backgroundScope,
-            elapsedRealtime = { currentTime },
+            elapsedRealtime = { 9_000L },
             statusInspector = { onlineBadDns },
         )
-        monitor4.start()
-        monitor4.checkNow()
+        onlineMonitor.start()
+        onlineMonitor.checkNow()
         assertFalse(repo.getSnapshot().protectionEnabled)
         assertEquals("dns", repo.getSnapshot().dnsTamperFlag)
     }
@@ -310,11 +339,11 @@ class TamperDetectionTest {
                 statusInspector = { env },
             )
             monitor.start()
-            testScheduler.advanceUntilIdle()
+            testScheduler.runCurrent()
             FocusAccessibilityService.setConnectedForTest(true)
-            testScheduler.advanceUntilIdle()
+            testScheduler.runCurrent()
             FocusAccessibilityService.setConnectedForTest(false)
-            testScheduler.advanceUntilIdle()
+            testScheduler.runCurrent()
             monitor.checkNow()
             assertFalse(repo.getSnapshot().protectionEnabled)
             assertEquals("accessibility", repo.getSnapshot().dnsTamperFlag)

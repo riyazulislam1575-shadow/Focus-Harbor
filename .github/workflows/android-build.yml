@@ -38,3 +38,24 @@ jobs:
           name: app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
+      - name: Annotate failed unit tests
+        if: failure()
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import xml.etree.ElementTree as ET
+          for path in sorted(glob.glob('android/app/build/test-results/testDebugUnitTest/*.xml')):
+              for case in ET.parse(path).getroot().iter('testcase'):
+                  failure = case.find('failure')
+                  if failure is None:
+                      failure = case.find('error')
+                  if failure is None:
+                      continue
+                  cls = case.get('classname', '')
+                  name = case.get('name', '')
+                  lines = (failure.text or failure.get('message') or '').strip().splitlines()
+                  where = next((ln.strip() for ln in lines if '.kt:' in ln), lines[0] if lines else failure.tag)
+                  print('::error file=android/app/src/test/java/' + cls.replace('.', '/') + '.kt,title=FAILED ' + cls + '.' + name + '::' + cls + '.' + name + ' ' + where)
+          EOF
