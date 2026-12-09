@@ -1,6 +1,5 @@
 package com.focusharbor.platform
 
-import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -9,6 +8,7 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Telephony
+import android.telecom.TelecomManager
 import com.focusharbor.data.repository.SystemAppIdentity
 import com.focusharbor.service.accessibility.AccessibilitySurfaceDetector
 
@@ -25,8 +25,8 @@ data class InstalledDeviceAppsSnapshot(
 
 /**
  * Queries launchable installed apps and the four never-blocked system apps (`02_AppFlow.md` §6):
- * Phone (`RoleManager.ROLE_DIALER`), Contacts (`ACTION_PICK` on Phone URI),
- * Messages (`RoleManager.ROLE_SMS`), and Camera (`MediaStore.ACTION_IMAGE_CAPTURE`).
+ * Phone (TelecomManager.defaultDialerPackage), Messages (Telephony.Sms.getDefaultSmsPackage),
+ * Contacts (`ACTION_PICK` on Phone URI), and Camera (`MediaStore.ACTION_IMAGE_CAPTURE`).
  */
 object InstalledAppsResolver {
 
@@ -84,11 +84,9 @@ object InstalledAppsResolver {
         packageManager: PackageManager = context.packageManager,
         genericNames: Map<String, String> = DEFAULT_SYSTEM_GENERIC_NAMES,
     ): List<SystemAppIdentity> {
-        val roleManager = runCatching { context.getSystemService(RoleManager::class.java) }.getOrNull()
-
-        val phonePkg = resolveDialerPackage(context, packageManager, roleManager)
+        val phonePkg = resolveDialerPackage(context, packageManager)
         val contactsPkg = resolveContactsPackage(packageManager)
-        val messagesPkg = resolveMessagesPackage(context, packageManager, roleManager)
+        val messagesPkg = resolveMessagesPackage(context, packageManager)
         val cameraPkg = resolveCameraPackage(packageManager)
 
         return listOf(
@@ -159,16 +157,15 @@ object InstalledAppsResolver {
     private fun resolveDialerPackage(
         context: Context,
         packageManager: PackageManager,
-        roleManager: RoleManager?,
     ): String? {
-        val roleHolder = runCatching {
-            roleManager?.getRoleHolders(RoleManager.ROLE_DIALER)?.firstOrNull()
+        val telecomPackage = runCatching {
+            (context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage
         }.getOrNull()
-        if (!roleHolder.isNullOrBlank()) return roleHolder
+        if (!telecomPackage.isNullOrBlank()) return telecomPackage
 
         return resolveActivityPackage(
             packageManager = packageManager,
-            intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:")),
+            intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:0")),
             systemOnlyFirst = true,
             ownPackageName = context.packageName,
         )
@@ -177,19 +174,13 @@ object InstalledAppsResolver {
     private fun resolveMessagesPackage(
         context: Context,
         packageManager: PackageManager,
-        roleManager: RoleManager?,
     ): String? {
-        val roleHolder = runCatching {
-            roleManager?.getRoleHolders(RoleManager.ROLE_SMS)?.firstOrNull()
-        }.getOrNull()
-        if (!roleHolder.isNullOrBlank()) return roleHolder
-
         val defaultSms = runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
         if (!defaultSms.isNullOrBlank()) return defaultSms
 
         return resolveActivityPackage(
             packageManager = packageManager,
-            intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")),
+            intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:0")),
             systemOnlyFirst = true,
             ownPackageName = context.packageName,
         )

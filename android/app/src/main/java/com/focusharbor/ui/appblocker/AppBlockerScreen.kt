@@ -64,7 +64,9 @@ import com.focusharbor.data.db.entity.TrackedAppEntity
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.SystemAppIdentity
 import com.focusharbor.platform.AccessibilityBlockingGuard
+import com.focusharbor.platform.AccessibilityGateState
 import com.focusharbor.platform.InstalledAppsResolver
+import com.focusharbor.platform.InstalledDeviceAppsSnapshot
 import com.focusharbor.platform.LaunchableAppInfo
 import com.focusharbor.platform.ProtectionEnvironmentStatus
 import com.focusharbor.ui.components.AppIcon
