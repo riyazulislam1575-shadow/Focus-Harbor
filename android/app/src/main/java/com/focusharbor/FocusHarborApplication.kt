@@ -13,6 +13,10 @@ import com.focusharbor.platform.InstalledAppsCatalog
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionMonitor
 import com.focusharbor.platform.UsageStatsMeter
+import com.focusharbor.security.AppPreferencesPinHashStorage
+import com.focusharbor.security.AppPreferencesPinLockStateStore
+import com.focusharbor.security.PinManager
+import com.focusharbor.security.PinVerifier
 import com.focusharbor.service.accessibility.AttemptCounter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,6 +86,22 @@ class FocusHarborApplication : Application() {
             onSnapshotRefreshed = { snapshot ->
                 appBlockRulesRepository.syncSystemApps(snapshot.systemApps)
             },
+        )
+    }
+
+    val pinManager: PinManager by lazy {
+        PinManager(
+            storage = AppPreferencesPinHashStorage(
+                context = this,
+                preferencesRepository = appPreferencesRepository,
+            ),
+        )
+    }
+
+    val pinVerifier: PinVerifier by lazy {
+        PinVerifier(
+            pinManager = pinManager,
+            lockStateStore = AppPreferencesPinLockStateStore(appPreferencesRepository),
         )
     }
 

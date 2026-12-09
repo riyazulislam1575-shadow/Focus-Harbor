@@ -21,9 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -45,8 +46,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -247,647 +254,697 @@ fun AppBlockerRouteScreen(
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        // Header
-        Column(
+        // Fixed Top Header Bar
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = metrics.screenHorizontalPadding, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(1.5.dp, colors.outline, RoundedCornerShape(10.dp))
-                        .clickable(onClick = onBack),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    FocusHarborIcon(
-                        key = FocusHarborIcons.ACTION_BACK,
-                        contentDescription = stringResource(R.string.setup_back),
-                        size = 18.dp,
-                        tint = colors.primaryText,
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    FocusHarborIcon(
-                        key = if (activeSegment == AppBlockerSegment.WEBSITES) {
-                            FocusHarborIcons.GLOBE
-                        } else {
-                            FocusHarborIcons.APP_BLOCKER
-                        },
-                        contentDescription = null,
-                        size = 20.dp,
-                        tint = colors.forestText,
-                    )
-                    Text(
-                        text = if (activeSegment == AppBlockerSegment.WEBSITES) {
-                            stringResource(R.string.website_blocker_title)
-                        } else {
-                            stringResource(R.string.app_blocker_title)
-                        },
-                        style = typography.h3,
-                        color = colors.primaryText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                when (activeSegment) {
-                    AppBlockerSegment.APPS -> AppBlockerHeaderStatusBadge(status = headerStatus)
-                    AppBlockerSegment.WEBSITES -> {
-                        Text(
-                            text = "${websiteItems.size} ${stringResource(R.string.websites_count_suffix)}",
-                            style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
-                            color = colors.secondaryText,
-                        )
-                    }
-                    AppBlockerSegment.WHITELIST -> Spacer(modifier = Modifier.width(34.dp))
-                }
-            }
-
-            if (activeSegment == AppBlockerSegment.APPS) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.surface)
-                        .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FocusHarborIcon(
-                        key = FocusHarborIcons.SEARCH,
-                        contentDescription = null,
-                        size = 16.dp,
-                        tint = colors.secondaryText,
-                    )
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        textStyle = typography.body.copy(color = colors.primaryText, fontSize = 13.5.sp),
-                        decorationBox = { innerTextField ->
-                            if (searchQuery.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.search_installed_apps),
-                                    style = typography.body.copy(color = colors.secondaryText, fontSize = 13.5.sp),
-                                )
-                            }
-                            innerTextField()
-                        },
-                    )
-                }
-            }
-
-            // Segmented Control (Apps · Websites · Whitelist)
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surfaceVariant)
-                    .padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.5.dp, colors.outline, RoundedCornerShape(10.dp))
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
             ) {
-                AppBlockerSegmentButton(
-                    title = stringResource(R.string.segment_apps),
-                    isSelected = activeSegment == AppBlockerSegment.APPS,
-                    onClick = { activeSegment = AppBlockerSegment.APPS },
-                    modifier = Modifier.weight(1f),
-                )
-                AppBlockerSegmentButton(
-                    title = stringResource(R.string.segment_websites),
-                    isSelected = activeSegment == AppBlockerSegment.WEBSITES,
-                    onClick = { activeSegment = AppBlockerSegment.WEBSITES },
-                    modifier = Modifier.weight(1f),
-                )
-                AppBlockerSegmentButton(
-                    title = stringResource(R.string.segment_whitelist),
-                    isSelected = activeSegment == AppBlockerSegment.WHITELIST,
-                    onClick = { activeSegment = AppBlockerSegment.WHITELIST },
-                    modifier = Modifier.weight(1f),
+                FocusHarborIcon(
+                    key = FocusHarborIcons.ACTION_BACK,
+                    contentDescription = stringResource(R.string.setup_back),
+                    size = 18.dp,
+                    tint = colors.primaryText,
                 )
             }
-        }
 
-        // Body Content
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = metrics.screenHorizontalPadding)
-                .padding(bottom = contentPadding.calculateBottomPadding()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (!isOperational) {
-                AppBlockerAccessibilityBanner(
-                    onOpenSetup = onOpenSetupAccessibility,
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                FocusHarborIcon(
+                    key = if (activeSegment == AppBlockerSegment.WEBSITES) {
+                        FocusHarborIcons.GLOBE
+                    } else {
+                        FocusHarborIcons.APP_BLOCKER
+                    },
+                    contentDescription = null,
+                    size = 20.dp,
+                    tint = colors.forestText,
+                )
+                Text(
+                    text = if (activeSegment == AppBlockerSegment.WEBSITES) {
+                        stringResource(R.string.website_blocker_title)
+                    } else {
+                        stringResource(R.string.app_blocker_title)
+                    },
+                    style = typography.h3,
+                    color = colors.primaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
             when (activeSegment) {
-                AppBlockerSegment.APPS -> {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(metrics.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                AppBlockerSegment.APPS -> AppBlockerHeaderStatusBadge(status = headerStatus)
+                AppBlockerSegment.WEBSITES -> {
+                    Text(
+                        text = "${websiteItems.size} ${stringResource(R.string.websites_count_suffix)}",
+                        style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.secondaryText,
+                    )
+                }
+                AppBlockerSegment.WHITELIST -> Spacer(modifier = Modifier.width(34.dp))
+            }
+        }
+
+        // Scrollable Body (one LazyColumn per segment so only visible rows compose)
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(
+                start = metrics.screenHorizontalPadding,
+                end = metrics.screenHorizontalPadding,
+                bottom = contentPadding.calculateBottomPadding() + 12.dp,
+            ),
+        ) {
+            item(key = "top_controls") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (!isOperational) {
+                        AppBlockerAccessibilityBanner(
+                            onOpenSetup = onOpenSetupAccessibility,
+                        )
+                    }
+
+                    if (activeSegment == AppBlockerSegment.APPS) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(colors.surface)
+                                .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FocusHarborIcon(
+                                key = FocusHarborIcons.SEARCH,
+                                contentDescription = null,
+                                size = 16.dp,
+                                tint = colors.secondaryText,
+                            )
+                            BasicTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                textStyle = typography.body.copy(color = colors.primaryText, fontSize = 13.5.sp),
+                                decorationBox = { innerTextField ->
+                                    if (searchQuery.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.search_installed_apps),
+                                            style = typography.body.copy(color = colors.secondaryText, fontSize = 13.5.sp),
+                                        )
+                                    }
+                                    innerTextField()
+                                },
+                            )
+                        }
+                    }
+
+                    // Segmented Control (Apps · Websites · Whitelist)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceVariant)
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            val totalRows = blockableApps.size + systemApps.size
-                            if (totalRows == 0) {
+                        AppBlockerSegmentButton(
+                            title = stringResource(R.string.segment_apps),
+                            isSelected = activeSegment == AppBlockerSegment.APPS,
+                            onClick = { activeSegment = AppBlockerSegment.APPS },
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppBlockerSegmentButton(
+                            title = stringResource(R.string.segment_websites),
+                            isSelected = activeSegment == AppBlockerSegment.WEBSITES,
+                            onClick = { activeSegment = AppBlockerSegment.WEBSITES },
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppBlockerSegmentButton(
+                            title = stringResource(R.string.segment_whitelist),
+                            isSelected = activeSegment == AppBlockerSegment.WHITELIST,
+                            onClick = { activeSegment = AppBlockerSegment.WHITELIST },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+
+            when (activeSegment) {
+                AppBlockerSegment.APPS -> {
+                    val totalRows = blockableApps.size + systemApps.size
+                    if (totalRows == 0) {
+                        item(key = "apps_empty") {
+                            GroupedCardRow(
+                                isFirst = true,
+                                isLast = true,
+                                showTopDivider = false,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
                                 Text(
                                     text = stringResource(R.string.no_apps_match),
                                     style = typography.sm,
                                     color = colors.secondaryText,
                                     modifier = Modifier.padding(16.dp),
                                 )
-                            } else {
-                                blockableApps.forEachIndexed { index, item ->
-                                    if (index > 0) {
-                                        HorizontalDivider(
-                                            color = colors.outline.copy(alpha = 0.55f),
-                                            thickness = 1.dp,
+                            }
+                        }
+                    } else {
+                        itemsIndexed(
+                            items = blockableApps,
+                            key = { _, item -> item.packageName },
+                        ) { index, item ->
+                            GroupedCardRow(
+                                isFirst = index == 0,
+                                isLast = index == blockableApps.lastIndex && systemApps.isEmpty(),
+                                showTopDivider = index > 0,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                BlockableAppRow(
+                                    item = item,
+                                    onClick = { selectedAppPackageForSheet = item.packageName },
+                                    onToggleSwitch = {
+                                        coroutineScope.launch {
+                                            val newMode = if (item.blockMode == AppBlockRulesRepository.BLOCK_MODE_NONE) {
+                                                AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK
+                                            } else {
+                                                AppBlockRulesRepository.BLOCK_MODE_NONE
+                                            }
+                                            rulesRepo?.setAppRule(
+                                                packageName = item.packageName,
+                                                displayName = item.displayName,
+                                                blockMode = newMode,
+                                            )
+                                            onShowToast(if (newMode == AppBlockRulesRepository.BLOCK_MODE_NONE) toastRuleRemoved else toastBlockedEntirely)
+                                        }
+                                    },
+                                )
+                            }
+                        }
+
+                        itemsIndexed(
+                            items = systemApps,
+                            key = { _, sys -> "sys-${sys.packageName ?: sys.slot}" },
+                        ) { index, sys ->
+                            val isFirstSys = index == 0
+                            GroupedCardRow(
+                                isFirst = blockableApps.isEmpty() && isFirstSys,
+                                isLast = index == systemApps.lastIndex,
+                                showTopDivider = blockableApps.isNotEmpty() || index > 0,
+                                dividerAlpha = if (isFirstSys && blockableApps.isNotEmpty()) 0.7f else 0.55f,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                SystemAppRow(item = sys)
+                            }
+                        }
+                    }
+
+                    item(key = "apps_footer") {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            // Temporary Unlock Card
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(metrics.cardCornerRadius),
+                                color = colors.surface,
+                                border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(colors.primarySage.copy(alpha = 0.22f)),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            FocusHarborIcon(
+                                                key = FocusHarborIcons.LOCK_SCREEN_LOCK,
+                                                contentDescription = null,
+                                                size = 15.dp,
+                                                tint = colors.forestText,
+                                            )
+                                        }
+                                        Text(
+                                            text = stringResource(R.string.temp_unlock_title),
+                                            style = typography.h3.copy(fontSize = 14.sp),
+                                            color = colors.primaryText,
                                         )
                                     }
-                                    BlockableAppRow(
-                                        item = item,
-                                        onClick = { selectedAppPackageForSheet = item.packageName },
-                                        onToggleSwitch = {
-                                            coroutineScope.launch {
-                                                val newMode = if (item.blockMode == AppBlockRulesRepository.BLOCK_MODE_NONE) {
-                                                    AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK
-                                                } else {
-                                                    AppBlockRulesRepository.BLOCK_MODE_NONE
-                                                }
-                                                rulesRepo?.setAppRule(
-                                                    packageName = item.packageName,
-                                                    displayName = item.displayName,
-                                                    blockMode = newMode,
-                                                )
-                                                onShowToast(if (newMode == AppBlockRulesRepository.BLOCK_MODE_NONE) toastRuleRemoved else toastBlockedEntirely)
-                                            }
-                                        },
+                                    Text(
+                                        text = stringResource(R.string.temp_unlock_body),
+                                        style = typography.xs.copy(lineHeight = 16.5.sp),
+                                        color = colors.secondaryText,
                                     )
-                                }
-
-                                if (blockableApps.isNotEmpty() && systemApps.isNotEmpty()) {
-                                    HorizontalDivider(
-                                        color = colors.outline.copy(alpha = 0.7f),
-                                        thickness = 1.dp,
-                                    )
-                                }
-
-                                systemApps.forEachIndexed { index, sys ->
-                                    if (index > 0 || blockableApps.isNotEmpty()) {
-                                        if (index > 0) {
-                                            HorizontalDivider(
-                                                color = colors.outline.copy(alpha = 0.55f),
-                                                thickness = 1.dp,
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Surface(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
+                                            .clickable { onShowToast(toastTempUnlockPlaceholder) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = colors.surfaceVariant.copy(alpha = 0.6f),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 11.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.temp_unlock_btn),
+                                                style = typography.btn.copy(fontSize = 13.sp),
+                                                color = colors.forestText,
                                             )
                                         }
                                     }
-                                    SystemAppRow(item = sys)
                                 }
                             }
-                        }
-                    }
 
-                    // Temporary Unlock Card
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(metrics.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(colors.primarySage.copy(alpha = 0.22f)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    FocusHarborIcon(
-                                        key = FocusHarborIcons.LOCK_SCREEN_LOCK,
-                                        contentDescription = null,
-                                        size = 15.dp,
-                                        tint = colors.forestText,
-                                    )
-                                }
-                                Text(
-                                    text = stringResource(R.string.temp_unlock_title),
-                                    style = typography.h3.copy(fontSize = 14.sp),
-                                    color = colors.primaryText,
-                                )
-                            }
                             Text(
-                                text = stringResource(R.string.temp_unlock_body),
+                                text = stringResource(R.string.app_blocker_footer_note),
                                 style = typography.xs.copy(lineHeight = 16.5.sp),
                                 color = colors.secondaryText,
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
-                                    .clickable { onShowToast(toastTempUnlockPlaceholder) },
-                                shape = RoundedCornerShape(12.dp),
-                                color = colors.surfaceVariant.copy(alpha = 0.6f),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 11.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.temp_unlock_btn),
-                                        style = typography.btn.copy(fontSize = 13.sp),
-                                        color = colors.forestText,
-                                    )
-                                }
-                            }
                         }
                     }
-
-                    Text(
-                        text = stringResource(R.string.app_blocker_footer_note),
-                        style = typography.xs.copy(lineHeight = 16.5.sp),
-                        color = colors.secondaryText,
-                    )
                 }
 
                 AppBlockerSegment.WEBSITES -> {
-                    // Blocked websites card + "Add a website" row
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(metrics.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            if (websiteItems.isEmpty()) {
+                    if (websiteItems.isEmpty()) {
+                        item(key = "websites_empty") {
+                            GroupedCardRow(
+                                isFirst = true,
+                                isLast = false,
+                                showTopDivider = false,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
                                 Text(
                                     text = stringResource(R.string.website_empty_list),
                                     style = typography.sm,
                                     color = colors.secondaryText,
                                     modifier = Modifier.padding(16.dp),
                                 )
-                            } else {
-                                websiteItems.forEachIndexed { index, site ->
-                                    if (index > 0) {
-                                        HorizontalDivider(
-                                            color = colors.outline.copy(alpha = 0.55f),
-                                            thickness = 1.dp,
+                            }
+                        }
+                    } else {
+                        itemsIndexed(
+                            items = websiteItems,
+                            key = { _, site -> "site-${site.id}" },
+                        ) { index, site ->
+                            GroupedCardRow(
+                                isFirst = index == 0,
+                                isLast = false,
+                                showTopDivider = index > 0,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                BlockedWebsiteRow(
+                                    item = site,
+                                    onRemove = {
+                                        coroutineScope.launch {
+                                            websiteRepo?.remove(site.id)
+                                            onShowToast(toastWebsiteRemoved)
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    item(key = "websites_tail") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            GroupedCardRow(
+                                isFirst = false,
+                                isLast = true,
+                                showTopDivider = true,
+                                dividerAlpha = 0.7f,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { showAddWebsiteSheet = true }
+                                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(RoundedCornerShape(11.dp))
+                                            .background(colors.primarySage.copy(alpha = 0.22f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        FocusHarborIcon(
+                                            key = FocusHarborIcons.PLUS,
+                                            contentDescription = null,
+                                            size = 18.dp,
+                                            tint = colors.forestText,
                                         )
                                     }
-                                    BlockedWebsiteRow(
-                                        item = site,
-                                        onRemove = {
-                                            coroutineScope.launch {
-                                                websiteRepo?.remove(site.id)
-                                                onShowToast(toastWebsiteRemoved)
-                                            }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.website_add_title),
+                                            style = typography.h3.copy(fontSize = 13.5.sp),
+                                            color = colors.primaryText,
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.website_add_caption),
+                                            style = typography.xs,
+                                            color = colors.secondaryText,
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Adult content DNS card
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(metrics.cardCornerRadius),
+                                color = colors.surface,
+                                border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.adult_content_title),
+                                            style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
+                                            color = colors.primaryText,
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.adult_content_caption),
+                                            style = typography.xs.copy(lineHeight = 16.5.sp),
+                                            color = colors.secondaryText,
+                                        )
+                                    }
+                                    AppStatusBadge(
+                                        label = if (adultDnsBadge == AdultContentDnsBadge.DNS_ON) {
+                                            stringResource(R.string.badge_dns_on)
+                                        } else {
+                                            stringResource(R.string.badge_dns_off)
+                                        },
+                                        tint = if (adultDnsBadge == AdultContentDnsBadge.DNS_ON) {
+                                            colors.success
+                                        } else {
+                                            colors.disabled
                                         },
                                     )
                                 }
                             }
-                            HorizontalDivider(
-                                color = colors.outline.copy(alpha = 0.7f),
-                                thickness = 1.dp,
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { showAddWebsiteSheet = true }
-                                    .padding(horizontal = 14.dp, vertical = 13.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(11.dp))
-                                        .background(colors.primarySage.copy(alpha = 0.22f)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    FocusHarborIcon(
-                                        key = FocusHarborIcons.PLUS,
-                                        contentDescription = null,
-                                        size = 18.dp,
-                                        tint = colors.forestText,
-                                    )
+
+                            // Redirect card ("When a blocked site is opened")
+                            var draftRedirectUrl by remember(redirectUrl) { mutableStateOf(redirectUrl) }
+                            var redirectError by remember(redirectUrl) { mutableStateOf<String?>(null) }
+
+                            fun submitRedirectUrl() {
+                                when (val validation = WebsiteBlockerUiBuilder.validateRedirectUrlInput(draftRedirectUrl)) {
+                                    is RedirectUrlValidation.Valid -> {
+                                        redirectError = null
+                                        onSaveRedirectUrl(validation.normalizedUrl)
+                                        focusManager.clearFocus()
+                                        onShowToast(toastRedirectSaved)
+                                    }
+                                    RedirectUrlValidation.Invalid -> {
+                                        redirectError = redirectInvalidUrlMsg
+                                    }
                                 }
+                            }
+
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(metrics.cardCornerRadius),
+                                color = colors.surface,
+                                border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                            ) {
                                 Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Text(
-                                        text = stringResource(R.string.website_add_title),
-                                        style = typography.h3.copy(fontSize = 13.5.sp),
+                                        text = stringResource(R.string.redirect_card_title),
+                                        style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
                                         color = colors.primaryText,
                                     )
                                     Text(
-                                        text = stringResource(R.string.website_add_caption),
-                                        style = typography.xs,
+                                        text = stringResource(R.string.redirect_card_caption),
+                                        style = typography.xs.copy(lineHeight = 16.5.sp),
+                                        color = colors.secondaryText,
+                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(colors.background)
+                                            .border(
+                                                1.dp,
+                                                if (redirectError != null) colors.error else colors.outline,
+                                                RoundedCornerShape(12.dp),
+                                            )
+                                            .padding(horizontal = 10.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        FocusHarborIcon(
+                                            key = FocusHarborIcons.GLOBE,
+                                            contentDescription = null,
+                                            size = 16.dp,
+                                            tint = colors.secondaryText,
+                                        )
+                                        BasicTextField(
+                                            value = draftRedirectUrl,
+                                            onValueChange = {
+                                                draftRedirectUrl = it
+                                                if (redirectError != null) redirectError = null
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            singleLine = true,
+                                            textStyle = typography.body.copy(color = colors.primaryText, fontSize = 13.5.sp),
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Uri,
+                                                imeAction = ImeAction.Done,
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onDone = { submitRedirectUrl() },
+                                            ),
+                                            decorationBox = { innerTextField ->
+                                                if (draftRedirectUrl.isEmpty()) {
+                                                    Text(
+                                                        text = "https://",
+                                                        style = typography.body.copy(color = colors.secondaryText, fontSize = 13.5.sp),
+                                                    )
+                                                }
+                                                innerTextField()
+                                            },
+                                        )
+                                        if (draftRedirectUrl.trim() != redirectUrl) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(26.dp)
+                                                    .clip(RoundedCornerShape(7.dp))
+                                                    .background(colors.primarySage.copy(alpha = 0.2f))
+                                                    .clickable { submitRedirectUrl() },
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                FocusHarborIcon(
+                                                    key = FocusHarborIcons.ACTION_CHECK,
+                                                    contentDescription = null,
+                                                    size = 14.dp,
+                                                    tint = colors.forestText,
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (redirectError != null) {
+                                        Text(
+                                            text = redirectError!!,
+                                            style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
+                                            color = colors.error,
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.redirect_field_caption),
+                                        style = typography.xs.copy(lineHeight = 16.5.sp),
                                         color = colors.secondaryText,
                                     )
                                 }
                             }
                         }
                     }
-
-                    // Adult content DNS card
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(metrics.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.adult_content_title),
-                                    style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
-                                    color = colors.primaryText,
-                                )
-                                Text(
-                                    text = stringResource(R.string.adult_content_caption),
-                                    style = typography.xs.copy(lineHeight = 16.5.sp),
-                                    color = colors.secondaryText,
-                                )
-                            }
-                            AppStatusBadge(
-                                label = if (adultDnsBadge == AdultContentDnsBadge.DNS_ON) {
-                                    stringResource(R.string.badge_dns_on)
-                                } else {
-                                    stringResource(R.string.badge_dns_off)
-                                },
-                                tint = if (adultDnsBadge == AdultContentDnsBadge.DNS_ON) {
-                                    colors.success
-                                } else {
-                                    colors.disabled
-                                },
-                            )
-                        }
-                    }
-
-                    // Redirect card ("When a blocked site is opened")
-                    var draftRedirectUrl by remember(redirectUrl) { mutableStateOf(redirectUrl) }
-                    var redirectError by remember(redirectUrl) { mutableStateOf<String?>(null) }
-
-                    fun submitRedirectUrl() {
-                        when (val validation = WebsiteBlockerUiBuilder.validateRedirectUrlInput(draftRedirectUrl)) {
-                            is RedirectUrlValidation.Valid -> {
-                                redirectError = null
-                                onSaveRedirectUrl(validation.normalizedUrl)
-                                focusManager.clearFocus()
-                                onShowToast(toastRedirectSaved)
-                            }
-                            RedirectUrlValidation.Invalid -> {
-                                redirectError = redirectInvalidUrlMsg
-                            }
-                        }
-                    }
-
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(metrics.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.redirect_card_title),
-                                style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
-                                color = colors.primaryText,
-                            )
-                            Text(
-                                text = stringResource(R.string.redirect_card_caption),
-                                style = typography.xs.copy(lineHeight = 16.5.sp),
-                                color = colors.secondaryText,
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(colors.background)
-                                    .border(
-                                        1.dp,
-                                        if (redirectError != null) colors.error else colors.outline,
-                                        RoundedCornerShape(12.dp),
-                                    )
-                                    .padding(horizontal = 10.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                FocusHarborIcon(
-                                    key = FocusHarborIcons.GLOBE,
-                                    contentDescription = null,
-                                    size = 16.dp,
-                                    tint = colors.secondaryText,
-                                )
-                                BasicTextField(
-                                    value = draftRedirectUrl,
-                                    onValueChange = {
-                                        draftRedirectUrl = it
-                                        if (redirectError != null) redirectError = null
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    singleLine = true,
-                                    textStyle = typography.body.copy(color = colors.primaryText, fontSize = 13.5.sp),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Uri,
-                                        imeAction = ImeAction.Done,
-                                    ),
-                                    keyboardActions = KeyboardActions(
-                                        onDone = { submitRedirectUrl() },
-                                    ),
-                                    decorationBox = { innerTextField ->
-                                        if (draftRedirectUrl.isEmpty()) {
-                                            Text(
-                                                text = "https://",
-                                                style = typography.body.copy(color = colors.secondaryText, fontSize = 13.5.sp),
-                                            )
-                                        }
-                                        innerTextField()
-                                    },
-                                )
-                                if (draftRedirectUrl.trim() != redirectUrl) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(26.dp)
-                                            .clip(RoundedCornerShape(7.dp))
-                                            .background(colors.primarySage.copy(alpha = 0.2f))
-                                            .clickable { submitRedirectUrl() },
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        FocusHarborIcon(
-                                            key = FocusHarborIcons.ACTION_CHECK,
-                                            contentDescription = null,
-                                            size = 14.dp,
-                                            tint = colors.forestText,
-                                        )
-                                    }
-                                }
-                            }
-                            if (redirectError != null) {
-                                Text(
-                                    text = redirectError!!,
-                                    style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
-                                    color = colors.error,
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.redirect_field_caption),
-                                style = typography.xs.copy(lineHeight = 16.5.sp),
-                                color = colors.secondaryText,
-                            )
-                        }
-                    }
                 }
 
                 AppBlockerSegment.WHITELIST -> {
-                    // Whitelist Info Banner
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        color = colors.info.copy(alpha = 0.10f).compositeOver(colors.surface),
-                        border = BorderStroke(1.dp, colors.info.copy(alpha = 0.35f)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            FocusHarborIcon(
-                                key = FocusHarborIcons.INFO,
-                                contentDescription = null,
-                                size = 16.dp,
-                                tint = colors.info,
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.whitelist_info_banner),
-                                style = typography.sm.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-                                color = colors.primaryText,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(metrics.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
-                    ) {
+                    item(key = "whitelist_banner") {
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            if (whitelistedApps.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.whitelist_empty),
-                                    style = typography.sm,
-                                    color = colors.secondaryText,
-                                    modifier = Modifier.padding(16.dp),
-                                )
-                            } else {
-                                whitelistedApps.forEachIndexed { index, item ->
-                                    if (index > 0) {
-                                        HorizontalDivider(
-                                            color = colors.outline.copy(alpha = 0.55f),
-                                            thickness = 1.dp,
-                                        )
-                                    }
-                                    WhitelistedAppRow(
-                                        item = item,
-                                        onRemove = {
-                                            coroutineScope.launch {
-                                                rulesRepo?.setAppRule(
-                                                    packageName = item.packageName,
-                                                    displayName = item.displayName,
-                                                    blockMode = AppBlockRulesRepository.BLOCK_MODE_NONE,
-                                                )
-                                                onShowToast(toastRuleRemoved)
-                                            }
-                                        },
-                                    )
-                                }
-                                HorizontalDivider(
-                                    color = colors.outline.copy(alpha = 0.7f),
-                                    thickness = 1.dp,
-                                )
-                            }
-
-                            Row(
+                            // Whitelist Info Banner
+                            Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { showAddWhitelistSheet = true }
-                                    .padding(horizontal = 14.dp, vertical = 13.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    .padding(bottom = 12.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = colors.info.copy(alpha = 0.10f).compositeOver(colors.surface),
+                                border = BorderStroke(1.dp, colors.info.copy(alpha = 0.35f)),
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(11.dp))
-                                        .background(colors.primarySage.copy(alpha = 0.22f)),
-                                    contentAlignment = Alignment.Center,
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.Top,
                                 ) {
                                     FocusHarborIcon(
-                                        key = FocusHarborIcons.PLUS,
+                                        key = FocusHarborIcons.INFO,
                                         contentDescription = null,
-                                        size = 18.dp,
-                                        tint = colors.forestText,
+                                        size = 16.dp,
+                                        tint = colors.info,
+                                        modifier = Modifier.padding(top = 1.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.whitelist_info_banner),
+                                        style = typography.sm.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                                        color = colors.primaryText,
+                                        modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Text(
-                                    text = stringResource(R.string.whitelist_add_btn),
-                                    style = typography.h3.copy(fontSize = 13.5.sp),
-                                    color = colors.primaryText,
-                                    modifier = Modifier.weight(1f),
-                                )
+                            }
+
+                            if (whitelistedApps.isEmpty()) {
+                                GroupedCardRow(
+                                    isFirst = true,
+                                    isLast = false,
+                                    showTopDivider = false,
+                                    cornerRadius = metrics.cardCornerRadius,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.whitelist_empty),
+                                        style = typography.sm,
+                                        color = colors.secondaryText,
+                                        modifier = Modifier.padding(16.dp),
+                                    )
+                                }
                             }
                         }
                     }
 
-                    Text(
-                        text = stringResource(R.string.whitelist_footer_note),
-                        style = typography.xs.copy(lineHeight = 16.5.sp),
-                        color = colors.secondaryText,
-                    )
+                    itemsIndexed(
+                        items = whitelistedApps,
+                        key = { _, item -> "wl-${item.packageName}" },
+                    ) { index, item ->
+                        GroupedCardRow(
+                            isFirst = index == 0,
+                            isLast = false,
+                            showTopDivider = index > 0,
+                            cornerRadius = metrics.cardCornerRadius,
+                        ) {
+                            WhitelistedAppRow(
+                                item = item,
+                                onRemove = {
+                                    coroutineScope.launch {
+                                        rulesRepo?.setAppRule(
+                                            packageName = item.packageName,
+                                            displayName = item.displayName,
+                                            blockMode = AppBlockRulesRepository.BLOCK_MODE_NONE,
+                                        )
+                                        onShowToast(toastRuleRemoved)
+                                    }
+                                },
+                            )
+                        }
+                    }
+
+                    item(key = "whitelist_tail") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            GroupedCardRow(
+                                isFirst = false,
+                                isLast = true,
+                                showTopDivider = whitelistedApps.isNotEmpty(),
+                                dividerAlpha = 0.7f,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { showAddWhitelistSheet = true }
+                                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(RoundedCornerShape(11.dp))
+                                            .background(colors.primarySage.copy(alpha = 0.22f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        FocusHarborIcon(
+                                            key = FocusHarborIcons.PLUS,
+                                            contentDescription = null,
+                                            size = 18.dp,
+                                            tint = colors.forestText,
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.whitelist_add_btn),
+                                        style = typography.h3.copy(fontSize = 13.5.sp),
+                                        color = colors.primaryText,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = stringResource(R.string.whitelist_footer_note),
+                                style = typography.xs.copy(lineHeight = 16.5.sp),
+                                color = colors.secondaryText,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -1636,21 +1693,25 @@ private fun AppPickerBottomSheet(
                 )
             }
 
-            Column(
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(340.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .height(340.dp),
             ) {
                 if (filtered.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.no_apps_match),
-                        style = typography.sm,
-                        color = colors.secondaryText,
-                        modifier = Modifier.padding(16.dp),
-                    )
+                    item(key = "picker_empty") {
+                        Text(
+                            text = stringResource(R.string.no_apps_match),
+                            style = typography.sm,
+                            color = colors.secondaryText,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
                 } else {
-                    filtered.forEach { appInfo ->
+                    items(
+                        items = filtered,
+                        key = { it.packageName },
+                    ) { appInfo ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1871,4 +1932,89 @@ private val EMPTY_INSTALLED_SNAPSHOT = InstalledDeviceAppsSnapshot(
     systemApps = emptyList(),
     allInstalledLabels = emptyMap(),
 )
+
+@Composable
+private fun GroupedCardRow(
+    isFirst: Boolean,
+    isLast: Boolean,
+    showTopDivider: Boolean,
+    cornerRadius: androidx.compose.ui.unit.Dp,
+    dividerAlpha: Float = 0.55f,
+    content: @Composable () -> Unit,
+) {
+    val colors = FocusHarborTheme.colors
+    val outlineColor = colors.outline.copy(alpha = 0.7f)
+    val shape = when {
+        isFirst && isLast -> RoundedCornerShape(cornerRadius)
+        isFirst -> RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)
+        isLast -> RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius)
+        else -> RectangleShape
+    }
+
+    val containerModifier = when {
+        isFirst && isLast -> Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(1.dp, outlineColor, shape)
+        isFirst -> Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .drawBehind {
+                val r = cornerRadius.toPx()
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    color = outlineColor,
+                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                    size = Size(size.width - stroke, size.height + r),
+                    cornerRadius = CornerRadius(r, r),
+                    style = Stroke(stroke),
+                )
+            }
+        isLast -> Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .drawBehind {
+                val r = cornerRadius.toPx()
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    color = outlineColor,
+                    topLeft = Offset(stroke / 2f, -r),
+                    size = Size(size.width - stroke, size.height + r - stroke / 2f),
+                    cornerRadius = CornerRadius(r, r),
+                    style = Stroke(stroke),
+                )
+            }
+        else -> Modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .drawBehind {
+                val stroke = 1.dp.toPx()
+                drawLine(
+                    color = outlineColor,
+                    start = Offset(stroke / 2f, 0f),
+                    end = Offset(stroke / 2f, size.height),
+                    strokeWidth = stroke,
+                )
+                drawLine(
+                    color = outlineColor,
+                    start = Offset(size.width - stroke / 2f, 0f),
+                    end = Offset(size.width - stroke / 2f, size.height),
+                    strokeWidth = stroke,
+                )
+            }
+    }
+
+    Column(modifier = containerModifier) {
+        if (showTopDivider) {
+            HorizontalDivider(
+                color = colors.outline.copy(alpha = dividerAlpha),
+                thickness = 1.dp,
+            )
+        }
+        content()
+    }
+}
 

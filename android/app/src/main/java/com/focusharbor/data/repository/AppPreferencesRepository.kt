@@ -109,6 +109,11 @@ class AppPreferencesRepository(
         dao.saveNewPinAndResetLockout(pinHash, fingerprintEnabled)
     }
 
+    suspend fun clearPinHash() {
+        ensureDefaultRow()
+        dao.clearPinHash()
+    }
+
     suspend fun setFingerprintUnlockEnabled(enabled: Boolean) {
         ensureDefaultRow()
         dao.updateFingerprintUnlockEnabled(enabled)

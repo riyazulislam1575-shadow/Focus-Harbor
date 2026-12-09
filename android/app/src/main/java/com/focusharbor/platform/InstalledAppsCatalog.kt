@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.SystemClock
+import android.util.Log
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,9 +36,12 @@ class InstalledAppsCatalog(
     private var debouncedRefreshJob: Job? = null
 
     suspend fun refresh(context: Context): InstalledDeviceAppsSnapshot = refreshMutex.withLock {
+        val startMs = SystemClock.elapsedRealtime()
         val loaded = withContext(Dispatchers.IO) {
             InstalledAppsResolver.loadSnapshot(context.applicationContext)
         }
+        val elapsed = SystemClock.elapsedRealtime() - startMs
+        Log.d("FocusAppList", "snapshot apps=${loaded.launchableApps.size} in $elapsed ms")
         _snapshot.value = loaded
         onSnapshotRefreshed(loaded)
         loaded

@@ -469,6 +469,9 @@ class TamperDetectionTest {
             state.value = state.value?.copy(protectionEnabled = enabled, dnsTamperFlag = tamperFlag)
         }
         override suspend fun saveNewPinAndResetLockout(pinHash: String, fingerprintEnabled: Boolean) {}
+        override suspend fun clearPinHash() {
+            state.value = state.value?.copy(pinHash = null, pinRetryCount = 0, pinLockoutUntil = null)
+        }
         override suspend fun updateFingerprintUnlockEnabled(enabled: Boolean) {}
         override suspend fun updatePinLockoutState(retryCount: Int, lockoutUntil: Long?) {}
         override suspend fun resetPinLockoutOnBoot() {}

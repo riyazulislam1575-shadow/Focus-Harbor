@@ -282,6 +282,14 @@ class AppPreferencesDefaultsTest {
             )
         }
 
+        override suspend fun clearPinHash() {
+            state.value = state.value?.copy(
+                pinHash = null,
+                pinRetryCount = 0,
+                pinLockoutUntil = null,
+            )
+        }
+
         override suspend fun updateFingerprintUnlockEnabled(enabled: Boolean) {
             state.value = state.value?.copy(fingerprintUnlockEnabled = enabled)
         }

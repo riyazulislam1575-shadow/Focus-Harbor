@@ -44,6 +44,9 @@ interface AppPreferencesDao {
     @Query("UPDATE app_preferences SET pinHash = :pinHash, fingerprintUnlockEnabled = :fingerprintEnabled, pinRetryCount = 0, pinLockoutUntil = NULL WHERE id = 1")
     suspend fun saveNewPinAndResetLockout(pinHash: String, fingerprintEnabled: Boolean)
 
+    @Query("UPDATE app_preferences SET pinHash = NULL, pinRetryCount = 0, pinLockoutUntil = NULL WHERE id = 1")
+    suspend fun clearPinHash()
+
     @Query("UPDATE app_preferences SET fingerprintUnlockEnabled = :enabled WHERE id = 1")
     suspend fun updateFingerprintUnlockEnabled(enabled: Boolean)
 
