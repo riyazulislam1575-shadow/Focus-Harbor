@@ -350,6 +350,18 @@ fun FocusHarborApp(
                         },
                     )
                 }
+                composable(FocusHarborRoutes.ROUTE_APP_BLOCKER) {
+                    com.focusharbor.ui.appblocker.AppBlockerRouteScreen(
+                        environment = environment,
+                        protectionEnabled = preferences.protectionEnabled,
+                        contentPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onOpenSetupAccessibility = {
+                            openSetupAt(SetupFlowRules.STEP_ACCESSIBILITY)
+                        },
+                        onShowToast = ::showCapsuleToast,
+                    )
+                }
                 composable(FocusHarborTab.HOME.route) {
                     HomeTabDestinationHost(
                         preferences = preferences,
@@ -363,6 +375,11 @@ fun FocusHarborApp(
                         },
                         onOpenReelsShorts = {
                             navController.navigate(FocusHarborRoutes.ROUTE_REELS) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenAppBlocker = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_APP_BLOCKER) {
                                 launchSingleTop = true
                             }
                         },
@@ -515,6 +532,7 @@ private fun HomeTabDestinationHost(
     onRequestUsageAccess: () -> Unit,
     onOpenReports: () -> Unit,
     onOpenReelsShorts: () -> Unit,
+    onOpenAppBlocker: () -> Unit,
     onQuickAccessUnavailable: (String) -> Unit,
     onToggleProtection: () -> Unit,
     onClickDnsStatus: () -> Unit,
@@ -568,6 +586,8 @@ private fun HomeTabDestinationHost(
             onCardClick = { id, title ->
                 if (id == "reels") {
                     onOpenReelsShorts()
+                } else if (id == "appblocker") {
+                    onOpenAppBlocker()
                 } else {
                     onQuickAccessUnavailable(title)
                 }

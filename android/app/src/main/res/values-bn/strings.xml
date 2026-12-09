@@ -233,4 +233,41 @@
     <string name="reels_footer_note">Accessibility পারমিশন বাতিল হলে এই স্ক্রিনে টগলের বদলে একটি ব্যানার দেখায়, যেখান থেকে সেটআপে ফিরে যাওয়া যায়।</string>
     <string name="reels_no_apps_title">সমর্থিত কোনো অ্যাপ ইনস্টল করা নেই</string>
     <string name="reels_no_apps_body">Facebook, Facebook Lite, Instagram, YouTube ও TikTok ইনস্টল থাকলে তাদের সুইচ এখানে দেখাবে।</string>
+
+    <!-- App Blocker Screen (Task 2.4, 02_AppFlow.md §6, 03_UI_Spec.md §8a, views2.js L257-302) -->
+    <string name="app_blocker_title">অ্যাপ ব্লকার</string>
+    <string name="segment_apps">অ্যাপ</string>
+    <string name="segment_whitelist">হুয়াইটলিস্ট</string>
+    <string name="search_installed_apps">ইনস্টলড অ্যাপ খুঁজুন</string>
+    <string name="no_apps_match">কোনো অ্যাপ মেলেনি</string>
+    <string name="app_status_not_limited">লিমিট নেই</string>
+    <string name="app_status_whitelisted_exempt">হুয়াইটলিস্টে আছে · App Blocker ও Focus Profile এর বাইরে</string>
+    <string name="app_status_blocked_entirely">পুরো ব্লক</string>
+    <string name="app_status_limit_reached">লিমিট শেষ</string>
+    <string name="app_status_used">ব্যবহৃত</string>
+    <string name="system_app_subtitle">সিস্টেম অ্যাপ · সবসময় খোলা; কখনো ব্লক হয় না</string>
+    <string name="badge_always_open">সবসময় খোলা</string>
+    <string name="badge_whitelisted">হুয়াইটলিস্টে</string>
+    <string name="badge_blocked">ব্লক</string>
+    <string name="badge_off">বন্ধ</string>
+    <string name="badge_inactive">বন্ধ</string>
+    <string name="temp_unlock_title">সাময়িক আনলক</string>
+    <string name="temp_unlock_body">এখনই কোনো ব্লক বা লিমিটেড অ্যাপ দরকার? Self-Lock PIN দিয়ে আনলক করুন। মিনিটগুলো আজকের বিরতির সময় (৩০ মিনিট) থেকে কাটা হয়, এটি কখনো ফ্রি বাইপাস নয়। লিমিট মাঝরাতে আবার শুরু হয়।</string>
+    <string name="temp_unlock_btn">PIN দিয়ে ১০ মিনিট আনলক</string>
+    <string name="app_blocker_footer_note">যেকোনো অ্যাপে ট্যাপ করুন: পুরো ব্লক · দৈনিক লিমিট (নিজের মিনিট) · হুয়াইটলিস্ট। TikTok এখানে নেই; ওটা Reels ও Shorts-এর একটি টগল।</string>
+    <string name="whitelist_info_banner">হুয়াইটলিস্টে থাকা অ্যাপ App Blocker ও Focus Profile দুটোর বাইরেই থাকে।</string>
+    <string name="whitelist_empty">এখনো কোনো অ্যাপ হুয়াইটলিস্টে নেই</string>
+    <string name="whitelist_row_sub">কাজের অ্যাপ / পড়াশোনার অ্যাপ</string>
+    <string name="whitelist_add_btn">অ্যাপ যোগ করুন</string>
+    <string name="whitelist_footer_note">হুয়াইটলিস্টে রাখলে নোটিফিকেশন নীরব বা শব্দযুক্ত হয় না, ওটা Notification Settings-এ আলাদা করে ঠিক করতে হয়।</string>
+    <string name="whitelist_picker_title">হুয়াইটলিস্টে অ্যাপ যোগ করুন</string>
+    <string name="app_sheet_subtitle">পুরো ব্লক · দৈনিক লিমিট (নিজের মিনিট) · হুয়াইটলিস্ট</string>
+    <string name="sheet_block_entirely">পুরো ব্লক</string>
+    <string name="sheet_daily_limit">দৈনিক লিমিট</string>
+    <string name="sheet_whitelist">হুয়াইটলিস্ট (কখনো লিমিট লাগবে না)</string>
+    <string name="sheet_remove_rule">নিয়ম সরান</string>
+    <string name="toast_rule_removed">নিয়ম সরানো হয়েছে</string>
+    <string name="toast_blocked_entirely">পুরো ব্লক</string>
+    <string name="toast_daily_limit_set">দৈনিক লিমিট</string>
+    <string name="toast_temp_unlock_placeholder">PIN দিয়ে সাময়িক আনলক</string>
 </resources>

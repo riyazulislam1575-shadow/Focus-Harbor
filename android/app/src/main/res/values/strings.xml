@@ -233,4 +233,41 @@
     <string name="reels_footer_note">If Accessibility permission is revoked, this screen shows a blocking banner with a link back to setup instead of these toggles.</string>
     <string name="reels_no_apps_title">No supported apps installed</string>
     <string name="reels_no_apps_body">Facebook, Facebook Lite, Instagram, YouTube, and TikTok rows appear here automatically when installed.</string>
+
+    <!-- App Blocker Screen (Task 2.4, 02_AppFlow.md §6, 03_UI_Spec.md §8a, views2.js L257-302) -->
+    <string name="app_blocker_title">App Blocker</string>
+    <string name="segment_apps">Apps</string>
+    <string name="segment_whitelist">Whitelist</string>
+    <string name="search_installed_apps">Search installed apps</string>
+    <string name="no_apps_match">No apps match</string>
+    <string name="app_status_not_limited">Not limited</string>
+    <string name="app_status_whitelisted_exempt">Whitelisted · exempt from App Blocker and Focus Profile</string>
+    <string name="app_status_blocked_entirely">Blocked entirely</string>
+    <string name="app_status_limit_reached">limit reached</string>
+    <string name="app_status_used">used</string>
+    <string name="system_app_subtitle">System app · always open; never blocked by anything</string>
+    <string name="badge_always_open">Always open</string>
+    <string name="badge_whitelisted">Whitelisted</string>
+    <string name="badge_blocked">Blocked</string>
+    <string name="badge_off">Off</string>
+    <string name="badge_inactive">Inactive</string>
+    <string name="temp_unlock_title">Temporary unlock</string>
+    <string name="temp_unlock_body">Need a blocked or limited app right now? Unlock with your Self-Lock PIN. The minutes come out of today\'s Pause allowance (30 min), it is never a free bypass. Limits still reset at midnight.</string>
+    <string name="temp_unlock_btn">Unlock 10 min with PIN</string>
+    <string name="app_blocker_footer_note">Tap any app for: Block entirely · Daily limit (custom minutes) · Whitelist. TikTok isn\'t listed here; it\'s a Reels &amp; Shorts toggle.</string>
+    <string name="whitelist_info_banner">Whitelisted apps are exempt from both App Blocker and Focus Profile at the same time.</string>
+    <string name="whitelist_empty">No apps whitelisted yet</string>
+    <string name="whitelist_row_sub">Work apps / Study apps</string>
+    <string name="whitelist_add_btn">Add apps</string>
+    <string name="whitelist_footer_note">Whitelisting never silences or un-silences notifications, that is a separate choice in Notification Settings.</string>
+    <string name="whitelist_picker_title">Add app to whitelist</string>
+    <string name="app_sheet_subtitle">Block entirely · Daily limit (custom minutes) · Whitelist</string>
+    <string name="sheet_block_entirely">Block entirely</string>
+    <string name="sheet_daily_limit">Daily limit</string>
+    <string name="sheet_whitelist">Whitelist (never limited)</string>
+    <string name="sheet_remove_rule">Remove rule</string>
+    <string name="toast_rule_removed">Rule removed</string>
+    <string name="toast_blocked_entirely">blocked entirely</string>
+    <string name="toast_daily_limit_set">daily limit</string>
+    <string name="toast_temp_unlock_placeholder">Temporary unlock with PIN</string>
 </resources>

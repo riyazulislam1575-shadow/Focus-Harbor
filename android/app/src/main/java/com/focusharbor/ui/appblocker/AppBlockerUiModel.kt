@@ -1,0 +1,105 @@
+package com.focusharbor.ui.appblocker
+
+import com.focusharbor.data.db.entity.TrackedAppEntity
+import com.focusharbor.data.repository.AppBlockRulesRepository
+import com.focusharbor.data.repository.SystemAppIdentity
+import com.focusharbor.platform.LaunchableAppInfo
+
+enum class AppBlockerSegment {
+    APPS,
+    WHITELIST,
+}
+
+enum class AppBlockerHeaderStatus {
+    OFF,
+    PERMISSION_REQUIRED,
+    ACTIVE,
+    INACTIVE,
+}
+
+data class BlockableAppItemUi(
+    val packageName: String,
+    val displayName: String,
+    val blockMode: String,
+    val dailyLimitMinutes: Int?,
+    val usedMinutesToday: Int,
+    val progressPercent: Int,
+    val isLimitReached: Boolean,
+    val formattedUsedTime: String,
+)
+
+data class SystemAppItemUi(
+    val slot: String,
+    val packageName: String?,
+    val displayName: String,
+    val fallbackAbbr: String,
+)
+
+data class AppBlockerUiState(
+    val searchQuery: String = "",
+    val segment: AppBlockerSegment = AppBlockerSegment.APPS,
+    val headerStatus: AppBlockerHeaderStatus = AppBlockerHeaderStatus.OFF,
+    val accessibilityOperational: Boolean = true,
+    val protectionEnabled: Boolean = false,
+    val blockableApps: List<BlockableAppItemUi> = emptyList(),
+    val systemApps: List<SystemAppItemUi> = emptyList(),
+    val whitelistedApps: List<BlockableAppItemUi> = emptyList(),
+    val selectedAppForSheet: BlockableAppItemUi? = null,
+    val showAddWhitelistPicker: Boolean = false,
+    val availablePickerApps: List<LaunchableAppInfo> = emptyList(),
+)
+
+object AppBlockerUiBuilder {
+
+    fun determineHeaderStatus(
+        accessibilityOperational: Boolean,
+        protectionEnabled: Boolean,
+        rules: List<TrackedAppEntity>,
+    ): AppBlockerHeaderStatus {
+        val hasActiveRule = rules.any {
+            it.blockMode == AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK ||
+                it.blockMode == AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT
+        }
+        if (!hasActiveRule) return AppBlockerHeaderStatus.OFF
+        if (!accessibilityOperational) return AppBlockerHeaderStatus.PERMISSION_REQUIRED
+        return if (protectionEnabled) AppBlockerHeaderStatus.ACTIVE else AppBlockerHeaderStatus.INACTIVE
+    }
+
+    fun formatUsedTime(usedMinutes: Int): String {
+        val safe = usedMinutes.coerceAtLeast(0)
+        val hours = safe / 60
+        val mins = safe % 60
+        return if (hours > 0) {
+            "${hours}h ${mins}m"
+        } else {
+            "${mins}m"
+        }
+    }
+
+    fun buildBlockableItem(
+        packageName: String,
+        displayName: String,
+        rule: TrackedAppEntity?,
+        usedMinutes: Int,
+    ): BlockableAppItemUi {
+        val mode = rule?.blockMode ?: AppBlockRulesRepository.BLOCK_MODE_NONE
+        val limit = rule?.dailyLimitMinutes
+        val isLimit = mode == AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT && limit != null && limit > 0
+        val pct = if (isLimit) {
+            ((usedMinutes.toFloat() / limit.toFloat()) * 100f).toInt().coerceIn(0, 100)
+        } else {
+            0
+        }
+        val limitReached = isLimit && usedMinutes >= limit!!
+        return BlockableAppItemUi(
+            packageName = packageName,
+            displayName = displayName,
+            blockMode = mode,
+            dailyLimitMinutes = limit,
+            usedMinutesToday = usedMinutes,
+            progressPercent = pct,
+            isLimitReached = limitReached,
+            formattedUsedTime = formatUsedTime(usedMinutes),
+        )
+    }
+}
