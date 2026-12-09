@@ -6,6 +6,7 @@ import com.focusharbor.data.datastore.FocusHarborPreferencesDataStore
 import com.focusharbor.data.db.FocusHarborDatabase
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.data.repository.BlockedWebsiteRepository
 import com.focusharbor.platform.DailyUsageMeter
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionMonitor
@@ -47,6 +48,15 @@ class FocusHarborApplication : Application() {
         )
     }
 
+    val blockedWebsiteRepository: BlockedWebsiteRepository by lazy {
+        val seedPrefs = getSharedPreferences("focus_harbor_website_blocker_seed", Context.MODE_PRIVATE)
+        BlockedWebsiteRepository(
+            dao = database.blockedWebsiteDao(),
+            hasSeededDefaults = { seedPrefs.getBoolean("default_websites_seeded", false) },
+            markDefaultsSeeded = { seedPrefs.edit().putBoolean("default_websites_seeded", true).apply() },
+        )
+    }
+
     val dailyUsageMeter: DailyUsageMeter by lazy {
         UsageStatsMeter(context = this)
     }
@@ -72,6 +82,7 @@ class FocusHarborApplication : Application() {
             val installedSnapshot = InstalledAppsResolver.loadSnapshot(this@FocusHarborApplication)
             appBlockRulesRepository.syncSystemApps(installedSnapshot.systemApps)
             appBlockRulesRepository.seedDefaultWhitelistIfInstalled(installedSnapshot.allInstalledLabels)
+            blockedWebsiteRepository.seedDefaultsIfFirstRun()
             protectionMonitor.start()
         }
         applicationScope.launch {

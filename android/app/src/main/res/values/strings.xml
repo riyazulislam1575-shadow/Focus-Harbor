@@ -270,4 +270,28 @@
     <string name="toast_blocked_entirely">blocked entirely</string>
     <string name="toast_daily_limit_set">daily limit</string>
     <string name="toast_temp_unlock_placeholder">Temporary unlock with PIN</string>
+
+    <!-- Website Blocker Segment (Task 2.5, 02_AppFlow.md §6, views2.js L283-293) -->
+    <string name="segment_websites">Websites</string>
+    <string name="website_blocker_title">Website Blocker</string>
+    <string name="websites_count_suffix">sites</string>
+    <string name="website_row_caption">Distracting · added by you</string>
+    <string name="website_remove_cd">Remove</string>
+    <string name="website_add_title">Add a website</string>
+    <string name="website_add_caption">e.g. example.com</string>
+    <string name="website_add_btn">Add</string>
+    <string name="website_invalid_domain">Enter a domain like example.com</string>
+    <string name="toast_website_added_suffix">added</string>
+    <string name="toast_website_removed">Removed</string>
+    <string name="toast_website_already_blocked">Website already blocked</string>
+    <string name="website_empty_list">No websites blocked yet</string>
+    <string name="adult_content_title">Adult content</string>
+    <string name="adult_content_caption">Blocked at DNS level via AdGuard Family DNS, not a list you manage.</string>
+    <string name="badge_dns_on">DNS</string>
+    <string name="badge_dns_off">DNS off</string>
+    <string name="redirect_card_title">When a blocked site is opened</string>
+    <string name="redirect_card_caption">Redirects in place, you\'re never kicked out of the browser.</string>
+    <string name="redirect_field_caption">Default redirect site. Replace with any site you prefer.</string>
+    <string name="redirect_invalid_url">Enter a valid URL starting with http:// or https://</string>
+    <string name="toast_redirect_saved">Redirect URL saved</string>
 </resources>

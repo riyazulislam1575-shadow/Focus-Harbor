@@ -60,6 +60,8 @@ object FocusHarborIcons {
     const val PLUS = "plus"
     const val X = "x"
     const val TIMER = "timer"
+    const val GLOBE = "globe"
+    const val INFO = "info"
 
     // ---- Shared actions, states & setup glyphs (`03_UI_Spec.md` §5.1) ----
     const val ACTION_BACK = "arrow-left"

@@ -71,4 +71,7 @@ interface AppPreferencesDao {
 
     @Query("UPDATE app_preferences SET reelsShortsToggles = :togglesJson WHERE id = 1")
     suspend fun updateReelsShortsToggles(togglesJson: String)
+
+    @Query("UPDATE app_preferences SET websiteBlockerRedirectUrl = :url WHERE id = 1")
+    suspend fun updateWebsiteBlockerRedirectUrl(url: String)
 }

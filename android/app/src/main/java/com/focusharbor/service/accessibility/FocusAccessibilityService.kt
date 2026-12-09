@@ -2,20 +2,27 @@ package com.focusharbor.service.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import com.focusharbor.FocusHarborApplication
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.repository.AppBlockRulesRepository
+import com.focusharbor.data.repository.PrototypeDefaults
 import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.BlockingGateDecision
+import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionEnvironmentStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,26 +30,43 @@ import kotlinx.coroutines.launch
 
 /**
  * Accessibility service backbone with Task 1.8 fail-safe enforcement, Task 2.1 surface detection,
- * and Task 2.4 App Blocker foreground policy evaluation:
+ * Task 2.4 App Blocker foreground policy evaluation, and Task 2.5 Website Blocker redirect-in-place:
  * - Tracks live bind/connection state (`isConnected`) for `ProtectionStatusChecker` and `ProtectionMonitor`.
  * - Before evaluating any blocker trigger, consults [AccessibilityBlockingGuard];
  *   if Accessibility permission is revoked or the service was stopped, blocking strictly no-ops.
- * - Filters to candidate platforms before reading the node tree and throttles content-change bursts
- *   to keep navigation responsive (`07_BugFixes.md` §16a).
+ * - Filters to candidate platforms or resolved browser packages before reading the node tree and
+ *   throttles content-change bursts to keep navigation responsive (`07_BugFixes.md` §16a).
  */
 class FocusAccessibilityService : AccessibilityService() {
 
     private var serviceScope: CoroutineScope? = null
     private var prefsCollectorJob: Job? = null
+    private var blockedWebsitesCollectorJob: Job? = null
+    private var websiteRedirectJob: Job? = null
 
     @Volatile
     private var latestPreferences: AppPreferencesEntity? = null
 
     @Volatile
+    private var latestBlockedDomains: List<String> = emptyList()
+
+    @Volatile
+    private var browserPackages: Set<String> = emptySet()
+
+    @Volatile
     private var lastContentInspectAtMs: Long = 0L
 
     @Volatile
+    private var lastBrowserInspectAtMs: Long = 0L
+
+    @Volatile
     private var lastLoggedKey: String? = null
+
+    @Volatile
+    private var lastLoggedBlockedUrl: String? = null
+
+    @Volatile
+    private var pendingRedirectUrl: String? = null
 
     @Volatile
     private var lastForegroundPackage: String? = null
@@ -59,7 +83,13 @@ class FocusAccessibilityService : AccessibilityService() {
                 app.attemptCounter.onProtectionEnabledChanged(prefs.protectionEnabled)
             }
         }
+        blockedWebsitesCollectorJob = scope.launch {
+            app.blockedWebsiteRepository.observeAll().collect { entries ->
+                latestBlockedDomains = entries.map { it.domainOrUrlPattern }
+            }
+        }
         scope.launch {
+            browserPackages = InstalledAppsResolver.resolveBrowserPackages(this@FocusAccessibilityService)
             app.protectionMonitor.checkNow()
         }
     }
@@ -77,6 +107,7 @@ class FocusAccessibilityService : AccessibilityService() {
         if (isForegroundTransition) {
             lastForegroundPackage = targetPackage
             lastLoggedKey = null
+            lastLoggedBlockedUrl = null
         }
 
         val app = applicationContext as? FocusHarborApplication ?: return
@@ -100,6 +131,23 @@ class FocusAccessibilityService : AccessibilityService() {
                 protectionEnabled = prefs.protectionEnabled,
                 env = env,
             )
+        }
+
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+        ) {
+            val browsers = browserPackages.ifEmpty {
+                InstalledAppsResolver.resolveBrowserPackages(this).also { browserPackages = it }
+            }
+            if (targetPackage in browsers) {
+                inspectBrowserUrlBar(
+                    event = event,
+                    targetPackage = targetPackage,
+                    app = app,
+                    env = env,
+                    prefs = prefs,
+                )
+            }
         }
     }
 
@@ -230,6 +278,157 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun inspectBrowserUrlBar(
+        event: AccessibilityEvent,
+        targetPackage: String,
+        app: FocusHarborApplication,
+        env: ProtectionEnvironmentStatus,
+        prefs: AppPreferencesEntity,
+    ) {
+        val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
+            protectionEnabled = prefs.protectionEnabled,
+            env = env,
+            isPaused = false,
+            packageName = targetPackage,
+            systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
+        )
+        if (gate !is BlockingGateDecision.Enforce) {
+            lastLoggedBlockedUrl = null
+            return
+        }
+
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastBrowserInspectAtMs < CONTENT_EVENT_THROTTLE_MS) {
+                return
+            }
+            lastBrowserInspectAtMs = nowMs
+        }
+
+        val blockedDomains = latestBlockedDomains
+        if (blockedDomains.isEmpty()) return
+
+        val root = runCatching { rootInActiveWindow }.getOrNull() ?: return
+        val match = extractBrowserUrlBar(root) ?: run {
+            lastLoggedBlockedUrl = null
+            return
+        }
+        val detectedUrl = match.first
+        val urlNode = match.second
+
+        if (!WebsiteBlockPolicy.isBlocked(detectedUrl, blockedDomains)) {
+            lastLoggedBlockedUrl = null
+            return
+        }
+
+        val rawRedirect = WebsiteBlockPolicy.resolveRedirectUrl(prefs.websiteBlockerRedirectUrl)
+        val redirectUrl = if (WebsiteBlockPolicy.isBlocked(rawRedirect, blockedDomains)) {
+            PrototypeDefaults.WEBSITE_BLOCKER_REDIRECT_URL
+        } else {
+            rawRedirect
+        }
+        val detectedHost = WebsiteBlockPolicy.extractHost(detectedUrl)
+        val redirectHost = WebsiteBlockPolicy.extractHost(redirectUrl)
+        if (detectedHost != null && detectedHost == redirectHost) return
+        if (WebsiteBlockPolicy.isBlocked(redirectUrl, blockedDomains)) return
+
+        val urlKey = detectedUrl.trim()
+        if (urlKey != lastLoggedBlockedUrl) {
+            lastLoggedBlockedUrl = urlKey
+            Log.d(
+                WEBSITE_BLOCK_TAG,
+                "Blocked url=$urlKey host=$detectedHost redirect=$redirectUrl pkg=$targetPackage",
+            )
+        }
+
+        if (pendingRedirectUrl == urlKey && websiteRedirectJob?.isActive == true) {
+            return
+        }
+        pendingRedirectUrl = urlKey
+
+        // Attempt in-place omnibox text replacement + IME submit first (never force-exit browser).
+        runCatching {
+            urlNode.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            val args = Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, redirectUrl)
+            }
+            val setOk = urlNode.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            if (setOk) {
+                urlNode.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+            }
+        }
+
+        websiteRedirectJob?.cancel()
+        websiteRedirectJob = serviceScope?.launch {
+            delay(WEBSITE_REDIRECT_FALLBACK_DELAY_MS)
+            val currentRoot = runCatching { rootInActiveWindow }.getOrNull()
+            val currentPkg = currentRoot?.packageName?.toString()
+            if (currentPkg != null && currentPkg != targetPackage) {
+                if (pendingRedirectUrl == urlKey) pendingRedirectUrl = null
+                return@launch
+            }
+            val currentUrl = currentRoot?.let { extractBrowserUrlBar(it)?.first }
+            val stillBlocked = currentUrl != null &&
+                WebsiteBlockPolicy.isBlocked(currentUrl, latestBlockedDomains)
+            if (stillBlocked) {
+                val fallbackIntent = Intent(Intent.ACTION_VIEW, Uri.parse(redirectUrl)).apply {
+                    setPackage(targetPackage)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { startActivity(fallbackIntent) }
+            }
+            if (pendingRedirectUrl == urlKey) {
+                pendingRedirectUrl = null
+            }
+        }
+    }
+
+    private fun extractBrowserUrlBar(root: AccessibilityNodeInfo): Pair<String, AccessibilityNodeInfo>? {
+        val rootRect = Rect()
+        root.getBoundsInScreen(rootRect)
+
+        val collectedNodes = ArrayList<AccessibilityNodeInfo>(64)
+        val candidates = ArrayList<BrowserUrlNodeCandidate>(64)
+        val queue = ArrayDeque<Pair<AccessibilityNodeInfo, Int>>()
+        queue.addLast(root to 0)
+
+        while (queue.isNotEmpty() && collectedNodes.size < MAX_BROWSER_NODES) {
+            val (node, depth) = queue.removeFirst()
+            val visible = runCatching { node.isVisibleToUser }.getOrDefault(true)
+            val rect = Rect()
+            node.getBoundsInScreen(rect)
+            val idx = collectedNodes.size
+            collectedNodes.add(node)
+            candidates.add(
+                BrowserUrlNodeCandidate(
+                    index = idx,
+                    className = node.className?.toString(),
+                    text = node.text?.toString(),
+                    boundsTop = rect.top,
+                    isVisibleToUser = visible,
+                ),
+            )
+            if (depth < MAX_BROWSER_DEPTH) {
+                val childCount = node.childCount
+                for (i in 0 until childCount) {
+                    if (collectedNodes.size + queue.size >= MAX_BROWSER_NODES) break
+                    val child = node.getChild(i) ?: continue
+                    queue.addLast(child to (depth + 1))
+                }
+            }
+        }
+
+        val matchedIndex = WebsiteBlockPolicy.findUrlBarCandidateIndex(
+            candidates = candidates,
+            windowTop = rootRect.top,
+            windowHeight = rootRect.height(),
+        ) ?: return null
+
+        val matchedNode = collectedNodes.getOrNull(matchedIndex) ?: return null
+        val matchedText = candidates.getOrNull(matchedIndex)?.text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return matchedText to matchedNode
+    }
+
     override fun onInterrupt() {
     }
 
@@ -248,18 +447,30 @@ class FocusAccessibilityService : AccessibilityService() {
     private fun clearRuntimeScope() {
         prefsCollectorJob?.cancel()
         prefsCollectorJob = null
+        blockedWebsitesCollectorJob?.cancel()
+        blockedWebsitesCollectorJob = null
+        websiteRedirectJob?.cancel()
+        websiteRedirectJob = null
         serviceScope?.cancel()
         serviceScope = null
         latestPreferences = null
+        latestBlockedDomains = emptyList()
+        browserPackages = emptySet()
         lastLoggedKey = null
+        lastLoggedBlockedUrl = null
+        pendingRedirectUrl = null
         lastForegroundPackage = null
     }
 
     companion object {
         private const val TAG = "FocusSurfaceDetect"
         private const val APP_BLOCK_TAG = "FocusAppBlock"
+        private const val WEBSITE_BLOCK_TAG = "FocusWebsiteBlock"
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
         private const val CONTENT_EVENT_THROTTLE_MS = 250L
+        private const val WEBSITE_REDIRECT_FALLBACK_DELAY_MS = 800L
+        private const val MAX_BROWSER_DEPTH = 20
+        private const val MAX_BROWSER_NODES = 180
 
         private val _isConnected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()

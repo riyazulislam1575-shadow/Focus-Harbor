@@ -9374,5 +9374,40 @@
     "files": [
       "AppBlockerScreen.kt"
     ]
+  },
+  {
+    "en": "e.g. example.com",
+    "bn": "যেমন: example.com",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "en": "Website already blocked",
+    "bn": "ওয়েবসাইটটি আগেই ব্লক করা আছে",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "en": "No websites blocked yet",
+    "bn": "এখনো কোনো ওয়েবসাইট ব্লক করা হয়নি",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "en": "Enter a valid URL starting with http:// or https://",
+    "bn": "http:// বা https:// দিয়ে শুরু একটি সঠিক URL লিখুন",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "en": "Redirect URL saved",
+    "bn": "রিডাইরেক্ট URL সেভ হয়েছে",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
   }
 ]

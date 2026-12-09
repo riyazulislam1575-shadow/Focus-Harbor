@@ -354,10 +354,16 @@ fun FocusHarborApp(
                     com.focusharbor.ui.appblocker.AppBlockerRouteScreen(
                         environment = environment,
                         protectionEnabled = preferences.protectionEnabled,
+                        redirectUrl = preferences.websiteBlockerRedirectUrl,
                         contentPadding = contentInsets,
                         onBack = { navController.popBackStack() },
                         onOpenSetupAccessibility = {
                             openSetupAt(SetupFlowRules.STEP_ACCESSIBILITY)
+                        },
+                        onSaveRedirectUrl = { url ->
+                            coroutineScope.launch {
+                                preferencesRepository.updateWebsiteBlockerRedirectUrl(url)
+                            }
                         },
                         onShowToast = ::showCapsuleToast,
                     )

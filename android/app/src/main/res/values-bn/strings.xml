@@ -270,4 +270,28 @@
     <string name="toast_blocked_entirely">পুরো ব্লক</string>
     <string name="toast_daily_limit_set">দৈনিক লিমিট</string>
     <string name="toast_temp_unlock_placeholder">PIN দিয়ে সাময়িক আনলক</string>
+
+    <!-- Website Blocker Segment (Task 2.5, 02_AppFlow.md §6, views2.js L283-293) -->
+    <string name="segment_websites">ওয়েবসাইট</string>
+    <string name="website_blocker_title">ওয়েবসাইট ব্লকার</string>
+    <string name="websites_count_suffix">সাইট</string>
+    <string name="website_row_caption">মনোযোগ নষ্ট করে · আপনি যোগ করেছেন</string>
+    <string name="website_remove_cd">সরান</string>
+    <string name="website_add_title">ওয়েবসাইট যোগ করুন</string>
+    <string name="website_add_caption">যেমন: example.com</string>
+    <string name="website_add_btn">যোগ করুন</string>
+    <string name="website_invalid_domain">example.com-এর মতো করে একটি ডোমেইন লিখুন</string>
+    <string name="toast_website_added_suffix">যোগ হয়েছে</string>
+    <string name="toast_website_removed">সরানো</string>
+    <string name="toast_website_already_blocked">ওয়েবসাইটটি আগেই ব্লক করা আছে</string>
+    <string name="website_empty_list">এখনো কোনো ওয়েবসাইট ব্লক করা হয়নি</string>
+    <string name="adult_content_title">অ্যাডাল্ট কনটেন্ট</string>
+    <string name="adult_content_caption">AdGuard Family DNS নিজেই এগুলো ব্লক করে, এটা আপনার বাছাই করার কোনো তালিকা নয়।</string>
+    <string name="badge_dns_on">DNS</string>
+    <string name="badge_dns_off">DNS বন্ধ</string>
+    <string name="redirect_card_title">ব্লক করা সাইট খুললে</string>
+    <string name="redirect_card_caption">পেজ সেখানেই বদলে যায়, ব্রাউজার থেকে আপনাকে বের করে দেওয়া হয় না।</string>
+    <string name="redirect_field_caption">ডিফল্ট রিডাইরেক্ট সাইট। চাইলে নিজের পছন্দের যেকোনো সাইট বসান।</string>
+    <string name="redirect_invalid_url">http:// বা https:// দিয়ে শুরু একটি সঠিক URL লিখুন</string>
+    <string name="toast_redirect_saved">রিডাইরেক্ট URL সেভ হয়েছে</string>
 </resources>

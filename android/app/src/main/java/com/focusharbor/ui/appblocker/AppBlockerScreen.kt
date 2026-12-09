@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
@@ -45,10 +48,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -60,16 +66,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.focusharbor.FocusHarborApplication
 import com.focusharbor.R
 import com.focusharbor.data.db.entity.TrackedAppEntity
+import com.focusharbor.data.repository.AddWebsiteResult
 import com.focusharbor.data.repository.AppBlockRulesRepository
-import com.focusharbor.data.repository.SystemAppIdentity
+import com.focusharbor.data.repository.PrototypeDefaults
 import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.AccessibilityGateState
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.InstalledDeviceAppsSnapshot
 import com.focusharbor.platform.LaunchableAppInfo
 import com.focusharbor.platform.ProtectionEnvironmentStatus
+import com.focusharbor.service.accessibility.RedirectUrlValidation
 import com.focusharbor.ui.components.AppIcon
-import com.focusharbor.ui.setup.SetupFlowRules
 import com.focusharbor.ui.theme.FocusHarborIcon
 import com.focusharbor.ui.theme.FocusHarborIcons
 import com.focusharbor.ui.theme.FocusHarborTheme
@@ -78,24 +85,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * App Blocker & Whitelist screen (`02_AppFlow.md` §6, `03_UI_Spec.md` §8a, `views2.js` L257–302).
- * - Two segments: Apps · Whitelist.
+ * App Blocker, Website Blocker & Whitelist screen (`02_AppFlow.md` §6, `03_UI_Spec.md` §8a, `views2.js` L257–302).
+ * - Three segments: Apps · Websites · Whitelist.
  * - Per-app bottom sheet for Block entirely, Daily limit with stepper (5..600, step 5, default 30), Whitelist, Remove rule.
  * - Four system apps rendered as fixed non-tappable rows.
- * - Temporary unlock card with placeholder toast.
+ * - Websites segment: distracting sites list, Adult content DNS card, in-place redirect URL editor.
  */
 @Composable
 fun AppBlockerRouteScreen(
     environment: ProtectionEnvironmentStatus,
     protectionEnabled: Boolean,
+    redirectUrl: String = PrototypeDefaults.WEBSITE_BLOCKER_REDIRECT_URL,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
     onOpenSetupAccessibility: () -> Unit,
+    onSaveRedirectUrl: (String) -> Unit = {},
     onShowToast: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
     val app = context.applicationContext as? FocusHarborApplication
 
@@ -114,11 +124,14 @@ fun AppBlockerRouteScreen(
     var usageMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var selectedAppPackageForSheet by remember { mutableStateOf<String?>(null) }
     var showAddWhitelistSheet by remember { mutableStateOf(false) }
+    var showAddWebsiteSheet by remember { mutableStateOf(false) }
 
     val rulesRepo = app?.appBlockRulesRepository
+    val websiteRepo = app?.blockedWebsiteRepository
     val usageMeter = app?.dailyUsageMeter
 
     val rulesState = rulesRepo?.trackedAppsFlow?.collectAsStateWithLifecycle(initialValue = emptyList())
+    val websiteState = websiteRepo?.observeAll()?.collectAsStateWithLifecycle(initialValue = emptyList())
 
     LaunchedEffect(rulesState?.value) {
         if (rulesState != null) {
@@ -223,6 +236,13 @@ fun AppBlockerRouteScreen(
         }
     }
 
+    val websiteItems = remember(websiteState?.value) {
+        WebsiteBlockerUiBuilder.buildWebsiteList(websiteState?.value.orEmpty())
+    }
+    val adultDnsBadge = remember(environment) {
+        WebsiteBlockerUiBuilder.resolveAdultContentDnsBadge(environment)
+    }
+
     val colors = FocusHarborTheme.colors
     val metrics = FocusHarborTheme.metrics
     val typography = FocusHarborTheme.typography
@@ -231,6 +251,12 @@ fun AppBlockerRouteScreen(
     val toastBlockedEntirely = stringResource(R.string.toast_blocked_entirely)
     val toastDailyLimitPrefix = stringResource(R.string.toast_daily_limit_set)
     val toastTempUnlockPlaceholder = stringResource(R.string.toast_temp_unlock_placeholder)
+    val toastWebsiteAddedSuffix = stringResource(R.string.toast_website_added_suffix)
+    val toastWebsiteRemoved = stringResource(R.string.toast_website_removed)
+    val toastWebsiteAlreadyBlocked = stringResource(R.string.toast_website_already_blocked)
+    val toastRedirectSaved = stringResource(R.string.toast_redirect_saved)
+    val redirectInvalidUrlMsg = stringResource(R.string.redirect_invalid_url)
+    val websiteInvalidDomainMsg = stringResource(R.string.website_invalid_domain)
 
     Column(
         modifier = modifier
@@ -273,13 +299,21 @@ fun AppBlockerRouteScreen(
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     FocusHarborIcon(
-                        key = FocusHarborIcons.APP_BLOCKER,
+                        key = if (activeSegment == AppBlockerSegment.WEBSITES) {
+                            FocusHarborIcons.GLOBE
+                        } else {
+                            FocusHarborIcons.APP_BLOCKER
+                        },
                         contentDescription = null,
                         size = 20.dp,
                         tint = colors.forestText,
                     )
                     Text(
-                        text = stringResource(R.string.app_blocker_title),
+                        text = if (activeSegment == AppBlockerSegment.WEBSITES) {
+                            stringResource(R.string.website_blocker_title)
+                        } else {
+                            stringResource(R.string.app_blocker_title)
+                        },
                         style = typography.h3,
                         color = colors.primaryText,
                         maxLines = 1,
@@ -287,7 +321,17 @@ fun AppBlockerRouteScreen(
                     )
                 }
 
-                AppBlockerHeaderStatusBadge(status = headerStatus)
+                when (activeSegment) {
+                    AppBlockerSegment.APPS -> AppBlockerHeaderStatusBadge(status = headerStatus)
+                    AppBlockerSegment.WEBSITES -> {
+                        Text(
+                            text = "${websiteItems.size} ${stringResource(R.string.websites_count_suffix)}",
+                            style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.secondaryText,
+                        )
+                    }
+                    AppBlockerSegment.WHITELIST -> Spacer(modifier = Modifier.width(34.dp))
+                }
             }
 
             if (activeSegment == AppBlockerSegment.APPS) {
@@ -307,7 +351,7 @@ fun AppBlockerRouteScreen(
                         size = 16.dp,
                         tint = colors.secondaryText,
                     )
-                    androidx.compose.foundation.text.BasicTextField(
+                    BasicTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.weight(1f),
@@ -326,7 +370,7 @@ fun AppBlockerRouteScreen(
                 }
             }
 
-            // Segmented Control (Apps · Whitelist)
+            // Segmented Control (Apps · Websites · Whitelist)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -339,6 +383,12 @@ fun AppBlockerRouteScreen(
                     title = stringResource(R.string.segment_apps),
                     isSelected = activeSegment == AppBlockerSegment.APPS,
                     onClick = { activeSegment = AppBlockerSegment.APPS },
+                    modifier = Modifier.weight(1f),
+                )
+                AppBlockerSegmentButton(
+                    title = stringResource(R.string.segment_websites),
+                    isSelected = activeSegment == AppBlockerSegment.WEBSITES,
+                    onClick = { activeSegment = AppBlockerSegment.WEBSITES },
                     modifier = Modifier.weight(1f),
                 )
                 AppBlockerSegmentButton(
@@ -506,6 +556,248 @@ fun AppBlockerRouteScreen(
                     )
                 }
 
+                AppBlockerSegment.WEBSITES -> {
+                    // Blocked websites card + "Add a website" row
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(metrics.cardCornerRadius),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            if (websiteItems.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.website_empty_list),
+                                    style = typography.sm,
+                                    color = colors.secondaryText,
+                                    modifier = Modifier.padding(16.dp),
+                                )
+                            } else {
+                                websiteItems.forEachIndexed { index, site ->
+                                    if (index > 0) {
+                                        HorizontalDivider(
+                                            color = colors.outline.copy(alpha = 0.55f),
+                                            thickness = 1.dp,
+                                        )
+                                    }
+                                    BlockedWebsiteRow(
+                                        item = site,
+                                        onRemove = {
+                                            coroutineScope.launch {
+                                                websiteRepo?.remove(site.id)
+                                                onShowToast(toastWebsiteRemoved)
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                            HorizontalDivider(
+                                color = colors.outline.copy(alpha = 0.7f),
+                                thickness = 1.dp,
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { showAddWebsiteSheet = true }
+                                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .background(colors.primarySage.copy(alpha = 0.22f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    FocusHarborIcon(
+                                        key = FocusHarborIcons.PLUS,
+                                        contentDescription = null,
+                                        size = 18.dp,
+                                        tint = colors.forestText,
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.website_add_title),
+                                        style = typography.h3.copy(fontSize = 13.5.sp),
+                                        color = colors.primaryText,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.website_add_caption),
+                                        style = typography.xs,
+                                        color = colors.secondaryText,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Adult content DNS card
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(metrics.cardCornerRadius),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.adult_content_title),
+                                    style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
+                                    color = colors.primaryText,
+                                )
+                                Text(
+                                    text = stringResource(R.string.adult_content_caption),
+                                    style = typography.xs.copy(lineHeight = 16.5.sp),
+                                    color = colors.secondaryText,
+                                )
+                            }
+                            AppStatusBadge(
+                                label = if (adultDnsBadge == AdultContentDnsBadge.DNS_ON) {
+                                    stringResource(R.string.badge_dns_on)
+                                } else {
+                                    stringResource(R.string.badge_dns_off)
+                                },
+                                tint = if (adultDnsBadge == AdultContentDnsBadge.DNS_ON) {
+                                    colors.success
+                                } else {
+                                    colors.disabled
+                                },
+                            )
+                        }
+                    }
+
+                    // Redirect card ("When a blocked site is opened")
+                    var draftRedirectUrl by remember(redirectUrl) { mutableStateOf(redirectUrl) }
+                    var redirectError by remember(redirectUrl) { mutableStateOf<String?>(null) }
+
+                    fun submitRedirectUrl() {
+                        when (val validation = WebsiteBlockerUiBuilder.validateRedirectUrlInput(draftRedirectUrl)) {
+                            is RedirectUrlValidation.Valid -> {
+                                redirectError = null
+                                onSaveRedirectUrl(validation.normalizedUrl)
+                                focusManager.clearFocus()
+                                onShowToast(toastRedirectSaved)
+                            }
+                            RedirectUrlValidation.Invalid -> {
+                                redirectError = redirectInvalidUrlMsg
+                            }
+                        }
+                    }
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(metrics.cardCornerRadius),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.7f)),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.redirect_card_title),
+                                style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
+                                color = colors.primaryText,
+                            )
+                            Text(
+                                text = stringResource(R.string.redirect_card_caption),
+                                style = typography.xs.copy(lineHeight = 16.5.sp),
+                                color = colors.secondaryText,
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colors.background)
+                                    .border(
+                                        1.dp,
+                                        if (redirectError != null) colors.error else colors.outline,
+                                        RoundedCornerShape(12.dp),
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                FocusHarborIcon(
+                                    key = FocusHarborIcons.GLOBE,
+                                    contentDescription = null,
+                                    size = 16.dp,
+                                    tint = colors.secondaryText,
+                                )
+                                BasicTextField(
+                                    value = draftRedirectUrl,
+                                    onValueChange = {
+                                        draftRedirectUrl = it
+                                        if (redirectError != null) redirectError = null
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true,
+                                    textStyle = typography.body.copy(color = colors.primaryText, fontSize = 13.5.sp),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Uri,
+                                        imeAction = ImeAction.Done,
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onDone = { submitRedirectUrl() },
+                                    ),
+                                    decorationBox = { innerTextField ->
+                                        if (draftRedirectUrl.isEmpty()) {
+                                            Text(
+                                                text = "https://",
+                                                style = typography.body.copy(color = colors.secondaryText, fontSize = 13.5.sp),
+                                            )
+                                        }
+                                        innerTextField()
+                                    },
+                                )
+                                if (draftRedirectUrl.trim() != redirectUrl) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(RoundedCornerShape(7.dp))
+                                            .background(colors.primarySage.copy(alpha = 0.2f))
+                                            .clickable { submitRedirectUrl() },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        FocusHarborIcon(
+                                            key = FocusHarborIcons.ACTION_CHECK,
+                                            contentDescription = null,
+                                            size = 14.dp,
+                                            tint = colors.forestText,
+                                        )
+                                    }
+                                }
+                            }
+                            if (redirectError != null) {
+                                Text(
+                                    text = redirectError!!,
+                                    style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
+                                    color = colors.error,
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.redirect_field_caption),
+                                style = typography.xs.copy(lineHeight = 16.5.sp),
+                                color = colors.secondaryText,
+                            )
+                        }
+                    }
+                }
+
                 AppBlockerSegment.WHITELIST -> {
                     // Whitelist Info Banner
                     Surface(
@@ -520,7 +812,7 @@ fun AppBlockerRouteScreen(
                             verticalAlignment = Alignment.Top,
                         ) {
                             FocusHarborIcon(
-                                key = "info",
+                                key = FocusHarborIcons.INFO,
                                 contentDescription = null,
                                 size = 16.dp,
                                 tint = colors.info,
@@ -668,6 +960,37 @@ fun AppBlockerRouteScreen(
                     )
                     showAddWhitelistSheet = false
                     onShowToast("${appInfo.displayName} whitelisted")
+                }
+            },
+        )
+    }
+
+    // Add Website Bottom Sheet
+    if (showAddWebsiteSheet) {
+        AddWebsiteBottomSheet(
+            invalidDomainError = websiteInvalidDomainMsg,
+            onDismiss = { showAddWebsiteSheet = false },
+            onAddDomain = { rawInput, onError ->
+                if (WebsiteBlockerUiBuilder.validateDomainInput(rawInput) != null) {
+                    onError(websiteInvalidDomainMsg)
+                } else {
+                    coroutineScope.launch {
+                        when (val result = websiteRepo?.add(rawInput)) {
+                            is AddWebsiteResult.Added -> {
+                                showAddWebsiteSheet = false
+                                val msg = if (result.alreadyPresent) {
+                                    toastWebsiteAlreadyBlocked
+                                } else {
+                                    "${result.entity.domainOrUrlPattern} $toastWebsiteAddedSuffix"
+                                }
+                                onShowToast(msg)
+                            }
+                            is AddWebsiteResult.Invalid -> {
+                                onError(websiteInvalidDomainMsg)
+                            }
+                            null -> showAddWebsiteSheet = false
+                        }
+                    }
                 }
             },
         )
@@ -1373,3 +1696,191 @@ private fun AppPickerBottomSheet(
         }
     }
 }
+
+@Composable
+private fun BlockedWebsiteRow(
+    item: WebsiteItemUi,
+    onRemove: () -> Unit,
+) {
+    val colors = FocusHarborTheme.colors
+    val typography = FocusHarborTheme.typography
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(colors.primarySage.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            FocusHarborIcon(
+                key = FocusHarborIcons.GLOBE,
+                contentDescription = null,
+                size = 18.dp,
+                tint = colors.forestText,
+            )
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = item.domain,
+                style = typography.sm.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
+                color = colors.primaryText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.website_row_caption),
+                style = typography.xs.copy(lineHeight = 15.5.sp),
+                color = colors.secondaryText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onRemove),
+            contentAlignment = Alignment.Center,
+        ) {
+            FocusHarborIcon(
+                key = FocusHarborIcons.X,
+                contentDescription = stringResource(R.string.website_remove_cd),
+                size = 16.dp,
+                tint = colors.secondaryText,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddWebsiteBottomSheet(
+    invalidDomainError: String,
+    onDismiss: () -> Unit,
+    onAddDomain: (rawInput: String, onError: (String) -> Unit) -> Unit,
+) {
+    val colors = FocusHarborTheme.colors
+    val typography = FocusHarborTheme.typography
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var domainInput by remember { mutableStateOf("") }
+    var errorText by remember { mutableStateOf<String?>(null) }
+
+    fun submit() {
+        onAddDomain(domainInput) { msg ->
+            errorText = msg.ifBlank { invalidDomainError }
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = colors.surface,
+        contentColor = colors.primaryText,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.website_add_title),
+                style = typography.h3.copy(fontSize = 17.sp),
+                color = colors.primaryText,
+            )
+            Text(
+                text = stringResource(R.string.website_add_caption),
+                style = typography.xs.copy(lineHeight = 15.5.sp),
+                color = colors.secondaryText,
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.background)
+                    .border(
+                        1.dp,
+                        if (errorText != null) colors.error else colors.outline,
+                        RoundedCornerShape(12.dp),
+                    )
+                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FocusHarborIcon(
+                    key = FocusHarborIcons.GLOBE,
+                    contentDescription = null,
+                    size = 16.dp,
+                    tint = colors.secondaryText,
+                )
+                BasicTextField(
+                    value = domainInput,
+                    onValueChange = {
+                        domainInput = it
+                        if (errorText != null) errorText = null
+                    },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    textStyle = typography.body.copy(color = colors.primaryText, fontSize = 14.sp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { submit() },
+                    ),
+                    decorationBox = { innerTextField ->
+                        if (domainInput.isEmpty()) {
+                            Text(
+                                text = "example.com",
+                                style = typography.body.copy(color = colors.secondaryText, fontSize = 14.sp),
+                            )
+                        }
+                        innerTextField()
+                    },
+                )
+            }
+
+            if (errorText != null) {
+                Text(
+                    text = errorText!!,
+                    style = typography.xs.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.error,
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.primarySage)
+                    .clickable { submit() }
+                    .padding(vertical = 13.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.website_add_btn),
+                    style = typography.btn.copy(fontSize = 14.sp),
+                    color = Color.White,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+

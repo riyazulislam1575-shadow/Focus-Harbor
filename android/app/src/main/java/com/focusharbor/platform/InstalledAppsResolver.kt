@@ -79,6 +79,27 @@ object InstalledAppsResolver {
         )
     }
 
+    /**
+     * Resolves all installed browser packages dynamically by querying handlers of `ACTION_VIEW` for `http://`
+     * (`02_AppFlow.md` §6, Task 2.5 — avoids hard-coding browser package names).
+     */
+    fun resolveBrowserPackages(context: Context): Set<String> {
+        val packageManager = context.packageManager
+        val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse("http://example.com"))
+        val resolveInfos = runCatching {
+            packageManager.queryIntentActivities(
+                viewIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong()),
+            )
+        }.getOrDefault(emptyList())
+
+        val ownPackage = context.packageName
+        return resolveInfos.mapNotNullTo(linkedSetOf()) { info ->
+            val pkg = info.activityInfo?.packageName
+            pkg?.takeIf { it.isNotBlank() && it != "android" && it != ownPackage }
+        }
+    }
+
     fun resolveSystemApps(
         context: Context,
         packageManager: PackageManager = context.packageManager,

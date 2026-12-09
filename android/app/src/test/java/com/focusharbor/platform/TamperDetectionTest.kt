@@ -479,6 +479,9 @@ class TamperDetectionTest {
         override suspend fun updateReelsShortsToggles(togglesJson: String) {
             state.value = state.value?.copy(reelsShortsToggles = togglesJson)
         }
+        override suspend fun updateWebsiteBlockerRedirectUrl(url: String) {
+            state.value = state.value?.copy(websiteBlockerRedirectUrl = url)
+        }
     }
 
     private class InMemoryStartupPreferencesStore : StartupPreferencesStore {

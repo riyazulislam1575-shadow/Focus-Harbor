@@ -1,12 +1,17 @@
 package com.focusharbor.ui.appblocker
 
+import com.focusharbor.data.db.entity.BlockedWebsiteEntity
 import com.focusharbor.data.db.entity.TrackedAppEntity
 import com.focusharbor.data.repository.AppBlockRulesRepository
-import com.focusharbor.data.repository.SystemAppIdentity
+import com.focusharbor.data.repository.BlockedWebsiteRepository
 import com.focusharbor.platform.LaunchableAppInfo
+import com.focusharbor.platform.ProtectionEnvironmentStatus
+import com.focusharbor.service.accessibility.RedirectUrlValidation
+import com.focusharbor.service.accessibility.WebsiteBlockPolicy
 
 enum class AppBlockerSegment {
     APPS,
+    WEBSITES,
     WHITELIST,
 }
 
@@ -16,6 +21,16 @@ enum class AppBlockerHeaderStatus {
     ACTIVE,
     INACTIVE,
 }
+
+enum class AdultContentDnsBadge {
+    DNS_ON,
+    DNS_OFF,
+}
+
+data class WebsiteItemUi(
+    val id: Long,
+    val domain: String,
+)
 
 data class BlockableAppItemUi(
     val packageName: String,
@@ -44,6 +59,8 @@ data class AppBlockerUiState(
     val blockableApps: List<BlockableAppItemUi> = emptyList(),
     val systemApps: List<SystemAppItemUi> = emptyList(),
     val whitelistedApps: List<BlockableAppItemUi> = emptyList(),
+    val blockedWebsites: List<WebsiteItemUi> = emptyList(),
+    val adultContentDnsBadge: AdultContentDnsBadge = AdultContentDnsBadge.DNS_OFF,
     val selectedAppForSheet: BlockableAppItemUi? = null,
     val showAddWhitelistPicker: Boolean = false,
     val availablePickerApps: List<LaunchableAppInfo> = emptyList(),
@@ -102,4 +119,34 @@ object AppBlockerUiBuilder {
             formattedUsedTime = formatUsedTime(usedMinutes),
         )
     }
+}
+
+object WebsiteBlockerUiBuilder {
+
+    fun buildWebsiteList(entities: List<BlockedWebsiteEntity>): List<WebsiteItemUi> =
+        entities.map { entity ->
+            WebsiteItemUi(
+                id = entity.id,
+                domain = entity.domainOrUrlPattern,
+            )
+        }
+
+    fun resolveAdultContentDnsBadge(environment: ProtectionEnvironmentStatus): AdultContentDnsBadge =
+        if (environment.isPrivateDnsValid) {
+            AdultContentDnsBadge.DNS_ON
+        } else {
+            AdultContentDnsBadge.DNS_OFF
+        }
+
+    fun validateDomainInput(rawInput: String): String? {
+        val normalized = BlockedWebsiteRepository.normalizeDomain(rawInput)
+        return if (BlockedWebsiteRepository.isValidDomain(normalized)) {
+            null
+        } else {
+            BlockedWebsiteRepository.INVALID_DOMAIN_ERROR
+        }
+    }
+
+    fun validateRedirectUrlInput(rawInput: String): RedirectUrlValidation =
+        WebsiteBlockPolicy.validateRedirectUrl(rawInput)
 }

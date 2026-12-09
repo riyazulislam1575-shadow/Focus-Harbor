@@ -146,6 +146,12 @@ class AppPreferencesRepository(
         dao.updateReelsShortsToggles(PrototypeDefaults.json.encodeToString(toggles))
     }
 
+    suspend fun updateWebsiteBlockerRedirectUrl(url: String) {
+        ensureDefaultRow()
+        val normalized = url.trim().ifBlank { PrototypeDefaults.WEBSITE_BLOCKER_REDIRECT_URL }
+        dao.updateWebsiteBlockerRedirectUrl(normalized)
+    }
+
     companion object {
         /** Reorder-only rule (`03_UI_Spec.md` §7.1, `core.js` `normaliseQa`). */
         fun normaliseDashboardOrder(raw: List<String>): List<String> {
