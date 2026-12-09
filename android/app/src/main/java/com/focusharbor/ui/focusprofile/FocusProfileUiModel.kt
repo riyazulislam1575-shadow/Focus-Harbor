@@ -2,6 +2,7 @@ package com.focusharbor.ui.focusprofile
 
 import com.focusharbor.data.db.entity.ScheduleEntity
 import com.focusharbor.data.repository.ScheduleRepository
+import com.focusharbor.data.repository.WeekOrder
 import com.focusharbor.service.accessibility.ActiveProfilePolicy
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -72,26 +73,30 @@ object FocusProfileUiBuilder {
     }
 
     /**
-     * Collapses active prototype day indices (`0 = Sun .. 6 = Sat`) into ranges such as
-     * `"Sat-Wed"`, `"Sat-Tue, Fri"`, or `"Every day"`, matching `views1.js` `daysShort()` L556
-     * with ASCII hyphen `-` (D-123).
+     * Collapses active prototype day indices (`0 = Sun .. 6 = Sat`) ordered Saturday-to-Friday
+     * (`D-125`: `[6, 0, 1, 2, 3, 4, 5]`) into ranges such as `"Sat-Wed"`, `"Fri-Tue"`, or
+     * `"Every day"`, with ASCII hyphen `-` (D-123).
      */
     fun formatDaysSummary(
         days: Collection<Int>,
         dayShortNames: List<String> = DEFAULT_EN_DAY_SHORTS,
         everyDayLabel: String = "Every day",
     ): String {
-        val sorted = days.filter { it in 0..6 }.distinct().sorted()
-        if (sorted.isEmpty()) return ""
-        if (sorted.size == 7) return everyDayLabel
+        val orderedPositions = days
+            .filter { it in 0..6 }
+            .distinct()
+            .map { WeekOrder.PROTOTYPE_DAY_ORDER.indexOf(it) }
+            .sorted()
+        if (orderedPositions.isEmpty()) return ""
+        if (orderedPositions.size == 7) return everyDayLabel
 
         val runs = mutableListOf<IntArray>()
-        for (d in sorted) {
+        for (pos in orderedPositions) {
             val last = runs.lastOrNull()
-            if (last != null && d == last[1] + 1) {
-                last[1] = d
+            if (last != null && pos == last[1] + 1) {
+                last[1] = pos
             } else {
-                runs += intArrayOf(d, d)
+                runs += intArrayOf(pos, pos)
             }
         }
         if (runs.size > 1 && runs.first()[0] == 0 && runs.last()[1] == 6) {
@@ -100,11 +105,13 @@ object FocusProfileUiBuilder {
         }
 
         return runs.joinToString(", ") { run ->
-            val startName = dayShortNames.getOrElse(run[0]) { DEFAULT_EN_DAY_SHORTS[run[0]] }
+            val startDay = WeekOrder.PROTOTYPE_DAY_ORDER[run[0]]
+            val startName = dayShortNames.getOrElse(startDay) { DEFAULT_EN_DAY_SHORTS[startDay] }
             if (run[0] == run[1]) {
                 startName
             } else {
-                val endName = dayShortNames.getOrElse(run[1]) { DEFAULT_EN_DAY_SHORTS[run[1]] }
+                val endDay = WeekOrder.PROTOTYPE_DAY_ORDER[run[1]]
+                val endName = dayShortNames.getOrElse(endDay) { DEFAULT_EN_DAY_SHORTS[endDay] }
                 "$startName-$endName"
             }
         }

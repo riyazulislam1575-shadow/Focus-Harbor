@@ -178,7 +178,7 @@ The user's own distracting-website list (adult-site protection stays DNS-driven)
 | `name` | `String` | the built-ins' names are fixed: **Student Focus · Productivity · Night Detox** (cannot be deleted; everything else editable; they arrive switched off) |
 | `type` | `String` | `regular` / `temporary` |
 | `startTime` / `endTime` | `String` | `HH:mm`. Built-in defaults: Student Focus 21:00–23:00 Sat–Wed; Productivity 09:00–17:00 Mon–Fri; Night Detox 23:30–06:00 every day |
-| `activeDays` | `String` | serialised set of day indices (0 = Sunday … 6 = Saturday) |
+| `activeDays` | `String` | serialised set of day indices (0 = Sunday … 6 = Saturday). Display order is Saturday first, the week runs Saturday to Friday (D-125); the stored indices do not change |
 | `date` | `String?` | `YYYY-MM-DD` — only for `type = temporary`; a past date is refused |
 | `template` | `String` | `student` / `productivity` / `night` / `custom` — the app-template the profile was created from |
 | `apps` | `String` | serialised list of blocked package ids (the App Block rule); the templates pre-fill it — student = social + video + ludo; productivity = social + video; night = social + video + ludo + whatsapp + browser; custom = empty |

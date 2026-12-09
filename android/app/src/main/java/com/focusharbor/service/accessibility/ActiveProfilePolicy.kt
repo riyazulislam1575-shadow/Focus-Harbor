@@ -132,8 +132,6 @@ object ActiveProfilePolicy {
                     ?: continue
                 consider(targetDate.atTime(startTime))
                 if (crossesMidnight) {
-                    consider(targetDate.atTime(endTime))
-                    consider(targetDate.plusDays(1).atStartOfDay())
                     consider(targetDate.plusDays(1).atTime(endTime))
                 } else {
                     consider(targetDate.atTime(endTime))
@@ -143,18 +141,14 @@ object ActiveProfilePolicy {
                 if (activeDays.isEmpty()) continue
                 for (offset in 0L..7L) {
                     val date = today.plusDays(offset)
-                    val dayIdx = prototypeDayIndex(date.dayOfWeek)
-                    val isDayActive = dayIdx in activeDays
-                    if (isDayActive) {
-                        consider(date.atTime(startTime))
+                    if (prototypeDayIndex(date.dayOfWeek) !in activeDays) continue
+                    consider(date.atTime(startTime))
+                    if (crossesMidnight) {
+                        val nextDayActive = prototypeDayIndex(date.plusDays(1).dayOfWeek) in activeDays
+                        if (nextDayActive) consider(date.plusDays(1).atTime(endTime))
+                        else consider(date.plusDays(1).atStartOfDay())
+                    } else {
                         consider(date.atTime(endTime))
-                        if (crossesMidnight) {
-                            consider(date.plusDays(1).atStartOfDay())
-                            consider(date.plusDays(1).atTime(endTime))
-                        }
-                    }
-                    if (crossesMidnight && !isDayActive) {
-                        consider(date.atStartOfDay())
                     }
                 }
             }

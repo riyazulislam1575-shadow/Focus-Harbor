@@ -71,7 +71,6 @@ import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.PrototypeDefaults
 import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.AccessibilityGateState
-import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.InstalledDeviceAppsSnapshot
 import com.focusharbor.platform.LaunchableAppInfo
 import com.focusharbor.platform.ProtectionEnvironmentStatus
@@ -111,24 +110,17 @@ fun AppBlockerRouteScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     var activeSegment by remember { mutableStateOf(AppBlockerSegment.APPS) }
-    var installedSnapshot by remember {
-        mutableStateOf(
-            InstalledDeviceAppsSnapshot(
-                launchableApps = emptyList(),
-                systemApps = emptyList(),
-                allInstalledLabels = emptyMap(),
-            ),
-        )
-    }
+    val rulesRepo = app?.appBlockRulesRepository
+    val websiteRepo = app?.blockedWebsiteRepository
+    val usageMeter = app?.dailyUsageMeter
+
+    val catalogSnapshotState = app?.installedAppsCatalog?.snapshot?.collectAsStateWithLifecycle(initialValue = null)
+    val installedSnapshot = catalogSnapshotState?.value ?: EMPTY_INSTALLED_SNAPSHOT
     var rules by remember { mutableStateOf<List<TrackedAppEntity>>(emptyList()) }
     var usageMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var selectedAppPackageForSheet by remember { mutableStateOf<String?>(null) }
     var showAddWhitelistSheet by remember { mutableStateOf(false) }
     var showAddWebsiteSheet by remember { mutableStateOf(false) }
-
-    val rulesRepo = app?.appBlockRulesRepository
-    val websiteRepo = app?.blockedWebsiteRepository
-    val usageMeter = app?.dailyUsageMeter
 
     val rulesState = rulesRepo?.trackedAppsFlow?.collectAsStateWithLifecycle(initialValue = emptyList())
     val websiteState = websiteRepo?.observeAll()?.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -139,27 +131,17 @@ fun AppBlockerRouteScreen(
         }
     }
 
-    suspend fun loadDeviceSnapshot() {
-        val snapshot = withContext(Dispatchers.IO) {
-            InstalledAppsResolver.loadSnapshot(context)
-        }
-        installedSnapshot = snapshot
-        rulesRepo?.syncSystemApps(snapshot.systemApps)
-    }
-
-    LaunchedEffect(context) {
-        loadDeviceSnapshot()
+    LaunchedEffect(usageMeter) {
         val usage = withContext(Dispatchers.IO) {
             usageMeter?.usedMinutesByPackageToday() ?: emptyMap()
         }
         usageMap = usage
     }
 
-    DisposableEffect(lifecycleOwner, context) {
+    DisposableEffect(lifecycleOwner, usageMeter) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 coroutineScope.launch {
-                    loadDeviceSnapshot()
                     val usage = withContext(Dispatchers.IO) {
                         usageMeter?.usedMinutesByPackageToday() ?: emptyMap()
                     }
@@ -1883,4 +1865,10 @@ private fun AddWebsiteBottomSheet(
         }
     }
 }
+
+private val EMPTY_INSTALLED_SNAPSHOT = InstalledDeviceAppsSnapshot(
+    launchableApps = emptyList(),
+    systemApps = emptyList(),
+    allInstalledLabels = emptyMap(),
+)
 

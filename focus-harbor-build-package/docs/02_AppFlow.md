@@ -399,6 +399,8 @@ Exactly two response modes plus a full off-switch — no other modes:
 ---
 ## 7. Focus Profile (Home → Quick Access → Focus Profile)
 
+**The week runs Saturday to Friday (D-125):** Active Days are shown in that order, day runs are compacted in that order, and every weekly view in the app starts on Saturday.
+
 A **profile is the schedule**: name + start / end + Active Days (or a Temporary date) + the apps it blocks and its rules. No template picker, no separate app-group profiles, no repeat-end ("duration") picker — Active Days toggles are the only recurrence mechanism.
 
 **The list** (`03_UI_Spec.md` §7.3): a "Profiles" label with a **+ Add** pill; each card = a round clock icon (34 px) · bold name (15.5 px) · one compact line "Sat–Wed • 9:00 PM - 11:00 PM" (day runs as ranges; "Every day" / "প্রতিদিন" when all seven are on; a Temporary profile shows the formatted date, e.g. "Dec 20, 2027 • 9:00 PM - 11:00 PM") · an **On / Off switch on the right** (saved at once with a toast) · chips **Built-in** (lock) / **Block apps (N)** / **Temporary** / **Notification block** / **Honesty reminder** · the Now / next badge; a switched-off card is dimmed. Cards: padding 10 × 12 px, 94 px tall.

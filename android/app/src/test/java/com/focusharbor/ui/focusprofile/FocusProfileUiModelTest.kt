@@ -16,7 +16,9 @@ class FocusProfileUiModelTest {
     fun formatDaysSummaryCollapsesRunsWithHyphensAndNeverUsesEnOrEmDash() {
         assertEquals("Sat-Wed", FocusProfileUiBuilder.formatDaysSummary(listOf(6, 0, 1, 2, 3)))
         assertEquals("Mon-Fri", FocusProfileUiBuilder.formatDaysSummary(listOf(1, 2, 3, 4, 5)))
-        assertEquals("Sat-Tue, Fri", FocusProfileUiBuilder.formatDaysSummary(listOf(5, 6, 0, 1, 2)))
+        assertEquals("Fri-Tue", FocusProfileUiBuilder.formatDaysSummary(listOf(5, 6, 0, 1, 2)))
+        assertEquals("Fri-Sat", FocusProfileUiBuilder.formatDaysSummary(listOf(5, 6)))
+        assertEquals("Sat-Sun", FocusProfileUiBuilder.formatDaysSummary(listOf(6, 0)))
         assertEquals("Every day", FocusProfileUiBuilder.formatDaysSummary(listOf(0, 1, 2, 3, 4, 5, 6)))
         assertEquals("Sun", FocusProfileUiBuilder.formatDaysSummary(listOf(0)))
         assertEquals("", FocusProfileUiBuilder.formatDaysSummary(emptyList()))
@@ -24,7 +26,9 @@ class FocusProfileUiModelTest {
         val samples = listOf(
             FocusProfileUiBuilder.formatDaysSummary(listOf(6, 0, 1, 2, 3)),
             FocusProfileUiBuilder.formatDaysSummary(listOf(1, 2, 3, 4, 5)),
-            FocusProfileUiBuilder.formatDaysSummary(listOf(6, 0, 1, 2, 5)),
+            FocusProfileUiBuilder.formatDaysSummary(listOf(5, 6, 0, 1, 2)),
+            FocusProfileUiBuilder.formatDaysSummary(listOf(5, 6)),
+            FocusProfileUiBuilder.formatDaysSummary(listOf(6, 0)),
         )
         samples.forEach { summary ->
             assertFalse("No en dash allowed in $summary", summary.contains('\u2013'))

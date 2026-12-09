@@ -9,6 +9,7 @@ import com.focusharbor.data.repository.AppPreferencesRepository
 import com.focusharbor.data.repository.BlockedWebsiteRepository
 import com.focusharbor.data.repository.ScheduleRepository
 import com.focusharbor.platform.DailyUsageMeter
+import com.focusharbor.platform.InstalledAppsCatalog
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionMonitor
 import com.focusharbor.platform.UsageStatsMeter
@@ -75,6 +76,15 @@ class FocusHarborApplication : Application() {
         AttemptCounter(blockedAttemptLogDao = database.blockedAttemptLogDao())
     }
 
+    val installedAppsCatalog: InstalledAppsCatalog by lazy {
+        InstalledAppsCatalog(
+            scope = applicationScope,
+            onSnapshotRefreshed = { snapshot ->
+                appBlockRulesRepository.syncSystemApps(snapshot.systemApps)
+            },
+        )
+    }
+
     val protectionMonitor: ProtectionMonitor by lazy {
         ProtectionMonitor(
             context = this,
@@ -85,14 +95,14 @@ class FocusHarborApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        installedAppsCatalog.registerPackageReceiver(this)
         // Seed default preferences row off main thread without altering existing PIN retry/lockout
         // or dnsTamperFlag state, then start live tamper monitoring.
         applicationScope.launch {
             appPreferencesRepository.ensureDefaultRow()
-            val installedSnapshot = InstalledAppsResolver.loadSnapshot(this@FocusHarborApplication)
+            val installedSnapshot = installedAppsCatalog.refresh(this@FocusHarborApplication)
             val browserPkgs = InstalledAppsResolver.resolveBrowserPackages(this@FocusHarborApplication)
             val systemPkgs = installedSnapshot.systemApps.mapNotNullTo(mutableSetOf()) { it.packageName }
-            appBlockRulesRepository.syncSystemApps(installedSnapshot.systemApps)
             appBlockRulesRepository.seedDefaultWhitelistIfInstalled(installedSnapshot.allInstalledLabels)
             blockedWebsiteRepository.seedDefaultsIfFirstRun()
             scheduleRepository.seedDefaultsIfFirstRun(

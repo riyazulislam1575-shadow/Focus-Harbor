@@ -166,5 +166,12 @@ class ActiveProfilePolicyTest {
             LocalDateTime.of(2026, 12, 10, 6, 0),
             ActiveProfilePolicy.nextBoundary(LocalDateTime.of(2026, 12, 9, 23, 45), listOf(night)),
         )
+
+        // Monday-only overnight profile (22:00-02:00, days = [1]) transitions off at Tuesday 00:00
+        val monOvernight = regularSchedule(id = "monNight", start = "22:00", end = "02:00", days = listOf(1))
+        assertEquals(
+            LocalDateTime.of(2026, 12, 8, 0, 0),
+            ActiveProfilePolicy.nextBoundary(LocalDateTime.of(2026, 12, 7, 23, 0), listOf(monOvernight)),
+        )
     }
 }

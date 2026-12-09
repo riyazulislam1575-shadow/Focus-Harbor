@@ -71,6 +71,7 @@ import com.focusharbor.FocusHarborApplication
 import com.focusharbor.R
 import com.focusharbor.data.db.entity.ScheduleEntity
 import com.focusharbor.data.repository.ScheduleRepository
+import com.focusharbor.data.repository.WeekOrder
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.LaunchableAppInfo
 import com.focusharbor.ui.components.AppIcon
@@ -163,15 +164,6 @@ fun FocusProfileRouteScreen(
         stringResource(R.string.fp_day_short_4),
         stringResource(R.string.fp_day_short_5),
         stringResource(R.string.fp_day_short_6),
-    )
-    val dayLetters = listOf(
-        stringResource(R.string.fp_day_letter_0),
-        stringResource(R.string.fp_day_letter_1),
-        stringResource(R.string.fp_day_letter_2),
-        stringResource(R.string.fp_day_letter_3),
-        stringResource(R.string.fp_day_letter_4),
-        stringResource(R.string.fp_day_letter_5),
-        stringResource(R.string.fp_day_letter_6),
     )
     val monthShortNames = listOf(
         stringResource(R.string.fp_month_short_1),
@@ -404,7 +396,7 @@ fun FocusProfileRouteScreen(
             installedLabels = installedLabels,
             is24Hour = is24Hour,
             isBengali = isBengali,
-            dayLetters = dayLetters,
+            dayShortNames = dayShortNames,
             monthShortNames = monthShortNames,
             onShowToast = onShowToast,
             onDismiss = { editingProfile = null },
@@ -773,7 +765,7 @@ private fun EditProfileBottomSheet(
     installedLabels: Map<String, String>,
     is24Hour: Boolean,
     isBengali: Boolean,
-    dayLetters: List<String>,
+    dayShortNames: List<String>,
     monthShortNames: List<String>,
     onShowToast: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -1067,9 +1059,9 @@ private fun EditProfileBottomSheet(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            for (dayIdx in 0..6) {
+                            for (dayIdx in WeekOrder.PROTOTYPE_DAY_ORDER) {
                                 val selected = dayIdx in draft.activeDays
                                 val bg = if (selected) {
                                     colors.primaryForest.copy(alpha = 0.18f)
@@ -1083,7 +1075,8 @@ private fun EditProfileBottomSheet(
                                 }
                                 Box(
                                     modifier = Modifier
-                                        .size(42.dp)
+                                        .weight(1f)
+                                        .height(42.dp)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(bg)
                                         .border(if (selected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(12.dp))
@@ -1098,12 +1091,15 @@ private fun EditProfileBottomSheet(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
-                                        text = dayLetters[dayIdx],
+                                        text = dayShortNames[dayIdx],
                                         style = typography.btn.copy(
-                                            fontSize = 13.5.sp,
+                                            fontSize = 11.5.sp,
                                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
                                         ),
                                         color = if (selected) colors.forestText else colors.secondaryText,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Clip,
                                     )
                                 }
                             }

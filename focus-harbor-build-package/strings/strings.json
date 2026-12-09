@@ -9376,92 +9376,92 @@
     ]
   },
   {
-    "en": "e.g. example.com",
-    "bn": "যেমন: example.com",
-    "files": [
-      "AppBlockerScreen.kt"
-    ]
-  },
-  {
-    "en": "Website already blocked",
-    "bn": "ওয়েবসাইটটি আগেই ব্লক করা আছে",
-    "files": [
-      "AppBlockerScreen.kt"
-    ]
-  },
-  {
-    "en": "No websites blocked yet",
-    "bn": "এখনো কোনো ওয়েবসাইট ব্লক করা হয়নি",
-    "files": [
-      "AppBlockerScreen.kt"
-    ]
-  },
-  {
-    "en": "Enter a valid URL starting with http:// or https://",
-    "bn": "http:// বা https:// দিয়ে শুরু একটি সঠিক URL লিখুন",
-    "files": [
-      "AppBlockerScreen.kt"
-    ]
-  },
-  {
-    "en": "Redirect URL saved",
-    "bn": "রিডাইরেক্ট URL সেভ হয়েছে",
-    "files": [
-      "AppBlockerScreen.kt"
-    ]
-  },
-  {
-    "en": "e.g. Exam Prep",
-    "bn": "যেমন: Exam Prep",
-    "files": [
-      "FocusProfileScreen.kt"
-    ]
-  },
-  {
-    "en": "This custom profile will be permanently removed.",
-    "bn": "আপনার তৈরি এই প্রোফাইলটি স্থায়ীভাবে মুছে যাবে।",
-    "files": [
-      "FocusProfileScreen.kt"
-    ]
-  },
-  {
-    "en": "Tomorrow",
-    "bn": "আগামীকাল",
-    "files": [
-      "FocusProfileScreen.kt"
-    ]
-  },
-  {
-    "en": "%1$d running",
     "bn": "%1$d চলছে",
+    "en": "%1$d running",
     "files": [
       "FocusProfileScreen.kt"
     ]
   },
   {
-    "en": "Block apps (%1$d)",
-    "bn": "অ্যাপ ব্লক (%1$d)",
+    "bn": "যেমন: example.com",
+    "en": "e.g. example.com",
     "files": [
-      "FocusProfileScreen.kt"
+      "AppBlockerScreen.kt"
     ]
   },
   {
-    "en": "%1$d days selected",
-    "bn": "%1$d দিন বাছা",
-    "files": [
-      "FocusProfileScreen.kt"
-    ]
-  },
-  {
-    "en": "%1$d apps blocked",
-    "bn": "%1$dটি অ্যাপ ব্লক হবে",
-    "files": [
-      "FocusProfileScreen.kt"
-    ]
-  },
-  {
-    "en": "%1$d Selected",
     "bn": "%1$d নির্বাচিত",
+    "en": "%1$d Selected",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "bn": "রিডাইরেক্ট URL সেভ হয়েছে",
+    "en": "Redirect URL saved",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "bn": "আগামীকাল",
+    "en": "Tomorrow",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "bn": "%1$d দিন বাছা",
+    "en": "%1$d days selected",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "bn": "অ্যাপ ব্লক (%1$d)",
+    "en": "Block apps (%1$d)",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "bn": "এখনো কোনো ওয়েবসাইট ব্লক করা হয়নি",
+    "en": "No websites blocked yet",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "bn": "যেমন: Exam Prep",
+    "en": "e.g. Exam Prep",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "bn": "ওয়েবসাইটটি আগেই ব্লক করা আছে",
+    "en": "Website already blocked",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "bn": "%1$dটি অ্যাপ ব্লক হবে",
+    "en": "%1$d apps blocked",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "bn": "http:// বা https:// দিয়ে শুরু একটি সঠিক URL লিখুন",
+    "en": "Enter a valid URL starting with http:// or https://",
+    "files": [
+      "AppBlockerScreen.kt"
+    ]
+  },
+  {
+    "bn": "আপনার তৈরি এই প্রোফাইলটি স্থায়ীভাবে মুছে যাবে।",
+    "en": "This custom profile will be permanently removed.",
     "files": [
       "FocusProfileScreen.kt"
     ]

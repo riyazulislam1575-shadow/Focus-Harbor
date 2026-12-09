@@ -96,6 +96,9 @@ YouTube link / playlist playback (`02_AppFlow.md` §10h) was flagged in §6 / §
 - The committed debug keystore is intentional: it was deleted once in a "chore" commit (run #13); since 320edae `build.gradle.kts` recreates it from the committed `debug.keystore.b64` when missing.
 - The workflow now prints failed unit tests as run annotations (4199d03), so the test names are visible without downloading the log. Run #20 (4199d03): 47 tests, 0 failed, APK built.
 
+### 16d. App Blocker list takes a moment to appear (9 Dec 2026)
+The human reported that the installed-app list of the App Blocker loads slowly when the screen opens. Cause: `AppBlockerScreen` recomputed `InstalledAppsResolver.loadSnapshot` (launcher-app query plus one `loadLabel` per app) in a `LaunchedEffect` keyed on the rules, so it ran on every open and again after every rule change. Fix requested: one shared, cached snapshot (`InstalledAppsCatalog`, a `StateFlow` filled once on `Dispatchers.IO` at app start, refreshed only on package add / remove / change broadcasts), observed by the screen; no recomputation on rule changes. Verification on the device follows with the next APK.
+
 ## Fix log (append one dated line per verified fix: item · device · build · what was verified)
 
 - 2026-12-07 · Honor 400 Lite · CI run #9 (13409c5) → fix 71589a2 · **Protection OFF after every reboot** with the banner *Accessibility service stopped* while the Accessibility toggle was on. Cause: the fail-safe ran at process start before the system re-bound the service (and treated "no network" as a DNS change). Fix: 20 s grace for an enabled-but-unbound service, offline is not DNS tamper, `onInterrupt` no longer marks the service disconnected. Verified by the human: Protection stays ON across a reboot (7 Dec). Follow-up: when the service is enabled but genuinely stopped (OEM background kill), the Accessibility step shows the repair card (D-120, Task 1.8b).

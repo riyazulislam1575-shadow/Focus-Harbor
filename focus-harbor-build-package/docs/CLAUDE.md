@@ -49,6 +49,7 @@ If any of these files is missing, stop and tell the user — do not proceed from
 14. **Repository invariants:** the committed `android/app/debug.keystore` and `debug.keystore.b64` are intentional (never delete or regenerate them); JVM unit tests never call `SystemClock.elapsedRealtime()` (inject the clock) and keep one monitor scenario per test (`backgroundScope` work needs `runCurrent()`); keep `.github/workflows/android-build.yml` green before a task is called done.
 15. **No em dash (—) and no en dash (–) in any user-visible string, in either language.** Where the prototype or a document shows one, write the app copy with a comma, colon, full stop or parentheses instead. A unit test (`NoDashInStringsTest`) fails the build when a string resource contains one.
 16. **Installed apps are shown with their real launcher icon** (`PackageManager.getApplicationIcon`, one shared composable); two-letter avatars are only the fallback when an icon cannot be loaded, and no third-party brand logo is bundled (D-124).
+17. **The week runs Saturday to Friday** (D-125): day squares, day runs, weekly reports and every weekly counter start on Saturday; the stored day indices (0 = Sunday) stay as they are.
 
 ## Session Startup Checklist (silently, before responding to the first real task)
 - [ ] Read all 9 docs above — Plan, then BugFixes, then the Decision Log last.

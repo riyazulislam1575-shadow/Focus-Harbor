@@ -57,9 +57,11 @@ jobs:
                       continue
                   cls = case.get('classname', '')
                   name = case.get('name', '')
-                  lines = (failure.text or failure.get('message') or '').strip().splitlines()
-                  where = next((ln.strip() for ln in lines if '.kt:' in ln), lines[0] if lines else failure.tag)
-                  print('::error file=android/app/src/test/java/' + cls.replace('.', '/') + '.kt,title=FAILED ' + cls + '.' + name + '::' + cls + '.' + name + ' ' + where)
+                  message = (failure.get('message') or failure.text or '').strip().splitlines()
+                  stack = (failure.text or '').strip().splitlines()
+                  where = next((ln.strip() for ln in stack if '.kt:' in ln), '')
+                  first = (message[0] if message else failure.tag)[:300]
+                  print('::error file=android/app/src/test/java/' + cls.replace('.', '/') + '.kt,title=FAILED ' + cls + '.' + name + '::' + first + (' | ' + where if where else ''))
           log = 'android/build-log.txt'
           if os.path.exists(log):
               for raw in open(log, encoding='utf-8', errors='replace'):
