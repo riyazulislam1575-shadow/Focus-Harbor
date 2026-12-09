@@ -40,6 +40,8 @@ Then open prototype/index.html in a browser and keep it open as the reference fo
 - Before implementing a screen, open it in the prototype (both languages, light and dark) and read its section in 02 and 03; implement what you see, not what you would design.
 - Keep the Bengali and English strings in values/ and values-bn/ generated from strings/strings.json; the six Noise briefs stay English exactly as given.
 - Run the project's unit tests after every task; keep the build green.
+- No em dash (—) or en dash (–) in any user-visible string, in either language (D-123). When a prototype string contains one, write the app string with a comma, colon, full stop or parentheses instead; `NoDashInStringsTest` guards the string resources.
+- Show installed apps with their real launcher icon from `PackageManager.getApplicationIcon` (one shared composable); letter avatars only as a fallback, no bundled brand logos (D-124).
 - JVM unit tests for `ProtectionMonitor`: one scenario group per test with a fixed injected clock; `start()` launches work in `backgroundScope`, which `testScheduler.advanceUntilIdle()` does not run, so use `testScheduler.runCurrent()` before emitting on a process-wide flow. Never build several monitors in one test.
 - `android/app/debug.keystore` is intentional (debug signing + CI depend on it): never delete or regenerate it. If it is missing, `android/app/build.gradle.kts` recreates it from the committed `android/app/debug.keystore.b64`; keep both files in the repository.
 - CI: `.github/workflows/android-build.yml` (manual run) builds the debug APK, runs the unit tests and lists failed tests as run annotations; read them before asking for logs.

@@ -1,11 +1,11 @@
 FOCUS HARBOR — BUILD PACKAGE · MANIFEST (every file · bytes · SHA-256)
-Built 2026-12-01, last rebuilt 2026-12-08 (directives D-112 – D-121, 1.8b accepted, 07 section 16, strings aligned to the built keys) from the approved prototype index.html (SHA-256 a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f, 2,252,617 bytes = prototype/index.html).
+Built 2026-12-01, last rebuilt 2026-12-09 (directives D-112 – D-124, Tasks 2.1 – 2.4 done, strings.json with the Task 2.4 pairs) from the approved prototype index.html (SHA-256 a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f, 2,252,617 bytes = prototype/index.html).
 Layout: 00_START_HERE.md · PROMPT_FOR_BUILDER_AI.md · RECONCILIATION.md · docs/ (clean) · docs-original-amended/ (backup) · reference/ · prototype/ · assets/ · strings/
 
 path                                                              bytes  sha-256                                                           role
 00_START_HERE.md                                                   7852  a6a9af795bcd441e37752feefa6c20cb9ee4fd115f0f4ce9e0eaf14d215a8812  package
-PROMPT_FOR_BUILDER_AI.md                                           7123  3d95400dde5d905945e2be9d4e4bdda8fc04bfdb82679d1314cb7de9a0f70f18  package
-RECONCILIATION.md                                                 26926  a5fc82405fae761a6b9f9e6dc6c67528a84ba2b43cfc988080b7bc2886cb4e34  package
+PROMPT_FOR_BUILDER_AI.md                                           7565  c5ec13b7f30157c1754dd23aead55f5d6d953ca0e9db2336878221caca68e692  package
+RECONCILIATION.md                                                 27851  06e10d0c932b913362e4524d074fd14121c3239fca28cdd3c1d4f9d0515bd0a9  package
 assets/logo/exports/adaptive-preview.png                          76095  598209d890cf974f07ce6197a51e793b0d92fb93c3ec056705fcc07f985cbf9d  logo
 assets/logo/exports/focus-harbor-adaptive-bg-324.png              33097  532d14fd87ec9e15a166d6623b443c89bc4164072fec2273be5d1499ae6fb582  logo
 assets/logo/exports/focus-harbor-adaptive-bg-432.png              55840  a96a0c3724683d4fbf1b44360c5d896a72d048065610151d37ba30422a7856e7  logo
@@ -130,15 +130,15 @@ docs-original-amended/09_PrivacyPolicy.md                         12401  c5129be
 docs-original-amended/CLAUDE.md                                    5119  d34ad8e93ed38e9c808fa90e85a502ee950b8f8a4a6ed08b9a7aaf1287a790e6  backup — the original doc, amended in place
 docs/01_PRD.md                                                    31042  532a65fa78b1c91f3e7907861d9bd2c7d12299a3df41a115de865ad8c1d57cd8  clean final-state doc
 docs/02_AppFlow.md                                               133627  53f518ec25ef96957bb9849b1a3e52a923dc4ecd50373eaa12b1cbd78414e6fe  clean final-state doc
-docs/03_UI_Spec.md                                                49700  5fa22bf052df298678789f420953f74c99bf9ebcf5dceb97db5259dcce56c0ea  clean final-state doc
+docs/03_UI_Spec.md                                                50349  afc686a24afb63611a07c661eafb5931ce068b2f316f821fbe4c13ebccb8ef96  clean final-state doc
 docs/04_TRD.md                                                    17726  e938d520d1631e564f2ec8622aaf51ff6c7b1dc304588ea4caa25131496b8e4e  clean final-state doc
 docs/05_Schema.md                                                 29914  d453de64a783499119f6964ceb565b05f64ffe128ceb1d648245bc37bc5cafdf  clean final-state doc
-docs/06_Plan.md                                                   21912  c49592b368d1e9b481a1ee42a566566f94feda41934217e5c8883396ef32fda2  clean final-state doc
+docs/06_Plan.md                                                   24085  c9f52e7efc95a9eaf409935ece7e8610c3130c227d80222ccb35a20bc89fb453  clean final-state doc
 docs/07_BugFixes.md                                               16917  d2446f3846871dd5fef278177b39adef2f4812183346fa81c401c1c4c9e9dcd1  clean final-state doc
-docs/08_DecisionLog.md                                           285103  dd37e5a153c2a7ee6c3045aa1aa1223715f2a97e6b17a4bcc01a3c15793800c6  clean final-state doc
+docs/08_DecisionLog.md                                           288000  77c12c384d957e5ea460c80648788c9f0da0fb7ae3947f40503decfccdb22669  clean final-state doc
 docs/09_PrivacyPolicy.md                                          14170  a95c9b25e43149163109ac69ee65189da622195b496c58a85ac0a9d2458230d1  clean final-state doc
 docs/10_Assets.md                                                  6084  2d75378e5920c766f675b900eb1a32f4232e7c8cecce820306906a3889b3cdd8  clean final-state doc
-docs/CLAUDE.md                                                     8379  f5d1cfafef22b92b12f192459644563d9fb6622e327582342db6a196cb019f33  clean final-state doc
+docs/CLAUDE.md                                                     8928  e4427cd47abdcea04092f93b70053c88aa17aceb821d1a6ca3523dd02ad58b4d  clean final-state doc
 docs/icon-128.png                                                 10887  14d2c9cbe2f476cb07bb149d1ab9cf1a0c7edce1ef66b57f9a30060f8721afa2  clean final-state doc
 prototype/index.html                                            2252617  a4875d8c9483bfa81b3a065a51f37efead4de952d9615254e4c0e01202878a8f  THE APPROVED PROTOTYPE
 prototype/parts/VERSION                                               4  1fc917c7ad66487470e466c0ad40ddd45b9f7730a4b43e1b2542627f0596bbdc  prototype source part
@@ -215,8 +215,8 @@ reference/icon-options/reels-shorts-options-1.svg                 19238  4ed89d3
 reference/icon-options/reels-shorts-options-2.svg                 19095  05e55c1ef46edfa8fa0e3aa2128b6f3ebdd256e7a48be6812cf790ff37c84c1a  Reels & Shorts icon options, sheet 2
 reference/photos-MANIFEST.txt                                     43084  a2e596d5cd45bf6be6c29b778e926f82258fc1ec73a3a3c12baf4c244601b2e3  reference
 reference/sound-sources.md                                        10759  84febc7ea7571272a5902a56771001ba3020c641a6c55ea272de6ed36cd2ede0  sound ↔ Moodist source map (licence tracker seed)
-strings/strings-docs-only.json                                    12972  4550fae305bd36ff8e46d2124e49bdaed971c26daaab326885446e236be331d6  EN/BN pairs of the post-package directives D-112 – D-114 (not in the prototype)
-strings/strings.json                                             217428  c92b047e0b0c7f931b19cd6438ca80b0ce2813184b503e13dd4248887271141f  EN↔BN strings
+strings/strings-docs-only.json                                    13142  b53ba3cb57321cc90bb8106d32d0b56c5bf55088ad6bc94098a1a86c29482c03  EN/BN pairs of the post-package directives D-112 – D-114 (not in the prototype)
+strings/strings.json                                             239440  b41731c220d20f8518efca6c3e3cf24cba512a202c203f083d03274dca7f4d9a  EN↔BN strings
 strings/strings.md                                               169185  63b3df9814cf23dd85b6f163475375e55e1dd2cb6e99d1f5a8114a1efdad6789  EN↔BN strings
 
-FILES: 215   BYTES: 22,851,995
+FILES: 215   BYTES: 22,881,812
