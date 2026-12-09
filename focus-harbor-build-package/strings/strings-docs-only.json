@@ -1,5 +1,5 @@
 {
-  "_about": "EN ↔ BN pairs for the directives received after the hand-off package was built (08 rows D-112 – D-121; RECONCILIATION §6). The prototype does not contain these strings — the Bengali column is agent-written and needs the human's review before any store listing, exactly like the rest of the Bengali copy. The `access_repair_*` pairs are the keys as built in the app (aligned 8 Dec 2026 to android/app/src/main/res/values/strings.xml at commit 4199d03); use every pair verbatim in values/ and values-bn/.",
+  "_about": "EN ↔ BN pairs for the directives received after the hand-off package was built (08 rows D-112 – D-121; RECONCILIATION §6). The prototype does not contain these strings — the Bengali column is agent-written and needs the human's review before any store listing, exactly like the rest of the Bengali copy. The `access_repair_*` pairs are the keys as built in the app (aligned 8 Dec 2026 to android/app/src/main/res/values/strings.xml at commit 4199d03); use every pair verbatim in values/ and values-bn/. No em dash (U+2014) or en dash (U+2013) in any app string (D-123, 8 Dec 2026): where the prototype shows one, the app copy uses a comma, colon, full stop or parentheses.",
   "pairs": [
     {
       "id": "quran_download",
@@ -111,8 +111,8 @@
     },
     {
       "id": "storage_clear_cache_hint",
-      "en": "Temporary files only — downloaded Quran audio stays.",
-      "bn": "শুধু অস্থায়ী ফাইল — ডাউনলোড করা কুরআন অডিও থাকবে।",
+      "en": "Temporary files only. Downloaded Quran audio stays.",
+      "bn": "শুধু অস্থায়ী ফাইল। ডাউনলোড করা কুরআন অডিও থাকবে।",
       "where": "02 §16d — one-line hint under the two buttons (agent addition)"
     },
     {
@@ -141,14 +141,14 @@
     },
     {
       "id": "setup_oem_intro_recognized",
-      "en": "%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.",
-      "bn": "%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।",
+      "en": "%1$s (%2$s) can stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor (strongly recommended).",
+      "bn": "%1$s (%2$s) ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দিতে পারে। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান, এটা খুব জরুরি।",
       "where": "02 §1 — intro of the Battery Optimisation step on a recognised brand (D-118: reworded from \"these three things\" to the one row); %1$s = brand, %2$s = skin name"
     },
     {
       "id": "setup_oem_intro_generic",
-      "en": "Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor — strongly recommended.",
-      "bn": "কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান — খুব জরুরি।",
+      "en": "Some Android phones stop background services to save battery. If that happens, blocking silently stops. Please ignore battery optimizations for Focus Harbor (strongly recommended).",
+      "bn": "কিছু Android ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড সার্ভিস থামিয়ে দেয়। তা হলে ব্লকিং নিঃশব্দে বন্ধ হয়ে যায়। তাই Focus Harbor-এর জন্য ব্যাটারি অপটিমাইজেশন এড়িয়ে যান, এটা খুব জরুরি।",
       "where": "02 §1 — intro of the Battery Optimisation step on an unrecognised device (D-118: reworded)"
     },
     {
@@ -159,8 +159,8 @@
     },
     {
       "id": "setup_oem_open_first_hint",
-      "en": "Tap Open first — Next unlocks afterwards. Cancel in the dialog is fine.",
-      "bn": "আগে Open চাপুন — এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই।",
+      "en": "Tap Open first; Next unlocks afterwards. Cancel in the dialog is fine.",
+      "bn": "আগে Open চাপুন, এরপর Next খুলে যাবে। ডায়ালগে Cancel দিলেও সমস্যা নেই।",
       "where": "02 §1 — the small line under the battery row while Next is still disabled (D-119); hidden once Open has been tapped"
     },
     {

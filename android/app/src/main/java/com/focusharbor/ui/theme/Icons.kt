@@ -56,6 +56,10 @@ object FocusHarborIcons {
     const val REPORTS = "chart"
     const val PROTECTION_ON = "shield-check"
     const val PROTECTION_OFF = "shield-alert" // Rendered grey (#A5AAA2) on red circle (#B54743)
+    const val SEARCH = "search"
+    const val PLUS = "plus"
+    const val X = "x"
+    const val TIMER = "timer"
 
     // ---- Shared actions, states & setup glyphs (`03_UI_Spec.md` §5.1) ----
     const val ACTION_BACK = "arrow-left"
