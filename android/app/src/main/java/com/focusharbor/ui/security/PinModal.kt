@@ -1,5 +1,7 @@
 package com.focusharbor.ui.security
 
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,28 +13,33 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import com.focusharbor.R
 import com.focusharbor.security.PinManager
 import com.focusharbor.security.PinLockoutPolicy
 import com.focusharbor.ui.theme.FocusHarborTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun PinModal(
-    title: String,
-    subtitle: String,
+    title: String = stringResource(R.string.protection_gate_prompt),
+    subtitle: String = "",
     retryCount: Int,
     lockoutUntilMs: Long?,
-    biometricAvailable: Boolean,
+    fingerprintEnabled: Boolean,
     onDismiss: () -> Unit,
     onPinSuccess: () -> Unit,
     onVerifyPin: suspend (String) -> Boolean,
-    onBiometricRequested: () -> Unit,
     onRecoveryRequested: () -> Unit,
 ) {
     var enteredPin by remember { mutableStateOf("") }
@@ -40,11 +47,14 @@ fun PinModal(
     var isSubmitting by remember { mutableStateOf(false) }
     var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
 
-    // Tick for lockout countdown
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val colors = FocusHarborTheme.colors
+
     LaunchedEffect(lockoutUntilMs) {
         while (lockoutUntilMs != null && PinLockoutPolicy.isLockedOut(lockoutUntilMs, System.currentTimeMillis())) {
             nowMs = System.currentTimeMillis()
-            kotlinx.coroutines.delay(500L)
+            delay(500L)
         }
     }
 
@@ -53,7 +63,41 @@ fun PinModal(
     val lockoutSec = PinLockoutPolicy.remainingLockoutSeconds(lockoutUntilMs, nowMs)
     val recoveryOffered = PinLockoutPolicy.isRecoveryOffered(retryCount)
 
-    val colors = FocusHarborTheme.colors
+    val incorrectPinText = stringResource(R.string.pin_modal_incorrect)
+    val forgotPinText = stringResource(R.string.pin_modal_forgot_pin)
+    val cancelText = stringResource(R.string.pin_modal_cancel)
+    val fingerprintBtnText = stringResource(R.string.fingerprint_btn)
+
+    val biometricManager = remember { BiometricManager.from(context) }
+    val canAuthenticate = remember {
+        biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK)
+    }
+    val showBiometricButton = fingerprintEnabled && canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS && !isLocked
+
+    val biometricPromptTitle = stringResource(R.string.recovery_title)
+    val biometricPromptSubtitle = stringResource(R.string.recovery_subtitle)
+
+    fun launchBiometricPrompt() {
+        val activity = context as? FragmentActivity ?: return
+        val executor = ContextCompat.getMainExecutor(context)
+        val biometricPrompt = BiometricPrompt(
+            activity,
+            executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    onPinSuccess()
+                }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {}
+                override fun onAuthenticationFailed() {}
+            }
+        )
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(biometricPromptTitle)
+            .setSubtitle(biometricPromptSubtitle)
+            .setNegativeButtonText(cancelText)
+            .build()
+        biometricPrompt.authenticate(promptInfo)
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -68,7 +112,7 @@ fun PinModal(
                 .wrapContentHeight()
                 .padding(16.dp),
             shape = RoundedCornerShape(24.dp),
-            color = colors.cardBackground,
+            color = colors.surface,
             tonalElevation = 8.dp,
         ) {
             Column(
@@ -85,12 +129,14 @@ fun PinModal(
                     textAlign = TextAlign.Center,
                 )
 
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.secondaryText,
-                    textAlign = TextAlign.Center,
-                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.secondaryText,
+                        textAlign = TextAlign.Center,
+                    )
+                }
 
                 // 5-digit dot indicators
                 Row(
@@ -118,7 +164,7 @@ fun PinModal(
 
                 if (isLocked) {
                     Text(
-                        text = "Too many attempts. Locked out for ${lockoutSec}s.",
+                        text = stringResource(R.string.pin_modal_locked_countdown, lockoutSec),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center,
@@ -167,14 +213,14 @@ fun PinModal(
                                                     enteredPin = next
                                                     if (next.length == PinManager.PIN_LENGTH) {
                                                         isSubmitting = true
-                                                        kotlinx.coroutines.MainScope().launch {
+                                                        scope.launch {
                                                             val success = onVerifyPin(next)
                                                             isSubmitting = false
                                                             if (success) {
                                                                 onPinSuccess()
                                                             } else {
                                                                 enteredPin = ""
-                                                                errorMessage = "Incorrect PIN. Attempts remaining: ${9 - (retryCount + 1).coerceAtMost(9)}"
+                                                                errorMessage = incorrectPinText
                                                             }
                                                         }
                                                     }
@@ -188,15 +234,14 @@ fun PinModal(
                     }
                 }
 
-                // Biometric & Recovery buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (biometricAvailable && !isLocked) {
-                        TextButton(onClick = onBiometricRequested) {
-                            Text(text = "Use fingerprint", color = colors.forestText)
+                    if (showBiometricButton) {
+                        TextButton(onClick = { launchBiometricPrompt() }) {
+                            Text(text = fingerprintBtnText, color = colors.forestText)
                         }
                     } else {
                         Spacer(modifier = Modifier.width(1.dp))
@@ -204,13 +249,13 @@ fun PinModal(
 
                     if (recoveryOffered && !isLocked) {
                         TextButton(onClick = onRecoveryRequested) {
-                            Text(text = "Forgot PIN?", color = MaterialTheme.colorScheme.error)
+                            Text(text = forgotPinText, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
 
                 TextButton(onClick = onDismiss) {
-                    Text(text = "Cancel", color = colors.secondaryText)
+                    Text(text = cancelText, color = colors.secondaryText)
                 }
             }
         }
@@ -228,7 +273,7 @@ private fun KeypadButton(
         modifier = Modifier
             .size(64.dp)
             .clip(CircleShape)
-            .background(colors.glass)
+            .background(colors.surface)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
