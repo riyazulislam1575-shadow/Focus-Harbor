@@ -9409,5 +9409,61 @@
     "files": [
       "AppBlockerScreen.kt"
     ]
+  },
+  {
+    "en": "e.g. Exam Prep",
+    "bn": "যেমন: Exam Prep",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "This custom profile will be permanently removed.",
+    "bn": "আপনার তৈরি এই প্রোফাইলটি স্থায়ীভাবে মুছে যাবে।",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "Tomorrow",
+    "bn": "আগামীকাল",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "%1$d running",
+    "bn": "%1$d চলছে",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "Block apps (%1$d)",
+    "bn": "অ্যাপ ব্লক (%1$d)",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "%1$d days selected",
+    "bn": "%1$d দিন বাছা",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "%1$d apps blocked",
+    "bn": "%1$dটি অ্যাপ ব্লক হবে",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
+  },
+  {
+    "en": "%1$d Selected",
+    "bn": "%1$d নির্বাচিত",
+    "files": [
+      "FocusProfileScreen.kt"
+    ]
   }
 ]

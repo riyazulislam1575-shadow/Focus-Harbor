@@ -65,6 +65,7 @@ import com.focusharbor.platform.TamperCause
 import com.focusharbor.platform.UsageStatsReader
 import com.focusharbor.service.accessibility.ReelsShortsConfigParser
 import com.focusharbor.ui.components.AccessibilityRevokedBanner
+import com.focusharbor.ui.focusprofile.FocusProfileRouteScreen
 import com.focusharbor.ui.health.ProtectionHealthRouteScreen
 import com.focusharbor.ui.home.HomeHeroStatRow
 import com.focusharbor.ui.home.HomeProtectionSection
@@ -368,6 +369,13 @@ fun FocusHarborApp(
                         onShowToast = ::showCapsuleToast,
                     )
                 }
+                composable(FocusHarborRoutes.ROUTE_FOCUS_PROFILE) {
+                    FocusProfileRouteScreen(
+                        contentPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onShowToast = ::showCapsuleToast,
+                    )
+                }
                 composable(FocusHarborTab.HOME.route) {
                     HomeTabDestinationHost(
                         preferences = preferences,
@@ -386,6 +394,11 @@ fun FocusHarborApp(
                         },
                         onOpenAppBlocker = {
                             navController.navigate(FocusHarborRoutes.ROUTE_APP_BLOCKER) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenFocusProfile = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_FOCUS_PROFILE) {
                                 launchSingleTop = true
                             }
                         },
@@ -539,6 +552,7 @@ private fun HomeTabDestinationHost(
     onOpenReports: () -> Unit,
     onOpenReelsShorts: () -> Unit,
     onOpenAppBlocker: () -> Unit,
+    onOpenFocusProfile: () -> Unit,
     onQuickAccessUnavailable: (String) -> Unit,
     onToggleProtection: () -> Unit,
     onClickDnsStatus: () -> Unit,
@@ -590,12 +604,11 @@ private fun HomeTabDestinationHost(
             dashboardCardOrder = preferences.dashboardCardOrder,
             onCustomizeClick = { onQuickAccessUnavailable(customizeToastTitle) },
             onCardClick = { id, title ->
-                if (id == "reels") {
-                    onOpenReelsShorts()
-                } else if (id == "appblocker") {
-                    onOpenAppBlocker()
-                } else {
-                    onQuickAccessUnavailable(title)
+                when (id) {
+                    "schedule" -> onOpenFocusProfile()
+                    "reels" -> onOpenReelsShorts()
+                    "appblocker" -> onOpenAppBlocker()
+                    else -> onQuickAccessUnavailable(title)
                 }
             },
         )

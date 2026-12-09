@@ -14,11 +14,23 @@ interface ScheduleDao {
     @Query("SELECT * FROM schedules")
     fun observeAll(): Flow<List<ScheduleEntity>>
 
+    @Query("SELECT * FROM schedules")
+    suspend fun getAll(): List<ScheduleEntity>
+
     @Query("SELECT * FROM schedules WHERE id = :id")
     suspend fun getById(id: String): ScheduleEntity?
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: ScheduleEntity)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfAbsent(entity: ScheduleEntity): Long
+
+    @Query("UPDATE schedules SET isActive = :enabled WHERE id = :id")
+    suspend fun updateEnabled(id: String, enabled: Boolean)
+
+    @Query("DELETE FROM schedules WHERE id = :id")
+    suspend fun deleteById(id: String)
 
     @Query("UPDATE schedules SET fixed = 1, name = :name WHERE id = :id")
     suspend fun enforceFixedMetadata(id: String, name: String)

@@ -11,12 +11,15 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.focusharbor.FocusHarborApplication
 import com.focusharbor.data.db.entity.AppPreferencesEntity
+import com.focusharbor.data.db.entity.ScheduleEntity
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.PrototypeDefaults
 import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.BlockingGateDecision
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionEnvironmentStatus
+import java.time.Duration
+import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,13 +45,25 @@ class FocusAccessibilityService : AccessibilityService() {
     private var serviceScope: CoroutineScope? = null
     private var prefsCollectorJob: Job? = null
     private var blockedWebsitesCollectorJob: Job? = null
+    private var schedulesCollectorJob: Job? = null
+    private var trackedAppsCollectorJob: Job? = null
+    private var profileBoundaryJob: Job? = null
     private var websiteRedirectJob: Job? = null
+
+    private val _activeProfilePackages = MutableStateFlow<Set<String>>(emptySet())
+    val activeProfilePackages: StateFlow<Set<String>> = _activeProfilePackages.asStateFlow()
 
     @Volatile
     private var latestPreferences: AppPreferencesEntity? = null
 
     @Volatile
     private var latestBlockedDomains: List<String> = emptyList()
+
+    @Volatile
+    private var latestSchedules: List<ScheduleEntity> = emptyList()
+
+    @Volatile
+    private var latestWhitelistedPackages: Set<String> = emptySet()
 
     @Volatile
     private var browserPackages: Set<String> = emptySet()
@@ -88,6 +103,20 @@ class FocusAccessibilityService : AccessibilityService() {
                 latestBlockedDomains = entries.map { it.domainOrUrlPattern }
             }
         }
+        schedulesCollectorJob = scope.launch {
+            app.scheduleRepository.observeAll().collect { schedules ->
+                latestSchedules = schedules
+                recomputeActiveProfilesAndScheduleBoundary(app)
+            }
+        }
+        trackedAppsCollectorJob = scope.launch {
+            app.appBlockRulesRepository.trackedAppsFlow.collect { rules ->
+                latestWhitelistedPackages = rules
+                    .filter { it.blockMode == AppBlockRulesRepository.BLOCK_MODE_WHITELIST }
+                    .mapTo(mutableSetOf()) { it.packageName }
+                recomputeActiveProfilesAndScheduleBoundary(app)
+            }
+        }
         scope.launch {
             browserPackages = InstalledAppsResolver.resolveBrowserPackages(this@FocusAccessibilityService)
             app.protectionMonitor.checkNow()
@@ -124,7 +153,8 @@ class FocusAccessibilityService : AccessibilityService() {
             )
         }
 
-        if (isForegroundTransition && targetPackage !in AccessibilitySurfaceDetector.TIKTOK_PACKAGES) {
+        if (isForegroundTransition) {
+            recomputeActiveProfileUnion(app)
             evaluateAppBlockerOnTransition(
                 app = app,
                 targetPackage = targetPackage,
@@ -239,6 +269,33 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun recomputeActiveProfileUnion(app: FocusHarborApplication): Set<String> {
+        val now = LocalDateTime.now()
+        val active = ActiveProfilePolicy.activeSchedules(
+            schedules = latestSchedules,
+            dateTime = now,
+        )
+        val union = ActiveProfilePolicy.blockedPackageUnion(
+            activeSchedules = active,
+            whitelistedPackages = latestWhitelistedPackages,
+            systemPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
+        )
+        _activeProfilePackages.value = union
+        return union
+    }
+
+    private fun recomputeActiveProfilesAndScheduleBoundary(app: FocusHarborApplication) {
+        recomputeActiveProfileUnion(app)
+        profileBoundaryJob?.cancel()
+        val now = LocalDateTime.now()
+        val next = ActiveProfilePolicy.nextBoundary(now, latestSchedules) ?: return
+        val delayMs = Duration.between(now, next).toMillis().coerceAtLeast(1L)
+        profileBoundaryJob = serviceScope?.launch {
+            delay(delayMs)
+            recomputeActiveProfilesAndScheduleBoundary(app)
+        }
+    }
+
     private fun evaluateAppBlockerOnTransition(
         app: FocusHarborApplication,
         targetPackage: String,
@@ -256,22 +313,37 @@ class FocusAccessibilityService : AccessibilityService() {
             return
         }
 
+        val activeProfileUnion = _activeProfilePackages.value
+        val isTikTok = targetPackage in AccessibilitySurfaceDetector.TIKTOK_PACKAGES
+
         serviceScope?.launch {
-            val rule = app.appBlockRulesRepository.getRule(targetPackage)
+            val rule = if (isTikTok) null else app.appBlockRulesRepository.getRule(targetPackage)
             val usedMinutes = if (rule?.blockMode == AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT) {
                 app.dailyUsageMeter.usedMinutesToday(targetPackage)
             } else {
                 0
             }
-            val decision = AppBlockPolicy.evaluate(
-                rule = rule,
-                usedMinutesToday = usedMinutes,
-                tempUnlocked = false, // TODO(Task 2.7/2.8): Wire live Temporary Unlock bypass state.
-            )
-            if (decision !is AppBlockDecision.None || (rule != null && rule.blockMode != AppBlockRulesRepository.BLOCK_MODE_NONE)) {
+            val perAppDecision = if (isTikTok) {
+                AppBlockDecision.None
+            } else {
+                AppBlockPolicy.evaluate(
+                    rule = rule,
+                    usedMinutesToday = usedMinutes,
+                    tempUnlocked = false, // TODO(Task 2.7/2.8): Wire live Temporary Unlock bypass state.
+                )
+            }
+            val finalDecision = when (perAppDecision) {
+                is AppBlockDecision.Blocked -> perAppDecision
+                else -> if (targetPackage in activeProfileUnion) {
+                    AppBlockDecision.Blocked(AppBlockReason.FOCUS_PROFILE)
+                } else {
+                    perAppDecision
+                }
+            }
+            if (finalDecision !is AppBlockDecision.None || (rule != null && rule.blockMode != AppBlockRulesRepository.BLOCK_MODE_NONE)) {
                 Log.d(
                     APP_BLOCK_TAG,
-                    "pkg=$targetPackage mode=${rule?.blockMode} usedMin=$usedMinutes decision=$decision",
+                    "pkg=$targetPackage mode=${rule?.blockMode} usedMin=$usedMinutes decision=$finalDecision",
                 )
             }
             // TODO(Task 2.10): Launch warning banner / block card when decision is Warning or Blocked.
@@ -449,12 +521,21 @@ class FocusAccessibilityService : AccessibilityService() {
         prefsCollectorJob = null
         blockedWebsitesCollectorJob?.cancel()
         blockedWebsitesCollectorJob = null
+        schedulesCollectorJob?.cancel()
+        schedulesCollectorJob = null
+        trackedAppsCollectorJob?.cancel()
+        trackedAppsCollectorJob = null
+        profileBoundaryJob?.cancel()
+        profileBoundaryJob = null
         websiteRedirectJob?.cancel()
         websiteRedirectJob = null
         serviceScope?.cancel()
         serviceScope = null
         latestPreferences = null
         latestBlockedDomains = emptyList()
+        latestSchedules = emptyList()
+        latestWhitelistedPackages = emptySet()
+        _activeProfilePackages.value = emptySet()
         browserPackages = emptySet()
         lastLoggedKey = null
         lastLoggedBlockedUrl = null

@@ -62,6 +62,12 @@ object FocusHarborIcons {
     const val TIMER = "timer"
     const val GLOBE = "globe"
     const val INFO = "info"
+    const val BELL_OFF = "bell-off"
+    const val CALENDAR = "calendar"
+    const val PENCIL = "pencil"
+    const val CHEVRON_RIGHT = "chevron-right"
+    const val TRASH = "trash"
+    const val PLAY = "play"
 
     // ---- Shared actions, states & setup glyphs (`03_UI_Spec.md` §5.1) ----
     const val ACTION_BACK = "arrow-left"

@@ -7,6 +7,7 @@ import com.focusharbor.data.db.FocusHarborDatabase
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.AppPreferencesRepository
 import com.focusharbor.data.repository.BlockedWebsiteRepository
+import com.focusharbor.data.repository.ScheduleRepository
 import com.focusharbor.platform.DailyUsageMeter
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionMonitor
@@ -33,7 +34,6 @@ class FocusHarborApplication : Application() {
         AppPreferencesRepository(
             dao = database.appPreferencesDao(),
             dataStore = preferencesDataStore,
-            scheduleDao = database.scheduleDao(),
             soundAssetDao = database.soundAssetDao(),
         )
     }
@@ -54,6 +54,16 @@ class FocusHarborApplication : Application() {
             dao = database.blockedWebsiteDao(),
             hasSeededDefaults = { seedPrefs.getBoolean("default_websites_seeded", false) },
             markDefaultsSeeded = { seedPrefs.edit().putBoolean("default_websites_seeded", true).apply() },
+        )
+    }
+
+    val scheduleRepository: ScheduleRepository by lazy {
+        val seedPrefs = getSharedPreferences("focus_harbor_schedule_seed", Context.MODE_PRIVATE)
+        ScheduleRepository(
+            dao = database.scheduleDao(),
+            ownPackageName = packageName,
+            hasSeededDefaults = { seedPrefs.getBoolean("default_schedules_seeded", false) },
+            markDefaultsSeeded = { seedPrefs.edit().putBoolean("default_schedules_seeded", true).apply() },
         )
     }
 
@@ -80,9 +90,16 @@ class FocusHarborApplication : Application() {
         applicationScope.launch {
             appPreferencesRepository.ensureDefaultRow()
             val installedSnapshot = InstalledAppsResolver.loadSnapshot(this@FocusHarborApplication)
+            val browserPkgs = InstalledAppsResolver.resolveBrowserPackages(this@FocusHarborApplication)
+            val systemPkgs = installedSnapshot.systemApps.mapNotNullTo(mutableSetOf()) { it.packageName }
             appBlockRulesRepository.syncSystemApps(installedSnapshot.systemApps)
             appBlockRulesRepository.seedDefaultWhitelistIfInstalled(installedSnapshot.allInstalledLabels)
             blockedWebsiteRepository.seedDefaultsIfFirstRun()
+            scheduleRepository.seedDefaultsIfFirstRun(
+                installedPackages = installedSnapshot.allInstalledLabels.keys,
+                browserPackages = browserPkgs,
+                systemPackages = systemPkgs,
+            )
             protectionMonitor.start()
         }
         applicationScope.launch {

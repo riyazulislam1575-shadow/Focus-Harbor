@@ -6,6 +6,7 @@ import com.focusharbor.data.repository.AppBlockRulesRepository
 enum class AppBlockReason {
     FULL_BLOCK,
     LIMIT_REACHED,
+    FOCUS_PROFILE,
 }
 
 sealed interface AppBlockDecision {

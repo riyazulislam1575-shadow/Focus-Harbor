@@ -79,6 +79,7 @@ object FocusHarborRoutes {
     const val ROUTE_REPORTS = "reports"
     const val ROUTE_REELS = "reels"
     const val ROUTE_APP_BLOCKER = "appblocker"
+    const val ROUTE_FOCUS_PROFILE = "focusprofile"
     const val ROUTE_CLOCK = "clock"
     const val ROUTE_STUDY_SESSION = "session"
     const val ROUTE_LOCK_SCREEN = "lockscreen"
@@ -100,6 +101,7 @@ object FocusHarborRoutes {
         ROUTE_REPORTS to FocusHarborTab.HOME,
         ROUTE_REELS to FocusHarborTab.HOME,
         ROUTE_APP_BLOCKER to FocusHarborTab.HOME,
+        ROUTE_FOCUS_PROFILE to FocusHarborTab.HOME,
     )
 
     fun tabForRoute(route: String?): FocusHarborTab =

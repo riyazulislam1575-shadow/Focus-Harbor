@@ -353,12 +353,30 @@ class AppPreferencesDefaultsTest {
         private val flow = MutableStateFlow<List<ScheduleEntity>>(emptyList())
 
         override fun observeAll(): Flow<List<ScheduleEntity>> = flow
+        override suspend fun getAll(): List<ScheduleEntity> = items.values.toList()
         override suspend fun getById(id: String): ScheduleEntity? = items[id]
+        override suspend fun upsert(entity: ScheduleEntity) {
+            items[entity.id] = entity
+            flow.value = items.values.toList()
+        }
+
         override suspend fun insertIfAbsent(entity: ScheduleEntity): Long {
             if (items.containsKey(entity.id)) return -1L
             items[entity.id] = entity
             flow.value = items.values.toList()
             return 1L
+        }
+
+        override suspend fun updateEnabled(id: String, enabled: Boolean) {
+            val cur = items[id] ?: return
+            items[id] = cur.copy(isActive = enabled)
+            flow.value = items.values.toList()
+        }
+
+        override suspend fun deleteById(id: String) {
+            if (items.remove(id) != null) {
+                flow.value = items.values.toList()
+            }
         }
 
         override suspend fun enforceFixedMetadata(id: String, name: String) {
