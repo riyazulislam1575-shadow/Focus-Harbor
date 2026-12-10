@@ -297,18 +297,38 @@ fun FocusHarborApp(
     fun handleProtectionCardToggle() {
         coroutineScope.launch {
             val latestEnv = protectionMonitor.checkNow()
+            val latestPreferences = preferencesRepository.getSnapshot()
+            val latestAllowanceSnapshot = if (latestPreferences.protectionEnabled) {
+                allowanceRepository?.reconcileNow()
+            } else {
+                null
+            }
+            val protectionPauseActive = latestPreferences.protectionEnabled && (
+                latestAllowanceSnapshot?.protectionPauseActive == true ||
+                    allowanceSnapshot?.protectionPauseActive == true
+                )
             when (
                 val action = ProtectionMonitor.resolveToggleAction(
-                    protectionEnabled = preferences.protectionEnabled,
-                    setupCompleted = preferences.setupCompleted,
-                    setupStep = preferences.setupStep,
+                    protectionEnabled = latestPreferences.protectionEnabled,
+                    setupCompleted = latestPreferences.setupCompleted,
+                    setupStep = latestPreferences.setupStep,
                     env = latestEnv,
+                    protectionPauseActive = protectionPauseActive,
                 )
             ) {
                 is ProtectionToggleAction.OpenSetupAtStep -> openSetupAt(
                     step = action.step,
                     recordedTamper = action.recordedTamper,
                 )
+                ProtectionToggleAction.ResumeProtection -> {
+                    val activeProtectionPause = latestAllowanceSnapshot?.activePauses?.firstOrNull {
+                        it.sourceAction == PauseAllowanceRepository.SOURCE_PROTECTION_PAUSE
+                    }
+                    if (activeProtectionPause != null) {
+                        allowanceRepository?.endPause(activeProtectionPause.id)
+                    }
+                    showCapsuleToast(protectionOnToastText)
+                }
                 ProtectionToggleAction.TurnProtectionOn -> {
                     preferencesRepository.updateProtectionState(enabled = true, tamperFlag = null)
                     showCapsuleToast(protectionOnToastText)

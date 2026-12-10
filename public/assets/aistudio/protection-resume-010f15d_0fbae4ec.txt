@@ -1,0 +1,138 @@
+diff --git a/android/app/src/main/java/com/focusharbor/platform/ProtectionMonitor.kt b/android/app/src/main/java/com/focusharbor/platform/ProtectionMonitor.kt
+index e561e1a..5d228da 100644
+--- a/android/app/src/main/java/com/focusharbor/platform/ProtectionMonitor.kt
++++ b/android/app/src/main/java/com/focusharbor/platform/ProtectionMonitor.kt
+@@ -37,6 +37,7 @@ enum class TamperCause(val flag: String) {
+ 
+ sealed interface ProtectionToggleAction {
+     data object RouteToPauseFlow : ProtectionToggleAction
++    data object ResumeProtection : ProtectionToggleAction
+     data class OpenSetupAtStep(val step: Int, val recordedTamper: TamperCause? = null) : ProtectionToggleAction
+     data object TurnProtectionOn : ProtectionToggleAction
+ }
+@@ -178,10 +179,11 @@ class ProtectionMonitor(
+         }
+ 
+         /**
+-         * Matches `core.js` `toggleProtection()` (L318–323):
+-         * - ON -> pause flow (gated)
+-         * - Setup incomplete -> open setup at stored `setupStep`
+-         * - Missing requirement -> record tamper cause & jump to failing setup step (2, 3, or 4)
++         * Resolves the Home Protection Card toggle action.
++         * - ON without an active All Protection pause -> open the gated Pause & Emergency Allowance flow.
++         * - ON while an All Protection pause is active -> end that pause and resume Protection.
++         * - Setup incomplete -> open setup at stored `setupStep`.
++         * - Missing requirement -> record tamper cause & jump to failing setup step (2, 3, or 4).
+          * - Otherwise -> turn Protection ON (`tamper = null`)
+          */
+         fun resolveToggleAction(
+@@ -189,9 +191,14 @@ class ProtectionMonitor(
+             setupCompleted: Boolean,
+             setupStep: Int,
+             env: ProtectionEnvironmentStatus,
++            protectionPauseActive: Boolean = false,
+         ): ProtectionToggleAction {
+             if (protectionEnabled) {
+-                return ProtectionToggleAction.RouteToPauseFlow
++                return if (protectionPauseActive) {
++                    ProtectionToggleAction.ResumeProtection
++                } else {
++                    ProtectionToggleAction.RouteToPauseFlow
++                }
+             }
+             if (!setupCompleted) {
+                 return ProtectionToggleAction.OpenSetupAtStep(
+diff --git a/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt b/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
+index 1d7b789..0c544aa 100644
+--- a/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
++++ b/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
+@@ -297,18 +297,38 @@ fun FocusHarborApp(
+     fun handleProtectionCardToggle() {
+         coroutineScope.launch {
+             val latestEnv = protectionMonitor.checkNow()
++            val latestPreferences = preferencesRepository.getSnapshot()
++            val latestAllowanceSnapshot = if (latestPreferences.protectionEnabled) {
++                allowanceRepository?.reconcileNow()
++            } else {
++                null
++            }
++            val protectionPauseActive = latestPreferences.protectionEnabled && (
++                latestAllowanceSnapshot?.protectionPauseActive == true ||
++                    allowanceSnapshot?.protectionPauseActive == true
++                )
+             when (
+                 val action = ProtectionMonitor.resolveToggleAction(
+-                    protectionEnabled = preferences.protectionEnabled,
+-                    setupCompleted = preferences.setupCompleted,
+-                    setupStep = preferences.setupStep,
++                    protectionEnabled = latestPreferences.protectionEnabled,
++                    setupCompleted = latestPreferences.setupCompleted,
++                    setupStep = latestPreferences.setupStep,
+                     env = latestEnv,
++                    protectionPauseActive = protectionPauseActive,
+                 )
+             ) {
+                 is ProtectionToggleAction.OpenSetupAtStep -> openSetupAt(
+                     step = action.step,
+                     recordedTamper = action.recordedTamper,
+                 )
++                ProtectionToggleAction.ResumeProtection -> {
++                    val activeProtectionPause = latestAllowanceSnapshot?.activePauses?.firstOrNull {
++                        it.sourceAction == PauseAllowanceRepository.SOURCE_PROTECTION_PAUSE
++                    }
++                    if (activeProtectionPause != null) {
++                        allowanceRepository?.endPause(activeProtectionPause.id)
++                    }
++                    showCapsuleToast(protectionOnToastText)
++                }
+                 ProtectionToggleAction.TurnProtectionOn -> {
+                     preferencesRepository.updateProtectionState(enabled = true, tamperFlag = null)
+                     showCapsuleToast(protectionOnToastText)
+diff --git a/android/app/src/test/java/com/focusharbor/platform/TamperDetectionTest.kt b/android/app/src/test/java/com/focusharbor/platform/TamperDetectionTest.kt
+index 2cc288c..5d94a13 100644
+--- a/android/app/src/test/java/com/focusharbor/platform/TamperDetectionTest.kt
++++ b/android/app/src/test/java/com/focusharbor/platform/TamperDetectionTest.kt
+@@ -128,6 +128,29 @@ class TamperDetectionTest {
+         )
+     }
+ 
++    @Test
++    fun tappingProtectionToggleDuringAllProtectionPauseResumesInsteadOfOpeningAllowanceFlow() {
++        val healthy = ProtectionEnvironmentStatus(
++            privateDnsActive = true,
++            privateDnsHostname = "family.adguard-dns.com",
++            hasActiveNetwork = true,
++            displayOverOtherAppsGranted = true,
++            accessibilityGranted = true,
++            accessibilityRunning = true,
++            ignoringBatteryOptimizations = true,
++        )
++
++        val action = ProtectionMonitor.resolveToggleAction(
++            protectionEnabled = true,
++            setupCompleted = true,
++            setupStep = 7,
++            env = healthy,
++            protectionPauseActive = true,
++        )
++
++        assertEquals(ProtectionToggleAction.ResumeProtection, action)
++    }
++
+     @Test
+     fun monitorFlipsProtectionOffOnTamperAndNeverAutoResumesAfterOsRestoration() = runTest {
+         val dao = InMemoryAppPreferencesDao()
+diff --git a/focus-harbor-build-package/docs/02_AppFlow.md b/focus-harbor-build-package/docs/02_AppFlow.md
+index 971a911..85536bc 100644
+--- a/focus-harbor-build-package/docs/02_AppFlow.md
++++ b/focus-harbor-build-package/docs/02_AppFlow.md
+@@ -126,7 +126,8 @@ A horizontal glass card (`03_UI_Spec.md` §6a): padding 14 px, a 48 px rounded-s
+ - **Divider, then the status row on one line:** **"Private DNS Active"** (lock icon) and **"Permissions Complete"** (check icon), 12 px gap, no separator; the fonts shrink in 0.5 px steps only if the row would not fit (items ≥ 10.5 px, subtitle ≥ 11.5 px). Both items are tappable shortcuts into Settings / the setup step when either shows a problem.
+ - **[Protection ON]** — green badge, toggle ON, both status items in their good state.
+ - **[Protection OFF]** — the badge becomes the grey / red broken-shield composition (`#A5AAA2` on `#B54743`), toggle OFF, subtext **"Tap to start protecting your focus."**; whichever status item has a problem shows a warning / error tone.
+-- **Toggle OFF while ON** → routes into the Pause & Emergency Allowance flow (§8) — turning protection off is always a gated, meaningful action, never instant.
++- **Protection temporarily paused (All Protection)** → while its pause is active, the card shows **Protection paused**. Tapping the Protection control immediately ends only that pause, records actual time used through the existing metering path, and resumes Protection; it does not navigate to the Pause & Emergency Allowance flow (§8) or end unrelated bypasses.
++- **Toggle OFF while ON and not paused** → routes into the Pause & Emergency Allowance flow (§8) — turning protection off is always a gated, meaningful action, never instant.
+ - **Toggle ON while OFF** → turns on immediately if First-Time Setup (§1) is complete; otherwise routes into §1 at the first unmet step.
+ - **[Tamper state]** — Private DNS changed / removed or a permission revoked → Protection flips to OFF by itself, the OFF composition shows and an alert banner explains what was detected (this is the one state in which Home scrolls). Accessibility service still enabled but stopped (OEM background kill) → the same OFF state and banner; **Fix now** opens the Accessibility step with its repair card (§1, D-120).
+ 

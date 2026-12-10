@@ -37,6 +37,7 @@ enum class TamperCause(val flag: String) {
 
 sealed interface ProtectionToggleAction {
     data object RouteToPauseFlow : ProtectionToggleAction
+    data object ResumeProtection : ProtectionToggleAction
     data class OpenSetupAtStep(val step: Int, val recordedTamper: TamperCause? = null) : ProtectionToggleAction
     data object TurnProtectionOn : ProtectionToggleAction
 }
@@ -178,10 +179,11 @@ class ProtectionMonitor(
         }
 
         /**
-         * Matches `core.js` `toggleProtection()` (L318–323):
-         * - ON -> pause flow (gated)
-         * - Setup incomplete -> open setup at stored `setupStep`
-         * - Missing requirement -> record tamper cause & jump to failing setup step (2, 3, or 4)
+         * Resolves the Home Protection Card toggle action.
+         * - ON without an active All Protection pause -> open the gated Pause & Emergency Allowance flow.
+         * - ON while an All Protection pause is active -> end that pause and resume Protection.
+         * - Setup incomplete -> open setup at stored `setupStep`.
+         * - Missing requirement -> record tamper cause & jump to failing setup step (2, 3, or 4).
          * - Otherwise -> turn Protection ON (`tamper = null`)
          */
         fun resolveToggleAction(
@@ -189,9 +191,14 @@ class ProtectionMonitor(
             setupCompleted: Boolean,
             setupStep: Int,
             env: ProtectionEnvironmentStatus,
+            protectionPauseActive: Boolean = false,
         ): ProtectionToggleAction {
             if (protectionEnabled) {
-                return ProtectionToggleAction.RouteToPauseFlow
+                return if (protectionPauseActive) {
+                    ProtectionToggleAction.ResumeProtection
+                } else {
+                    ProtectionToggleAction.RouteToPauseFlow
+                }
             }
             if (!setupCompleted) {
                 return ProtectionToggleAction.OpenSetupAtStep(

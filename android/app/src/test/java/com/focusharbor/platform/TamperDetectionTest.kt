@@ -129,6 +129,29 @@ class TamperDetectionTest {
     }
 
     @Test
+    fun tappingProtectionToggleDuringAllProtectionPauseResumesInsteadOfOpeningAllowanceFlow() {
+        val healthy = ProtectionEnvironmentStatus(
+            privateDnsActive = true,
+            privateDnsHostname = "family.adguard-dns.com",
+            hasActiveNetwork = true,
+            displayOverOtherAppsGranted = true,
+            accessibilityGranted = true,
+            accessibilityRunning = true,
+            ignoringBatteryOptimizations = true,
+        )
+
+        val action = ProtectionMonitor.resolveToggleAction(
+            protectionEnabled = true,
+            setupCompleted = true,
+            setupStep = 7,
+            env = healthy,
+            protectionPauseActive = true,
+        )
+
+        assertEquals(ProtectionToggleAction.ResumeProtection, action)
+    }
+
+    @Test
     fun monitorFlipsProtectionOffOnTamperAndNeverAutoResumesAfterOsRestoration() = runTest {
         val dao = InMemoryAppPreferencesDao()
         val store = InMemoryStartupPreferencesStore()
