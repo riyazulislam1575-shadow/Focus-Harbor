@@ -410,4 +410,7 @@
     <string name="fingerprint_btn">Use fingerprint</string>
     <string name="protection_gate_title">Set a Self-Lock PIN to turn Protection off</string>
     <string name="protection_gate_prompt">Turning Protection off needs your PIN</string>
+    <string name="pin_recovery_recover_btn">Recover</string>
+    <string name="recovery_invalid_text">Enter RECOVERY to continue</string>
+    <string name="recovery_fallback_note">This confirms your intent and is not an identity check.</string>
 </resources>

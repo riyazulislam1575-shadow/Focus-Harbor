@@ -47,10 +47,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.focusharbor.FocusHarborApplication
 import com.focusharbor.R
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.repository.AppPreferencesRepository
@@ -58,6 +60,11 @@ import com.focusharbor.platform.AccessibilityGateState
 import com.focusharbor.platform.DailyUsageBreakdown
 import com.focusharbor.platform.HomeUsageSummary
 import com.focusharbor.platform.ProtectionEnvironmentStatus
+import com.focusharbor.security.ProtectionGateDecision
+import com.focusharbor.security.ProtectionToggleGate
+import com.focusharbor.ui.security.PinModal
+import com.focusharbor.ui.security.RecoveryOrSetPinFlow
+import com.focusharbor.ui.security.SetNewPinScreen
 import com.focusharbor.platform.ProtectionMonitor
 import com.focusharbor.platform.ProtectionStatusChecker
 import com.focusharbor.platform.ProtectionToggleAction
@@ -118,6 +125,9 @@ fun FocusHarborApp(
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var toastToken by remember { mutableStateOf(0) }
     var showUsageRationaleDialog by remember { mutableStateOf(false) }
+    var showProtectionPinModal by rememberSaveable { mutableStateOf(false) }
+    var showProtectionPinSetup by rememberSaveable { mutableStateOf(false) }
+    var showProtectionRecovery by rememberSaveable { mutableStateOf(false) }
     var usageRefreshTick by remember { mutableStateOf(0) }
     val restrictedHintVisitedStepsFlow = remember { MutableStateFlow<Set<Int>>(emptySet()) }
     var heroUsageSummary by remember {
@@ -219,29 +229,48 @@ fun FocusHarborApp(
 
     fun handleProtectionCardToggle() {
         coroutineScope.launch {
-            val latestEnv = protectionMonitor.checkNow()
-            val action = ProtectionMonitor.resolveToggleAction(
-                protectionEnabled = preferences.protectionEnabled,
-                setupCompleted = preferences.setupCompleted,
-                setupStep = preferences.setupStep,
-                env = latestEnv,
-            )
-            when (action) {
-                is ProtectionToggleAction.OpenSetupAtStep -> {
-                    openSetupAt(
-                        step = action.step,
-                        recordedTamper = action.recordedTamper,
-                    )
+            if (preferences.protectionEnabled) {
+                val hasPin = !preferences.pinHash.isNullOrBlank()
+                when (ProtectionToggleGate.decide(targetOff = true, hasPinSet = hasPin)) {
+                    ProtectionGateDecision.NeedsPin -> {
+                        showProtectionPinModal = true
+                    }
+                    ProtectionGateDecision.NeedsPinSetup -> {
+                        showProtectionPinSetup = true
+                    }
+                    ProtectionGateDecision.Proceed -> {
+                        preferencesRepository.updateProtectionState(
+                            enabled = false,
+                            tamperFlag = null,
+                        )
+                    }
+                    ProtectionGateDecision.Stay -> {}
                 }
-                ProtectionToggleAction.TurnProtectionOn -> {
-                    preferencesRepository.updateProtectionState(
-                        enabled = true,
-                        tamperFlag = null,
-                    )
-                    showCapsuleToast(protectionOnToastText)
-                }
-                ProtectionToggleAction.RouteToPauseFlow -> {
-                    showCapsuleToast(pausePendingToastText)
+            } else {
+                val latestEnv = protectionMonitor.checkNow()
+                val action = ProtectionMonitor.resolveToggleAction(
+                    protectionEnabled = preferences.protectionEnabled,
+                    setupCompleted = preferences.setupCompleted,
+                    setupStep = preferences.setupStep,
+                    env = latestEnv,
+                )
+                when (action) {
+                    is ProtectionToggleAction.OpenSetupAtStep -> {
+                        openSetupAt(
+                            step = action.step,
+                            recordedTamper = action.recordedTamper,
+                        )
+                    }
+                    ProtectionToggleAction.TurnProtectionOn -> {
+                        preferencesRepository.updateProtectionState(
+                            enabled = true,
+                            tamperFlag = null,
+                        )
+                        showCapsuleToast(protectionOnToastText)
+                    }
+                    ProtectionToggleAction.RouteToPauseFlow -> {
+                        showCapsuleToast(pausePendingToastText)
+                    }
                 }
             }
         }
@@ -426,6 +455,72 @@ fun FocusHarborApp(
                         },
                         contentPadding = contentInsets,
                     )
+
+                    if (showProtectionPinModal) {
+                        val app = context.applicationContext as FocusHarborApplication
+                        PinModal(
+                            title = stringResource(R.string.protection_gate_prompt),
+                            retryCount = preferences.pinRetryCount,
+                            lockoutUntilMs = preferences.pinLockoutUntil,
+                            fingerprintEnabled = preferences.fingerprintUnlockEnabled,
+                            onDismiss = {
+                                showProtectionPinModal = false
+                            },
+                            onPinSuccess = {
+                                showProtectionPinModal = false
+                                coroutineScope.launch {
+                                    preferencesRepository.updateProtectionState(
+                                        enabled = false,
+                                        tamperFlag = null,
+                                    )
+                                }
+                            },
+                            onVerifyPin = { pin ->
+                                app.pinVerifier.verifyOrThrow(pin)
+                            },
+                            onBiometricSuccess = {
+                                app.pinVerifier.recordBiometricSuccessOrThrow()
+                            },
+                            onRecoveryRequested = {
+                                showProtectionPinModal = false
+                                showProtectionRecovery = true
+                            },
+                        )
+                    }
+
+                    if (showProtectionPinSetup) {
+                        val app = context.applicationContext as FocusHarborApplication
+                        SetNewPinScreen(
+                            subtitle = stringResource(R.string.protection_gate_title),
+                            onPinSaved = {
+                                showProtectionPinSetup = false
+                                showProtectionPinModal = true
+                            },
+                            onSavePin = { pin ->
+                                app.pinManager.setPin(pin)
+                            },
+                            onCancel = {
+                                showProtectionPinSetup = false
+                            },
+                        )
+                    }
+
+                    if (showProtectionRecovery) {
+                        val app = context.applicationContext as FocusHarborApplication
+                        RecoveryOrSetPinFlow(
+                            needsRecovery = true,
+                            onPinSaved = {
+                                showProtectionRecovery = false
+                                showProtectionPinModal = true
+                            },
+                            onSavePin = { pin ->
+                                app.pinManager.setPin(pin)
+                            },
+                            onCancelRecovery = {
+                                showProtectionRecovery = false
+                            },
+                        )
+                    }
                 }
                 composable(FocusHarborTab.FOCUS.route) {
                     FocusTabDestinationHost(

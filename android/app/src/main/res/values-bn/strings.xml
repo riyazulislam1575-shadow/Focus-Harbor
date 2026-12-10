@@ -410,4 +410,7 @@
     <string name="fingerprint_btn">ফিঙ্গারপ্রিন্ট ব্যবহার করুন</string>
     <string name="protection_gate_title">সুরক্ষা বন্ধ করতে একটি Self-Lock PIN সেট করুন</string>
     <string name="protection_gate_prompt">সুরক্ষা বন্ধ করতে আপনার PIN প্রয়োজন</string>
+    <string name="pin_recovery_recover_btn">রিকভারি করুন</string>
+    <string name="recovery_invalid_text">চালিয়ে যেতে RECOVERY লিখুন</string>
+    <string name="recovery_fallback_note">এটি কেবল আপনার সম্মতি নিশ্চিত করে, কোনো পরিচয় যাচাই নয়।</string>
 </resources>

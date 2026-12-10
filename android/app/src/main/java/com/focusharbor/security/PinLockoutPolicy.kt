@@ -36,6 +36,11 @@ object PinLockoutPolicy {
         lockoutUntilMs = null,
     )
 
+    fun onBootReset(): PinLockoutUpdate = PinLockoutUpdate(
+        retryCount = 0,
+        lockoutUntilMs = null,
+    )
+
     fun remainingLockoutMs(lockoutUntilMs: Long?, nowMs: Long): Long {
         if (lockoutUntilMs == null) return 0L
         return (lockoutUntilMs - nowMs).coerceIn(0L, LOCKOUT_DURATION_MS)

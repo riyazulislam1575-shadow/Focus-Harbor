@@ -1,5 +1,8 @@
 package com.focusharbor.ui.security
 
+import android.app.KeyguardManager
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -7,8 +10,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,14 +31,16 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.focusharbor.R
 import com.focusharbor.security.PinManager
+import com.focusharbor.security.RecoveryPolicy
 import com.focusharbor.ui.theme.FocusHarborTheme
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * Recovery Flow and Set New PIN Screen (`02_AppFlow.md` §16b, §16c, `04_TRD.md` rule 5):
  * - Recovery via BiometricPrompt (device credential / strong biometric) or typed RECOVERY fallback if insecure device.
- * - Set New PIN: 2 steps, no FLAG_SECURE, back disabled, string resources used exclusively.
+ * - Set New PIN: 2 steps, no auto-advance or auto-submit, no FLAG_SECURE, back disabled, string resources used exclusively.
  */
 @Composable
 fun RecoveryOrSetPinFlow(
@@ -44,6 +53,7 @@ fun RecoveryOrSetPinFlow(
     var recoveryError by remember { mutableStateOf<String?>(null) }
     var typedRecoveryInput by remember { mutableStateOf("") }
     var showTypedFallback by remember { mutableStateOf(false) }
+    var errorClearJob by remember { mutableStateOf<Job?>(null) }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -53,19 +63,27 @@ fun RecoveryOrSetPinFlow(
     val recoverySubtitleText = stringResource(R.string.recovery_subtitle)
     val tryAgainText = stringResource(R.string.recovery_btn_try_again)
     val fallbackPromptText = stringResource(R.string.recovery_fallback_prompt)
+    val fallbackNoteText = stringResource(R.string.recovery_fallback_note)
+    val invalidRecoveryText = stringResource(R.string.recovery_invalid_text)
     val cancelText = stringResource(R.string.pin_modal_cancel)
+    val recoverBtnText = stringResource(R.string.pin_recovery_recover_btn)
 
     fun launchDeviceAuth() {
-        val activity = context as? FragmentActivity ?: return
+        val keyguardManager = context.getSystemService(KeyguardManager::class.java)
+        val isDeviceSecure = keyguardManager?.isDeviceSecure == true
         val biometricManager = BiometricManager.from(context)
         val canAuth = biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL or BiometricManager.Authenticators.BIOMETRIC_STRONG
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL or
+                BiometricManager.Authenticators.BIOMETRIC_STRONG,
         )
-        if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
+        if (RecoveryPolicy.shouldShowTypedFallback(isDeviceSecure) ||
+            canAuth != BiometricManager.BIOMETRIC_SUCCESS
+        ) {
             showTypedFallback = true
             return
         }
 
+        val activity = context.findFragmentActivity() ?: return
         val executor = ContextCompat.getMainExecutor(context)
         val prompt = BiometricPrompt(
             activity,
@@ -74,22 +92,34 @@ fun RecoveryOrSetPinFlow(
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     inRecovery = false
                 }
+
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    scope.launch {
+                    val isCancel = errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                        errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                        errorCode == BiometricPrompt.ERROR_CANCELED
+                    if (isCancel) {
+                        return
+                    }
+                    errorClearJob?.cancel()
+                    errorClearJob = scope.launch {
                         recoveryError = errString.toString()
-                        delay(2000L)
+                        delay(RecoveryPolicy.ERROR_DISPLAY_DURATION_MS)
                         recoveryError = null
                     }
                 }
+
                 override fun onAuthenticationFailed() {
-                    // does not cancel prompt
+                    // Android keeps the prompt open on individual failures.
                 }
-            }
+            },
         )
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle(recoveryTitleText)
             .setSubtitle(recoverySubtitleText)
-            .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL or BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .setAllowedAuthenticators(
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL or
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG,
+            )
             .build()
         prompt.authenticate(promptInfo)
     }
@@ -109,8 +139,9 @@ fun RecoveryOrSetPinFlow(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp)
-                    .navigationBarsPadding(),
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -133,7 +164,7 @@ fun RecoveryOrSetPinFlow(
                     Text(
                         text = recoveryError!!,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
+                        color = colors.error,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -146,25 +177,38 @@ fun RecoveryOrSetPinFlow(
                         color = colors.forestText,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = fallbackNoteText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.secondaryText,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = typedRecoveryInput,
-                        onValueChange = { typedRecoveryInput = it },
+                        onValueChange = {
+                            typedRecoveryInput = it
+                            recoveryError = null
+                        },
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters,
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = {
-                            if (typedRecoveryInput.trim().uppercase() == "RECOVERY") {
+                            if (typedRecoveryInput.trim().uppercase() == RECOVERY_KEYWORD) {
                                 inRecovery = false
                             } else {
-                                recoveryError = "Invalid recovery text"
+                                recoveryError = invalidRecoveryText
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.primarySage),
                     ) {
-                        Text(text = "Recover", color = colors.forestText)
+                        Text(text = recoverBtnText, color = colors.forestText)
                     }
                 } else {
                     Button(
@@ -192,6 +236,8 @@ fun RecoveryOrSetPinFlow(
 
 @Composable
 fun SetNewPinScreen(
+    title: String = stringResource(R.string.set_pin_title),
+    subtitle: String = stringResource(R.string.set_pin_subtitle),
     onPinSaved: () -> Unit,
     onSavePin: suspend (String) -> Result<Unit>,
     onCancel: (() -> Unit)? = null,
@@ -209,10 +255,10 @@ fun SetNewPinScreen(
     val coroutineScope = rememberCoroutineScope()
     val colors = FocusHarborTheme.colors
 
-    val titleText = stringResource(R.string.set_pin_title)
-    val subtitleText = stringResource(R.string.set_pin_subtitle)
     val hintStep1 = stringResource(R.string.set_pin_hint_step1)
     val hintStep2 = stringResource(R.string.set_pin_hint_step2)
+    val nextBtnText = stringResource(R.string.set_pin_btn_next)
+    val saveBtnText = stringResource(R.string.set_pin_btn_save)
     val footnoteStep1 = stringResource(R.string.set_pin_footnote_step1)
     val footnoteStep2 = stringResource(R.string.set_pin_footnote_step2)
     val showDigitsText = stringResource(R.string.set_pin_show_digits)
@@ -221,7 +267,9 @@ fun SetNewPinScreen(
     val saveErrorText = stringResource(R.string.set_pin_error_save)
     val successText = stringResource(R.string.set_pin_success)
     val clearText = stringResource(R.string.set_pin_clear)
-    val backText = stringResource(R.string.set_pin_back)
+    val cancelText = stringResource(R.string.pin_modal_cancel)
+
+    val controlsEnabled = !isSaving && successMessage == null
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -230,22 +278,33 @@ fun SetNewPinScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
-                .navigationBarsPadding(),
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = titleText,
+                    text = title,
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                     color = colors.forestText,
                     textAlign = TextAlign.Center,
                 )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.forestText.copy(alpha = 0.8f),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = if (!isConfirming) hintStep1 else hintStep2,
                     style = MaterialTheme.typography.bodyMedium,
@@ -254,14 +313,14 @@ fun SetNewPinScreen(
                 )
             }
 
-            // PIN dot display
+            // One-box PIN display (Step 1: pin1 only, Step 2: pin2 only)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val currentPin = if (!isConfirming) pin1 else pin2
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     repeat(PinManager.PIN_LENGTH) { index ->
@@ -271,7 +330,9 @@ fun SetNewPinScreen(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (filled) colors.primarySage.copy(alpha = 0.2f) else colors.surface)
+                                .background(
+                                    if (filled) colors.primarySage.copy(alpha = 0.2f) else colors.surface,
+                                )
                                 .border(
                                     width = 2.dp,
                                     color = if (filled) colors.primarySage else colors.glassBorder,
@@ -288,7 +349,7 @@ fun SetNewPinScreen(
                             } else if (filled) {
                                 Box(
                                     modifier = Modifier
-                                        .size(16.dp)
+                                        .size(14.dp)
                                         .clip(CircleShape)
                                         .background(colors.forestText),
                                 )
@@ -297,17 +358,14 @@ fun SetNewPinScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
+                TextButton(
+                    onClick = { showDigits = !showDigits },
+                    enabled = controlsEnabled,
                 ) {
-                    TextButton(onClick = { showDigits = !showDigits }) {
-                        Text(
-                            text = if (showDigits) hideDigitsText else showDigitsText,
-                            color = colors.forestText,
-                        )
-                    }
+                    Text(
+                        text = if (showDigits) hideDigitsText else showDigitsText,
+                        color = colors.forestText,
+                    )
                 }
 
                 Text(
@@ -321,7 +379,7 @@ fun SetNewPinScreen(
                     Text(
                         text = errorMessage!!,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
+                        color = colors.error,
                         textAlign = TextAlign.Center,
                     )
                 } else if (successMessage != null) {
@@ -334,16 +392,17 @@ fun SetNewPinScreen(
                 }
             }
 
-            // Numeric keypad
+            // Explicit numeric keypad (no auto-advance, no auto-submit, copy/paste impossible)
             val keys = listOf(
                 listOf("1", "2", "3"),
                 listOf("4", "5", "6"),
                 listOf("7", "8", "9"),
-                listOf(if (isConfirming) backText else clearText, "0", "⌫"),
+                listOf(clearText, "0", "⌫"),
             )
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 keys.forEach { row ->
                     Row(
@@ -353,61 +412,31 @@ fun SetNewPinScreen(
                         row.forEach { key ->
                             KeypadButton(
                                 key = key,
-                                enabled = !isSaving,
+                                enabled = controlsEnabled,
                                 onClick = {
                                     errorMessage = null
                                     when (key) {
                                         clearText -> {
-                                            if (!isConfirming) pin1 = ""
-                                        }
-                                        backText -> {
-                                            isConfirming = false
-                                            pin2 = ""
+                                            if (!isConfirming) pin1 = "" else pin2 = ""
                                         }
                                         "⌫" -> {
                                             if (!isConfirming) {
                                                 if (pin1.isNotEmpty()) pin1 = pin1.dropLast(1)
+                                            } else if (pin2.isNotEmpty()) {
+                                                pin2 = pin2.dropLast(1)
                                             } else {
-                                                if (pin2.isNotEmpty()) pin2 = pin2.dropLast(1)
+                                                // Backspace on an empty Confirm box returns to step 1 keeping pin1.
+                                                isConfirming = false
                                             }
                                         }
                                         else -> {
                                             if (!isConfirming) {
                                                 if (pin1.length < PinManager.PIN_LENGTH) {
-                                                    val next = pin1 + key
-                                                    pin1 = next
-                                                    if (next.length == PinManager.PIN_LENGTH) {
-                                                        isConfirming = true
-                                                    }
+                                                    pin1 += key
                                                 }
                                             } else {
                                                 if (pin2.length < PinManager.PIN_LENGTH) {
-                                                    val next = pin2 + key
-                                                    pin2 = next
-                                                    if (next.length == PinManager.PIN_LENGTH) {
-                                                        if (pin1 == pin2) {
-                                                            isSaving = true
-                                                            coroutineScope.launch {
-                                                                val result = onSavePin(pin1)
-                                                                isSaving = false
-                                                                if (result.isSuccess) {
-                                                                    successMessage = successText
-                                                                    delay(2000L)
-                                                                    onPinSaved()
-                                                                } else {
-                                                                    errorMessage = saveErrorText
-                                                                    pin1 = ""
-                                                                    pin2 = ""
-                                                                    isConfirming = false
-                                                                }
-                                                            }
-                                                        } else {
-                                                            errorMessage = mismatchErrorText
-                                                            pin1 = ""
-                                                            pin2 = ""
-                                                            isConfirming = false
-                                                        }
-                                                    }
+                                                    pin2 += key
                                                 }
                                             }
                                         }
@@ -415,6 +444,69 @@ fun SetNewPinScreen(
                                 },
                             )
                         }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                if (!isConfirming) {
+                    Button(
+                        onClick = {
+                            errorMessage = null
+                            isConfirming = true
+                        },
+                        enabled = controlsEnabled && pin1.length == PinManager.PIN_LENGTH,
+                        modifier = Modifier.fillMaxWidth(0.75f),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primarySage),
+                    ) {
+                        Text(text = nextBtnText, color = colors.forestText)
+                    }
+                } else {
+                    Button(
+                        onClick = {
+                            errorMessage = null
+                            if (pin1 == pin2) {
+                                isSaving = true
+                                coroutineScope.launch {
+                                    val result = onSavePin(pin1)
+                                    isSaving = false
+                                    if (result.isSuccess) {
+                                        successMessage = successText
+                                        delay(RecoveryPolicy.ERROR_DISPLAY_DURATION_MS)
+                                        onPinSaved()
+                                    } else {
+                                        errorMessage = saveErrorText
+                                    }
+                                }
+                            } else {
+                                errorMessage = mismatchErrorText
+                                pin1 = ""
+                                pin2 = ""
+                                isConfirming = false
+                            }
+                        },
+                        enabled = controlsEnabled && pin2.length == PinManager.PIN_LENGTH,
+                        modifier = Modifier.fillMaxWidth(0.75f),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primarySage),
+                    ) {
+                        if (isSaving) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = colors.forestText,
+                            )
+                        } else {
+                            Text(text = saveBtnText, color = colors.forestText)
+                        }
+                    }
+                }
+
+                if (onCancel != null) {
+                    TextButton(
+                        onClick = onCancel,
+                        enabled = controlsEnabled,
+                    ) {
+                        Text(text = cancelText, color = colors.secondaryText)
                     }
                 }
             }
@@ -431,7 +523,7 @@ private fun KeypadButton(
     val colors = FocusHarborTheme.colors
     Box(
         modifier = Modifier
-            .size(72.dp)
+            .size(64.dp)
             .clip(CircleShape)
             .background(colors.surface)
             .border(width = 1.dp, color = colors.glassBorder, shape = CircleShape)
@@ -440,8 +532,19 @@ private fun KeypadButton(
     ) {
         Text(
             text = key,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 22.sp),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+            ),
             color = if (enabled) colors.forestText else colors.secondaryText.copy(alpha = 0.4f),
         )
     }
 }
+
+private tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
+    is FragmentActivity -> this
+    is ContextWrapper -> baseContext.findFragmentActivity()
+    else -> null
+}
+
+private const val RECOVERY_KEYWORD = "RECOVERY"

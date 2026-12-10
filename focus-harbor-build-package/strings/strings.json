@@ -9465,5 +9465,111 @@
     "files": [
       "FocusProfileScreen.kt"
     ]
+  },
+  {
+    "en": "Too many attempts · try again in %d s",
+    "bn": "অতিরিক্ত চেষ্টা · %d সেকেন্ড পরে আবার চেষ্টা করুন",
+    "files": [
+      "PinModal.kt"
+    ]
+  },
+  {
+    "en": "You confirm them on the next step.",
+    "bn": "পরের ধাপে আপনাকে এটি নিশ্চিত করতে হবে।",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Nothing is saved until you tap Save.",
+    "bn": "Save না করা পর্যন্ত কিছু সংরক্ষিত হয় না।",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Show digits",
+    "bn": "সংখ্যা দেখান",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Hide digits",
+    "bn": "সংখ্যা লুকান",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "The two PINs don't match; start again with a new PIN",
+    "bn": "PIN দুটি মিলেনি; নতুন PIN দিয়ে আবার শুরু করুন",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Could not save the PIN. Try again.",
+    "bn": "PIN সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Recover Self-Lock PIN",
+    "bn": "Self-Lock PIN উদ্ধার করুন",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Authenticate with your device biometric or screen lock to set a new PIN.",
+    "bn": "নতুন PIN সেট করতে ডিভাইসের বায়োমেট্রিক বা স্ক্রিন লক দিয়ে নিশ্চিত করুন।",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "No biometric authentication found. Type RECOVERY to continue:",
+    "bn": "কোনো বায়োমেট্রিক নিশ্চিতকরণ পাওয়া যায়নি। চালিয়ে যেতে RECOVERY টাইপ করুন:",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Recover",
+    "bn": "রিকভারি করুন",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Enter RECOVERY to continue",
+    "bn": "চালিয়ে যেতে RECOVERY লিখুন",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "This confirms your intent and is not an identity check.",
+    "bn": "এটি কেবল আপনার সম্মতি নিশ্চিত করে, কোনো পরিচয় যাচাই নয়।",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "Set a Self-Lock PIN to turn Protection off",
+    "bn": "সুরক্ষা বন্ধ করতে একটি Self-Lock PIN সেট করুন",
+    "files": [
+      "FocusHarborApp.kt"
+    ]
+  },
+  {
+    "en": "Turning Protection off needs your PIN",
+    "bn": "সুরক্ষা বন্ধ করতে আপনার PIN প্রয়োজন",
+    "files": [
+      "FocusHarborApp.kt",
+      "PinModal.kt"
+    ]
   }
 ]

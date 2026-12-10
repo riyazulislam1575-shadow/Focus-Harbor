@@ -69,6 +69,19 @@ class PinLockoutPolicyTest {
     }
 
     @Test
+    fun bootResetClearsCounterAndLockout() {
+        val wrong = PinLockoutPolicy.onWrongAttempt(currentCount = 5, nowMs = 1_000_000L)
+        assertTrue(wrong.retryCount > 0)
+        assertTrue(wrong.lockoutUntilMs != null)
+
+        val reset = PinLockoutPolicy.onBootReset()
+        assertEquals(0, reset.retryCount)
+        assertNull(reset.lockoutUntilMs)
+        assertFalse(PinLockoutPolicy.isLockedOut(reset.lockoutUntilMs, 1_000_000L))
+        assertFalse(PinLockoutPolicy.isRecoveryOffered(reset.retryCount))
+    }
+
+    @Test
     fun clockChangesNeverYieldNegativeOrExtendedLockout() {
         val start = 1_000_000L
         val lockoutUntil = start + 15_000L
