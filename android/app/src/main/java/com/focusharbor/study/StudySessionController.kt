@@ -4,6 +4,7 @@ import android.os.SystemClock
 import com.focusharbor.data.db.dao.PomodoroSessionDao
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.db.entity.PomodoroSessionEntity
+import com.focusharbor.data.repository.AllowanceStartResult
 import java.time.LocalDate
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -86,8 +87,8 @@ data class StudySessionUiState(
  * - Strict Focus locks pause and early stop during Focus (offering only the separate once-a-day
  *   `strictBypassDay` release) and lifts automatically when the Break phase starts.
  * - Ending an unrestricted Focus segment early logs `stopped_early` and never charges Emergency Allowance.
- * - Ending a Break early queries `StudyEarlyExitPolicy.remainingBreakMinutes(...)` and transitions
- *   cleanly ONLY after `completeBreakEarlyExitAfterAllowanceStarted()` is called on allowance start success.
+ * - Ending a Break early starts the allowance and finalizes the same active Break under the controller
+ *   mutex; stale requests do not start or charge an allowance.
  */
 class StudySessionController(
     private val sessionStore: PomodoroSessionStore,
@@ -223,15 +224,25 @@ class StudySessionController(
     }
 
     /**
-     * Finalizes the running Break segment ONLY after `PauseAllowanceRepository.startRequest` has
-     * succeeded (`AllowanceStartResult.Started`). Logs `stopped_early` and transitions to `IDLE`.
+     * Starts the confirmed allowance and finalizes the same Break segment as one serialized action.
+     * If the Break ended or changed while the PIN dialog was open, `startAllowance` is not called.
+     * The active remainder is recalculated at confirmation so elapsed PIN-entry time is not overcharged.
      */
-    suspend fun completeBreakEarlyExitAfterAllowanceStarted(): Boolean = mutex.withLock {
+    suspend fun startBreakEarlyExitWithAllowance(
+        expectedSegmentRowId: Long,
+        startAllowance: suspend (remainingMinutes: Int) -> AllowanceStartResult,
+    ): AllowanceStartResult? = mutex.withLock {
         val current = _state.value
-        if (!current.isBreakPhase) return@withLock false
-        finalizeActiveRowLocked(current, STATUS_STOPPED_EARLY, clock.wallTimeMs())
-        _state.value = StudySessionUiState()
-        true
+        if (!current.isBreakPhase || current.activeRowId != expectedSegmentRowId) return@withLock null
+        val remainingMinutes = StudyEarlyExitPolicy.remainingBreakMinutes(current.remainingSeconds)
+            ?: return@withLock null
+
+        val result = startAllowance(remainingMinutes)
+        if (result is AllowanceStartResult.Started) {
+            finalizeActiveRowLocked(current, STATUS_STOPPED_EARLY, clock.wallTimeMs())
+            _state.value = StudySessionUiState()
+        }
+        result
     }
 
     suspend fun runTickerLoop() {
