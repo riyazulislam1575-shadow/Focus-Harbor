@@ -145,6 +145,46 @@ class ActiveProfilePolicyTest {
     }
 
     @Test
+    fun temporaryBypassSuppressesOnlyThatProfileInsideItsActiveWindow() {
+        val profileA = regularSchedule(
+            id = "profile-a",
+            start = "09:00",
+            end = "17:00",
+            days = listOf(3),
+            apps = listOf("com.instagram.android"),
+        )
+        val profileB = regularSchedule(
+            id = "profile-b",
+            start = "10:00",
+            end = "12:00",
+            days = listOf(3),
+            apps = listOf("com.instagram.android", "com.reddit.frontpage"),
+        )
+        val inWindow = LocalDateTime.of(2026, 12, 9, 10, 30)
+        val bypassed = ActiveProfilePolicy.activeSchedules(
+            schedules = listOf(profileA, profileB),
+            dateTime = inWindow,
+            bypassedProfileIds = setOf("profile-a"),
+        )
+
+        // The second overlapping profile still blocks the same app: bypass is per-profile, not global.
+        assertEquals(listOf("profile-b"), bypassed.map { it.id })
+        assertEquals(
+            setOf("com.instagram.android", "com.reddit.frontpage"),
+            ActiveProfilePolicy.blockedPackageUnion(bypassed, whitelistedPackages = emptySet()),
+        )
+
+        // Outside the profile's scheduled window, the bypass cannot make an inactive profile active.
+        assertTrue(
+            ActiveProfilePolicy.activeSchedules(
+                schedules = listOf(profileA, profileB),
+                dateTime = LocalDateTime.of(2026, 12, 9, 17, 0),
+                bypassedProfileIds = setOf("profile-a"),
+            ).isEmpty(),
+        )
+    }
+
+    @Test
     fun nextBoundaryComputesEarliestUpcomingTransition() {
         val now = LocalDateTime.of(2026, 12, 9, 22, 0) // Wednesday 22:00
         assertNull(ActiveProfilePolicy.nextBoundary(now, emptyList()))

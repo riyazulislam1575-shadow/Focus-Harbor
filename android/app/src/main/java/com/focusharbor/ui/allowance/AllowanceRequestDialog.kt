@@ -31,19 +31,47 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.res.stringResource
 import com.focusharbor.R
 import com.focusharbor.data.repository.AllowanceFundingSource
+import com.focusharbor.data.repository.PauseAllowanceRepository
 import com.focusharbor.data.repository.PauseAllowanceSnapshot
 import com.focusharbor.ui.theme.FocusHarborTheme
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.min
 
-/** UI request context shared by Temporary Unlock and the later 2.7a bypass entry points. */
+/** Shared request context for Temporary Unlocks, temporary bypasses, and the fixed Study break draw. */
 data class AllowanceRequestUiModel(
     val sourceAction: String,
     val scopeDescription: String,
     val targetPackageName: String? = null,
+    val targetId: String? = null,
     val fixedMinutes: Int? = null,
-)
+) {
+    companion object {
+        fun focusProfile(profileId: String, profileName: String): AllowanceRequestUiModel? =
+            if (profileId.isBlank() || profileName.isBlank()) null else AllowanceRequestUiModel(
+                sourceAction = PauseAllowanceRepository.SOURCE_FOCUS_PROFILE,
+                scopeDescription = profileName,
+                targetId = profileId,
+            )
+
+        fun reelsShorts(scopeDescription: String): AllowanceRequestUiModel? =
+            if (scopeDescription.isBlank()) null else AllowanceRequestUiModel(
+                sourceAction = PauseAllowanceRepository.SOURCE_REELS_SHORTS,
+                scopeDescription = scopeDescription,
+            )
+
+        /** Fixed-duration request used by the running Study break early-exit affordance. */
+        fun studyBreakEarlyExit(
+            remainingMinutes: Int,
+            scopeDescription: String = "Study break",
+        ): AllowanceRequestUiModel? =
+            if (remainingMinutes !in 1..180 || scopeDescription.isBlank()) null else AllowanceRequestUiModel(
+                sourceAction = PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT,
+                scopeDescription = scopeDescription,
+                fixedMinutes = remainingMinutes,
+            )
+    }
+}
 
 @Composable
 fun AllowanceRequestDialog(
@@ -87,24 +115,33 @@ fun AllowanceRequestDialog(
         AllowanceFundingSource.SHARED_POOL -> poolValid && selectedMinutes in 1..180
         AllowanceFundingSource.EXTRA_GRANT -> grantValid && (fixedMinutes == null || fixedMinutes <= grantCap)
     }
-    val anyFundingAvailable = poolMinutes > 0 || grantAvailable
+    val anyFundingAvailable = if (fixedMinutes != null) {
+        poolValid || (grantAvailable && fixedMinutes in 1..grantCap)
+    } else {
+        poolMinutes > 0 || grantAvailable
+    }
+    val isBypass = request.sourceAction == PauseAllowanceRepository.SOURCE_FOCUS_PROFILE ||
+        request.sourceAction == PauseAllowanceRepository.SOURCE_REELS_SHORTS
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (fixedMinutes != null) stringResource(R.string.allowance_break_exit_title)
-                else stringResource(R.string.allowance_request_title),
+                text = when {
+                    fixedMinutes != null -> stringResource(R.string.allowance_break_exit_title)
+                    isBypass -> stringResource(R.string.allowance_bypass_title)
+                    else -> stringResource(R.string.allowance_request_title)
+                },
                 color = colors.primaryText,
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = if (fixedMinutes != null) {
-                        stringResource(R.string.allowance_break_remaining, fixedMinutes)
-                    } else {
-                        stringResource(R.string.allowance_request_scope, request.scopeDescription)
+                    text = when {
+                        fixedMinutes != null -> stringResource(R.string.allowance_break_remaining, fixedMinutes)
+                        isBypass -> stringResource(R.string.allowance_bypass_scope, request.scopeDescription)
+                        else -> stringResource(R.string.allowance_request_scope, request.scopeDescription)
                     },
                     style = typography.sm,
                     color = colors.secondaryText,
@@ -224,7 +261,7 @@ fun AllowanceRequestDialog(
                                 useCustom = false
                                 selectedMinutes = if (fixedMinutes != null) fixedMinutes else 10
                             },
-                            enabled = grantAvailable && (fixedMinutes == null || fixedMinutes <= grantCap),
+                            enabled = grantAvailable && (fixedMinutes == null || fixedMinutes in 1..grantCap),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (funding == AllowanceFundingSource.EXTRA_GRANT) colors.primarySage else colors.surface,
                                 contentColor = if (funding == AllowanceFundingSource.EXTRA_GRANT) colors.background else colors.primaryText,
@@ -238,7 +275,11 @@ fun AllowanceRequestDialog(
 
                 if (!anyFundingAvailable) {
                     Text(
-                        text = stringResource(R.string.allowance_request_exhausted, resetLabel),
+                        text = if (fixedMinutes != null) {
+                            stringResource(R.string.allowance_break_exit_exhausted, resetLabel)
+                        } else {
+                            stringResource(R.string.allowance_request_exhausted, resetLabel)
+                        },
                         style = typography.xs,
                         color = colors.error,
                     )
@@ -250,7 +291,13 @@ fun AllowanceRequestDialog(
                 onClick = { onContinue(selectedMinutes, funding) },
                 enabled = validPayment,
             ) {
-                Text(stringResource(R.string.setup_continue), color = if (validPayment) colors.forestText else colors.disabled)
+                val confirmLabel = when {
+                    fixedMinutes != null && funding == AllowanceFundingSource.EXTRA_GRANT ->
+                        stringResource(R.string.allowance_use_grant)
+                    fixedMinutes != null -> stringResource(R.string.allowance_break_use_pool, fixedMinutes)
+                    else -> stringResource(R.string.setup_continue)
+                }
+                Text(confirmLabel, color = if (validPayment) colors.forestText else colors.disabled)
             }
         },
         dismissButton = {

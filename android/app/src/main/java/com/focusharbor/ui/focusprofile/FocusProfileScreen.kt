@@ -100,6 +100,11 @@ fun FocusProfileRouteScreen(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
     onShowToast: (String) -> Unit,
+    protectionEnabled: Boolean = true,
+    protectionTemporarilyPaused: Boolean = false,
+    accessibilityOperational: Boolean = true,
+    activeTemporaryBypassProfileIds: Set<String> = emptySet(),
+    onRequestTemporaryBypass: (profileId: String, profileName: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -386,6 +391,12 @@ fun FocusProfileRouteScreen(
                             onShowToast(if (nextEnabled) toastOn else toastOff)
                         }
                     },
+                    canRequestTemporaryBypass = protectionEnabled && !protectionTemporarilyPaused &&
+                        accessibilityOperational && card.badgeKind == ProfileBadgeKind.NOW,
+                    temporaryBypassActive = card.id in activeTemporaryBypassProfileIds,
+                    onRequestTemporaryBypass = {
+                        onRequestTemporaryBypass(card.id, card.name)
+                    },
                 )
             }
         }
@@ -442,6 +453,9 @@ private fun FocusProfileCard(
     card: FocusProfileCardUi,
     onTapCard: () -> Unit,
     onToggleSwitch: () -> Unit,
+    canRequestTemporaryBypass: Boolean,
+    temporaryBypassActive: Boolean,
+    onRequestTemporaryBypass: () -> Unit,
 ) {
     val colors = FocusHarborTheme.colors
     val metrics = FocusHarborTheme.metrics
@@ -571,6 +585,24 @@ private fun FocusProfileCard(
                         )
                     }
                     ProfileBadgeKind.NONE -> Unit
+                }
+                if (canRequestTemporaryBypass) {
+                    TextButton(
+                        onClick = onRequestTemporaryBypass,
+                        enabled = !temporaryBypassActive,
+                        modifier = Modifier.testTag("fp_bypass_${card.id}"),
+                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (temporaryBypassActive) R.string.allowance_bypass_active
+                                else R.string.allowance_bypass_button,
+                            ),
+                            style = typography.xs.copy(fontWeight = FontWeight.Bold),
+                            color = if (temporaryBypassActive) colors.secondaryText else colors.forestText,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }

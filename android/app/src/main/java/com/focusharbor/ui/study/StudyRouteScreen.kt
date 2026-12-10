@@ -327,7 +327,7 @@ private fun ActiveStudyCard(
 
             Text(
                 text = formatCountdown(sessionState.remainingSeconds),
-                style = typography.heroNumber.copy(fontSize = 42.sp, fontWeight = FontWeight.Bold),
+                style = typography.pomoBig.copy(fontSize = 42.sp, fontWeight = FontWeight.Bold),
                 color = colors.forestText,
             )
 

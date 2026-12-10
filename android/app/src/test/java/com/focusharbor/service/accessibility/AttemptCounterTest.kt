@@ -221,6 +221,53 @@ class AttemptCounterTest {
     }
 
     @Test
+    fun temporaryBypassCannotSkipOrShortenAnAlreadyRunningHardLock() = runTest {
+        var wallNow = 100_000L
+        var elapsedNow = 10_000L
+        val dao = InMemoryBlockedAttemptLogDao()
+        val counter = AttemptCounter(
+            blockedAttemptLogDao = dao,
+            clockMillis = { wallNow },
+            elapsedRealtimeMillis = { elapsedNow },
+        )
+
+        val locked = counter.onSurfaceDetected(
+            packageName = AccessibilitySurfaceDetector.PACKAGE_INSTAGRAM,
+            surface = DetectedSurface.INSTAGRAM_REELS,
+            blockEnabled = true,
+            reason = "ig_clips_view_or_class",
+            safetyModeActive = true,
+        )
+        assertTrue(locked is AttemptDecision.HardLockRequest)
+        assertEquals(10, counter.hardLockRemainingSeconds())
+
+        wallNow += 5_000L
+        elapsedNow = 15_500L
+        val duringLock = counter.onSurfaceDetected(
+            packageName = AccessibilitySurfaceDetector.PACKAGE_INSTAGRAM,
+            surface = DetectedSurface.INSTAGRAM_REELS,
+            blockEnabled = true,
+            reason = "ig_clips_view_or_class",
+            bypassActive = true,
+        )
+        assertEquals(AttemptDecision.HardLockInProgress(5, 20_000L), duringLock)
+        assertEquals(5, counter.hardLockRemainingSeconds())
+        assertEquals(1, dao.inserted.size)
+
+        elapsedNow = 20_000L
+        assertEquals(0, counter.hardLockRemainingSeconds())
+        val afterLock = counter.onSurfaceDetected(
+            packageName = AccessibilitySurfaceDetector.PACKAGE_INSTAGRAM,
+            surface = DetectedSurface.INSTAGRAM_REELS,
+            blockEnabled = true,
+            reason = "ig_clips_view_or_class",
+            bypassActive = true,
+        )
+        assertEquals(AttemptDecision.Ignored("bypass_active"), afterLock)
+        assertEquals(1, dao.inserted.size)
+    }
+
+    @Test
     fun safetyModeActiveLocksImmediatelyOnFirstAttemptAndNamesSafetyMode() = runTest {
         var now = 50_000L
         val dao = InMemoryBlockedAttemptLogDao()

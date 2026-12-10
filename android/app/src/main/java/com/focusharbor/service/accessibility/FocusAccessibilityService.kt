@@ -70,6 +70,12 @@ class FocusAccessibilityService : AccessibilityService() {
     private var latestTemporaryUnlockPackages: Set<String> = emptySet()
 
     @Volatile
+    private var latestFocusProfileBypassIds: Set<String> = emptySet()
+
+    @Volatile
+    private var isReelsShortsBypassActive: Boolean = false
+
+    @Volatile
     private var isProtectionTemporarilyPaused: Boolean = false
 
     @Volatile
@@ -108,15 +114,28 @@ class FocusAccessibilityService : AccessibilityService() {
         allowanceCollectorJob = scope.launch {
             runCatching { app.pauseAllowanceRepository.reconcileNow() }
             var previousUnlockPackages = latestTemporaryUnlockPackages
+            var previousProfileBypassIds = latestFocusProfileBypassIds
+            var previousReelsBypass = isReelsShortsBypassActive
             var previousProtectionPause = isProtectionTemporarilyPaused
             app.pauseAllowanceRepository.snapshotFlow.collect { snapshot ->
                 val nextUnlockPackages = snapshot?.activeAppUnlockPackages.orEmpty()
+                val nextProfileBypassIds = snapshot?.activeFocusProfileBypassIds.orEmpty()
+                val nextReelsBypass = snapshot?.reelsShortsBypassActive == true
                 val nextProtectionPause = snapshot?.protectionPauseActive == true
                 latestTemporaryUnlockPackages = nextUnlockPackages
+                latestFocusProfileBypassIds = nextProfileBypassIds
+                isReelsShortsBypassActive = nextReelsBypass
+                if (previousReelsBypass != nextReelsBypass) {
+                    // Re-evaluate a still-visible surface after a temporary bypass starts or expires.
+                    lastLoggedKey = null
+                }
                 isProtectionTemporarilyPaused = nextProtectionPause
-                if ((previousUnlockPackages != nextUnlockPackages || previousProtectionPause != nextProtectionPause) &&
-                    !nextProtectionPause
-                ) {
+                val allowancePolicyChanged =
+                    previousUnlockPackages != nextUnlockPackages ||
+                        previousProfileBypassIds != nextProfileBypassIds ||
+                        previousReelsBypass != nextReelsBypass ||
+                        previousProtectionPause != nextProtectionPause
+                if (allowancePolicyChanged && !nextProtectionPause) {
                     val prefs = latestPreferences
                     val target = lastForegroundPackage
                     if (prefs?.protectionEnabled == true && !target.isNullOrBlank()) {
@@ -131,6 +150,8 @@ class FocusAccessibilityService : AccessibilityService() {
                     }
                 }
                 previousUnlockPackages = nextUnlockPackages
+                previousProfileBypassIds = nextProfileBypassIds
+                previousReelsBypass = nextReelsBypass
                 previousProtectionPause = nextProtectionPause
             }
         }
@@ -287,7 +308,7 @@ class FocusAccessibilityService : AccessibilityService() {
                                 blockEnabled = true,
                                 reason = detected.reason,
                                 protectionEnabled = prefs.protectionEnabled,
-                                bypassActive = false,
+                                bypassActive = isReelsShortsBypassActive,
                                 safetyModeActive = safetyActive,
                             )
                             Log.d(TAG, AttemptCounter.formatLogLine(decision))
@@ -310,6 +331,7 @@ class FocusAccessibilityService : AccessibilityService() {
         val active = ActiveProfilePolicy.activeSchedules(
             schedules = latestSchedules,
             dateTime = now,
+            bypassedProfileIds = latestFocusProfileBypassIds,
         )
         val union = ActiveProfilePolicy.blockedPackageUnion(
             activeSchedules = active,
@@ -570,6 +592,8 @@ class FocusAccessibilityService : AccessibilityService() {
         latestSchedules = emptyList()
         latestWhitelistedPackages = emptySet()
         latestTemporaryUnlockPackages = emptySet()
+        latestFocusProfileBypassIds = emptySet()
+        isReelsShortsBypassActive = false
         isProtectionTemporarilyPaused = false
         _activeProfilePackages.value = emptySet()
         browserPackages = emptySet()

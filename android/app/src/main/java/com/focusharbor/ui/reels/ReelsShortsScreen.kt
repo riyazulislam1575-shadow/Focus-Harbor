@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -90,6 +92,10 @@ fun ReelsShortsRouteScreen(
     onBack: () -> Unit,
     onOpenProtectionSetupAccessibility: () -> Unit,
     onToggleOptionalSurface: (ReelsSurfaceRowKey, Boolean) -> Unit,
+    protectionEnabled: Boolean = true,
+    protectionTemporarilyPaused: Boolean = false,
+    temporaryBypassActive: Boolean = false,
+    onRequestTemporaryBypass: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -206,6 +212,31 @@ fun ReelsShortsRouteScreen(
             }
 
             ReelsThreeStrikeInfoBanner()
+
+            if (protectionEnabled && !protectionTemporarilyPaused && isOperational && groups.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onRequestTemporaryBypass,
+                    enabled = !temporaryBypassActive,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("reels_temporary_bypass"),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (temporaryBypassActive) R.string.allowance_bypass_active
+                            else R.string.allowance_bypass_button,
+                        ),
+                        style = typography.sm.copy(fontWeight = FontWeight.Bold),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.reels_bypass_hard_lock_note),
+                    style = typography.xs.copy(lineHeight = 15.5.sp),
+                    color = colors.secondaryText,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
 
             if (packagesLoaded && groups.isEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))

@@ -60,6 +60,8 @@ data class AllowanceStartCommand(
     val durationMinutes: Int,
     val fundingSource: AllowanceFundingSource,
     val targetPackageName: String? = null,
+    /** A non-package target, currently the Focus Profile id. Stored in the v3 targetPackageName column. */
+    val targetId: String? = null,
 )
 
 sealed interface AllowanceStartResult {
@@ -102,6 +104,14 @@ data class PauseAllowanceSnapshot(
             .filter { it.sourceAction == PauseAllowanceRepository.SOURCE_APP_BLOCKER }
             .mapNotNull { it.targetPackageName }
             .toSet()
+    val activeFocusProfileBypassIds: Set<String>
+        get() = activePauses
+            .asSequence()
+            .filter { it.sourceAction == PauseAllowanceRepository.SOURCE_FOCUS_PROFILE }
+            .mapNotNull { it.targetPackageName }
+            .toSet()
+    val reelsShortsBypassActive: Boolean
+        get() = activePauses.any { it.sourceAction == PauseAllowanceRepository.SOURCE_REELS_SHORTS }
 }
 
 /**
@@ -247,7 +257,8 @@ class PauseAllowanceRepository(
                     startedElapsedRealtimeMs = now.elapsedRealtimeMs,
                     startedBootCount = now.bootCount,
                     allowancePeriodStartAt = state.lastResetAt,
-                    targetPackageName = command.targetPackageName,
+                    // Schema v3 has one target key column. For Focus Profiles it stores the profile id.
+                    targetPackageName = command.targetId ?: command.targetPackageName,
                 ),
             )
             active = database.pauseLogDao().getActive()
@@ -746,8 +757,22 @@ class PauseAllowanceRepository(
             return AllowanceStartResult.InvalidRequest
         }
         if (command.sourceAction !in ALLOWED_SOURCE_ACTIONS) return AllowanceStartResult.InvalidRequest
-        if (command.sourceAction == SOURCE_APP_BLOCKER && command.targetPackageName.isNullOrBlank()) {
-            return AllowanceStartResult.InvalidRequest
+        when (command.sourceAction) {
+            SOURCE_APP_BLOCKER -> {
+                if (command.targetPackageName.isNullOrBlank() || !command.targetId.isNullOrBlank()) {
+                    return AllowanceStartResult.InvalidRequest
+                }
+            }
+            SOURCE_FOCUS_PROFILE -> {
+                if (command.targetId.isNullOrBlank() || !command.targetPackageName.isNullOrBlank()) {
+                    return AllowanceStartResult.InvalidRequest
+                }
+            }
+            else -> {
+                if (!command.targetPackageName.isNullOrBlank() || !command.targetId.isNullOrBlank()) {
+                    return AllowanceStartResult.InvalidRequest
+                }
+            }
         }
         if (command.fundingSource == AllowanceFundingSource.EXTRA_GRANT && command.durationMinutes > GRANT_MINUTES) {
             return AllowanceStartResult.InvalidRequest
@@ -755,8 +780,11 @@ class PauseAllowanceRepository(
         return null
     }
 
-    private fun sameTarget(entry: PauseLogEntity, command: AllowanceStartCommand): Boolean =
-        command.sourceAction != SOURCE_APP_BLOCKER || entry.targetPackageName == command.targetPackageName
+    private fun sameTarget(entry: PauseLogEntity, command: AllowanceStartCommand): Boolean = when (command.sourceAction) {
+        SOURCE_APP_BLOCKER -> entry.targetPackageName == command.targetPackageName
+        SOURCE_FOCUS_PROFILE -> entry.targetPackageName == command.targetId
+        else -> true
+    }
 
     private fun isOnCurrentBoot(entry: PauseLogEntity, currentBootCount: Int): Boolean =
         entry.startedBootCount == currentBootCount && entry.startedElapsedRealtimeMs > 0L
