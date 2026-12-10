@@ -1,10 +1,10 @@
 package com.focusharbor.data.db
 
-import androidx.room.Database
 import androidx.sqlite.db.SupportSQLiteDatabase
 import java.io.File
 import java.lang.reflect.Proxy
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -18,16 +18,16 @@ class DatabaseMigrationTest {
 
     @Test
     fun databaseVersionIsTwoAndRegistersMigration1To2() {
-        val dbAnnotation = FocusHarborDatabase::class.java.getAnnotation(Database::class.java)
-        requireNotNull(dbAnnotation) { "Missing @Database annotation on FocusHarborDatabase" }
-        assertEquals(2, dbAnnotation.version)
-        assertTrue(dbAnnotation.exportSchema)
+        val database = readExportedSchemaDatabase()
+        assertEquals(2, database.getValue("version").jsonPrimitive.int)
 
         val migrations = FocusHarborDatabase.MIGRATIONS
         assertTrue(
             "Expected MIGRATION_1_2 (1 -> 2) in FocusHarborDatabase.MIGRATIONS",
             migrations.any { it.startVersion == 1 && it.endVersion == 2 },
         )
+        assertEquals(1, FocusHarborDatabase.MIGRATION_1_2.startVersion)
+        assertEquals(2, FocusHarborDatabase.MIGRATION_1_2.endVersion)
     }
 
     @Test
@@ -62,16 +62,11 @@ class DatabaseMigrationTest {
 
     @Test
     fun exportedSchemaV2JsonExistsAndIncludesPinUnlockFirstMethod() {
-        val schemaFile = resolveModuleFile("schemas/com.focusharbor.data.db.FocusHarborDatabase/2.json")
-        assertTrue("Expected Room v2 schema export at ${schemaFile.path}", schemaFile.isFile)
-
-        val root = Json.parseToJsonElement(schemaFile.readText(Charsets.UTF_8)).jsonObject
-        val database = root.getValue("database").jsonObject
+        val database = readExportedSchemaDatabase()
         assertEquals(2, database.getValue("version").jsonPrimitive.int)
 
         val entities = database.getValue("entities").jsonArray
-        val dbAnnotation = FocusHarborDatabase::class.java.getAnnotation(Database::class.java)!!
-        assertEquals(dbAnnotation.entities.size, entities.size)
+        assertEquals(EXPECTED_ENTITY_COUNT, entities.size)
 
         val appPrefs = entities
             .map { it.jsonObject }
@@ -84,6 +79,13 @@ class DatabaseMigrationTest {
         requireNotNull(pinFirstField) { "Missing pinUnlockFirstMethod column in Room v2 schema export" }
         assertEquals("TEXT", pinFirstField.getValue("affinity").jsonPrimitive.content)
         assertTrue(pinFirstField.getValue("notNull").jsonPrimitive.boolean)
+    }
+
+    private fun readExportedSchemaDatabase(): JsonObject {
+        val schemaFile = resolveModuleFile(SCHEMA_V2_RELATIVE_PATH)
+        assertTrue("Expected Room v2 schema export at ${schemaFile.path}", schemaFile.isFile)
+        val root = Json.parseToJsonElement(schemaFile.readText(Charsets.UTF_8)).jsonObject
+        return root.getValue("database").jsonObject
     }
 
     private fun resolveModuleFile(relativePath: String): File {
@@ -99,5 +101,10 @@ class DatabaseMigrationTest {
         Double::class.javaPrimitiveType -> 0.0
         Float::class.javaPrimitiveType -> 0f
         else -> null
+    }
+
+    private companion object {
+        const val EXPECTED_ENTITY_COUNT = 21
+        const val SCHEMA_V2_RELATIVE_PATH = "schemas/com.focusharbor.data.db.FocusHarborDatabase/2.json"
     }
 }
