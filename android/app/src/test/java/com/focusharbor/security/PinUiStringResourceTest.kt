@@ -11,6 +11,7 @@ class PinUiStringResourceTest {
         val filesToCheck = listOf(
             "src/main/java/com/focusharbor/ui/security/PinModal.kt",
             "src/main/java/com/focusharbor/ui/security/SetNewPinScreen.kt",
+            "src/main/java/com/focusharbor/ui/settings/SettingsScreen.kt",
         )
 
         for (relativePath in filesToCheck) {

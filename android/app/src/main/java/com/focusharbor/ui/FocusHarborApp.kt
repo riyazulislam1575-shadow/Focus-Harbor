@@ -60,6 +60,7 @@ import com.focusharbor.platform.AccessibilityGateState
 import com.focusharbor.platform.DailyUsageBreakdown
 import com.focusharbor.platform.HomeUsageSummary
 import com.focusharbor.platform.ProtectionEnvironmentStatus
+import com.focusharbor.security.PinLockoutPolicy
 import com.focusharbor.security.ProtectionGateDecision
 import com.focusharbor.security.ProtectionToggleGate
 import com.focusharbor.ui.security.PinModal
@@ -84,6 +85,8 @@ import com.focusharbor.ui.navigation.FocusHarborTab
 import com.focusharbor.ui.reels.ReelsShortsRouteScreen
 import com.focusharbor.ui.reels.ReelsShortsUiBuilder
 import com.focusharbor.ui.reports.ReportsRouteScreen
+import com.focusharbor.ui.settings.CommitmentSecurityRouteScreen
+import com.focusharbor.ui.settings.SettingsRouteScreen
 import com.focusharbor.ui.setup.SetupFlowRules
 import com.focusharbor.ui.setup.SetupScreen
 import com.focusharbor.ui.setup.SetupViewModel
@@ -94,11 +97,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private enum class ActivePinVerifyPurpose {
+    TURN_PROTECTION_OFF,
+    CHANGE_SELF_LOCK_PIN,
+}
+
+private enum class ActivePinSetupPurpose {
+    PROTECTION_OFF_FIRST_SETUP,
+    SETTINGS_SET_NEW_PIN,
+    SETTINGS_CHANGE_PIN,
+}
+
 /**
  * Root Compose shell (`06_Plan.md` Task 1.5–1.7):
  * - Always launches Home-first (`FocusHarborTab.HOME.route`), even on a fresh install (1 Dec 2026 human decision).
  * - Checks Private DNS / Display-over / Accessibility on every resume and collects live tamper events.
- * - Renders the 5-tab frosted bottom bar and the compact prototype capsule `.toast` pill (`app.css` L352).
+ * - Renders the 5-tab frosted bottom bar (hidden during immersive routes, full-screen overlays,
+ *   first-time/Settings Set New PIN, and Recovery flows) and the compact prototype capsule `.toast` pill.
  */
 @Composable
 fun FocusHarborApp(
@@ -106,15 +121,26 @@ fun FocusHarborApp(
     preferencesRepository: AppPreferencesRepository,
     protectionMonitor: ProtectionMonitor,
     isFullScreenOverlayActive: Boolean = false,
+    onVerifyPinOverride: (suspend (String) -> Boolean)? = null,
+    onBiometricSuccessOverride: (suspend () -> Unit)? = null,
+    onSavePinOverride: (suspend (String) -> Result<Unit>)? = null,
+    testPinModalBiometricAvailabilityOverride: Boolean? = null,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: FocusHarborTab.HOME.route
     val selectedTab = FocusHarborRoutes.tabForRoute(currentRoute)
+
+    var activePinVerifyPurpose by rememberSaveable { mutableStateOf<ActivePinVerifyPurpose?>(null) }
+    var activePinSetupPurpose by rememberSaveable { mutableStateOf<ActivePinSetupPurpose?>(null) }
+    var showPinRecoveryOverlay by rememberSaveable { mutableStateOf(false) }
+    var reopenProtectionPinAfterSetup by rememberSaveable { mutableStateOf(false) }
+
+    val isPinFullScreenActive = activePinSetupPurpose != null || showPinRecoveryOverlay
     val showBottomBar = FocusHarborRoutes.shouldShowBottomBar(
         route = currentRoute,
-        isFullScreenOverlayActive = isFullScreenOverlayActive,
+        isFullScreenOverlayActive = isFullScreenOverlayActive || isPinFullScreenActive,
     )
 
     val environment by protectionMonitor.environmentFlow.collectAsStateWithLifecycle()
@@ -125,9 +151,6 @@ fun FocusHarborApp(
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var toastToken by remember { mutableStateOf(0) }
     var showUsageRationaleDialog by remember { mutableStateOf(false) }
-    var showProtectionPinModal by rememberSaveable { mutableStateOf(false) }
-    var showProtectionPinSetup by rememberSaveable { mutableStateOf(false) }
-    var showProtectionRecovery by rememberSaveable { mutableStateOf(false) }
     var usageRefreshTick by remember { mutableStateOf(0) }
     val restrictedHintVisitedStepsFlow = remember { MutableStateFlow<Set<Int>>(emptySet()) }
     var heroUsageSummary by remember {
@@ -233,10 +256,11 @@ fun FocusHarborApp(
                 val hasPin = !preferences.pinHash.isNullOrBlank()
                 when (ProtectionToggleGate.decide(targetOff = true, hasPinSet = hasPin)) {
                     ProtectionGateDecision.NeedsPin -> {
-                        showProtectionPinModal = true
+                        activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
                     }
                     ProtectionGateDecision.NeedsPinSetup -> {
-                        showProtectionPinSetup = true
+                        reopenProtectionPinAfterSetup = true
+                        activePinSetupPurpose = ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP
                     }
                     ProtectionGateDecision.Proceed -> {
                         preferencesRepository.updateProtectionState(
@@ -455,72 +479,6 @@ fun FocusHarborApp(
                         },
                         contentPadding = contentInsets,
                     )
-
-                    if (showProtectionPinModal) {
-                        val app = context.applicationContext as FocusHarborApplication
-                        PinModal(
-                            title = stringResource(R.string.protection_gate_prompt),
-                            retryCount = preferences.pinRetryCount,
-                            lockoutUntilMs = preferences.pinLockoutUntil,
-                            fingerprintEnabled = preferences.fingerprintUnlockEnabled,
-                            onDismiss = {
-                                showProtectionPinModal = false
-                            },
-                            onPinSuccess = {
-                                showProtectionPinModal = false
-                                coroutineScope.launch {
-                                    preferencesRepository.updateProtectionState(
-                                        enabled = false,
-                                        tamperFlag = null,
-                                    )
-                                }
-                            },
-                            onVerifyPin = { pin ->
-                                app.pinVerifier.verifyOrThrow(pin)
-                            },
-                            onBiometricSuccess = {
-                                app.pinVerifier.recordBiometricSuccessOrThrow()
-                            },
-                            onRecoveryRequested = {
-                                showProtectionPinModal = false
-                                showProtectionRecovery = true
-                            },
-                        )
-                    }
-
-                    if (showProtectionPinSetup) {
-                        val app = context.applicationContext as FocusHarborApplication
-                        SetNewPinScreen(
-                            subtitle = stringResource(R.string.protection_gate_title),
-                            onPinSaved = {
-                                showProtectionPinSetup = false
-                                showProtectionPinModal = true
-                            },
-                            onSavePin = { pin ->
-                                app.pinManager.setPin(pin)
-                            },
-                            onCancel = {
-                                showProtectionPinSetup = false
-                            },
-                        )
-                    }
-
-                    if (showProtectionRecovery) {
-                        val app = context.applicationContext as FocusHarborApplication
-                        RecoveryOrSetPinFlow(
-                            needsRecovery = true,
-                            onPinSaved = {
-                                showProtectionRecovery = false
-                                showProtectionPinModal = true
-                            },
-                            onSavePin = { pin ->
-                                app.pinManager.setPin(pin)
-                            },
-                            onCancelRecovery = {
-                                showProtectionRecovery = false
-                            },
-                        )
-                    }
                 }
                 composable(FocusHarborTab.FOCUS.route) {
                     FocusTabDestinationHost(
@@ -552,11 +510,181 @@ fun FocusHarborApp(
                     )
                 }
                 composable(FocusHarborTab.SETTINGS.route) {
-                    StandardTabDestinationHost(
-                        title = stringResource(R.string.screen_settings),
+                    val comingSoonFmt = stringResource(R.string.settings_coming_soon)
+                    SettingsRouteScreen(
+                        preferences = preferences,
+                        environment = environment,
                         contentPadding = contentInsets,
+                        onOpenProtectionOverview = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_HEALTH) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenCommitmentSecurity = {
+                            navController.navigate(FocusHarborRoutes.ROUTE_COMMITMENT_SECURITY) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onToggleSplashAnimation = { enabled ->
+                            coroutineScope.launch {
+                                preferencesRepository.setSplashAnimationEnabled(enabled)
+                            }
+                        },
+                        onShowComingSoon = { featureName ->
+                            showCapsuleToast(comingSoonFmt.format(featureName))
+                        },
                     )
                 }
+                composable(FocusHarborRoutes.ROUTE_COMMITMENT_SECURITY) {
+                    val noPinToast = stringResource(R.string.cs_forgot_pin_need_pin_toast)
+                    val lockedCountdownFmt = stringResource(R.string.pin_modal_locked_countdown)
+                    CommitmentSecurityRouteScreen(
+                        preferences = preferences,
+                        contentPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onSetOrChangePin = {
+                            if (!preferences.pinHash.isNullOrBlank()) {
+                                activePinVerifyPurpose = ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN
+                            } else {
+                                reopenProtectionPinAfterSetup = false
+                                activePinSetupPurpose = ActivePinSetupPurpose.SETTINGS_SET_NEW_PIN
+                            }
+                        },
+                        onToggleBiometricUnlock = { enabled ->
+                            coroutineScope.launch {
+                                preferencesRepository.setFingerprintUnlockEnabled(enabled)
+                            }
+                        },
+                        onSelectUnlockFirstMethod = { method ->
+                            coroutineScope.launch {
+                                preferencesRepository.setPinUnlockFirstMethod(method)
+                            }
+                        },
+                        onForgotPin = {
+                            val now = System.currentTimeMillis()
+                            if (preferences.pinHash.isNullOrBlank()) {
+                                showCapsuleToast(noPinToast)
+                            } else if (PinLockoutPolicy.isLockedOut(preferences.pinLockoutUntil, now)) {
+                                val sec = PinLockoutPolicy.remainingLockoutSeconds(preferences.pinLockoutUntil, now)
+                                showCapsuleToast(lockedCountdownFmt.format(sec))
+                            } else {
+                                reopenProtectionPinAfterSetup = false
+                                showPinRecoveryOverlay = true
+                            }
+                        },
+                    )
+                }
+            }
+
+            if (activePinVerifyPurpose != null) {
+                val app = context.applicationContext as? FocusHarborApplication
+                val purpose = activePinVerifyPurpose!!
+                val modalTitle = when (purpose) {
+                    ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
+                        stringResource(R.string.protection_gate_prompt)
+                    ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
+                        stringResource(R.string.cs_self_lock_pin_title)
+                }
+                val modalSubtitle = when (purpose) {
+                    ActivePinVerifyPurpose.TURN_PROTECTION_OFF -> ""
+                    ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
+                        stringResource(R.string.cs_pin_change_prompt)
+                }
+                PinModal(
+                    title = modalTitle,
+                    subtitle = modalSubtitle,
+                    retryCount = preferences.pinRetryCount,
+                    lockoutUntilMs = preferences.pinLockoutUntil,
+                    fingerprintEnabled = preferences.fingerprintUnlockEnabled,
+                    unlockFirstMethod = preferences.pinUnlockFirstMethod,
+                    testBiometricAvailabilityOverride = testPinModalBiometricAvailabilityOverride,
+                    onDismiss = {
+                        activePinVerifyPurpose = null
+                    },
+                    onPinSuccess = {
+                        activePinVerifyPurpose = null
+                        when (purpose) {
+                            ActivePinVerifyPurpose.TURN_PROTECTION_OFF -> {
+                                coroutineScope.launch {
+                                    preferencesRepository.updateProtectionState(
+                                        enabled = false,
+                                        tamperFlag = null,
+                                    )
+                                }
+                            }
+                            ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN -> {
+                                reopenProtectionPinAfterSetup = false
+                                activePinSetupPurpose = ActivePinSetupPurpose.SETTINGS_CHANGE_PIN
+                            }
+                        }
+                    },
+                    onVerifyPin = { pin ->
+                        onVerifyPinOverride?.invoke(pin)
+                            ?: requireNotNull(app).pinVerifier.verifyOrThrow(pin)
+                    },
+                    onBiometricSuccess = {
+                        onBiometricSuccessOverride?.invoke()
+                            ?: requireNotNull(app).pinVerifier.recordBiometricSuccessOrThrow()
+                    },
+                    onRecoveryRequested = {
+                        activePinVerifyPurpose = null
+                        reopenProtectionPinAfterSetup =
+                            purpose == ActivePinVerifyPurpose.TURN_PROTECTION_OFF
+                        showPinRecoveryOverlay = true
+                    },
+                )
+            }
+
+            if (activePinSetupPurpose != null) {
+                val app = context.applicationContext as? FocusHarborApplication
+                val setupPurpose = activePinSetupPurpose!!
+                val setupSubtitle = when (setupPurpose) {
+                    ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP ->
+                        stringResource(R.string.protection_gate_title)
+                    ActivePinSetupPurpose.SETTINGS_SET_NEW_PIN,
+                    ActivePinSetupPurpose.SETTINGS_CHANGE_PIN ->
+                        stringResource(R.string.set_pin_subtitle)
+                }
+                SetNewPinScreen(
+                    subtitle = setupSubtitle,
+                    onPinSaved = {
+                        activePinSetupPurpose = null
+                        if (reopenProtectionPinAfterSetup) {
+                            reopenProtectionPinAfterSetup = false
+                            activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
+                        }
+                    },
+                    onSavePin = { pin ->
+                        onSavePinOverride?.invoke(pin)
+                            ?: requireNotNull(app).pinManager.setPin(pin)
+                    },
+                    onCancel = {
+                        activePinSetupPurpose = null
+                        reopenProtectionPinAfterSetup = false
+                    },
+                )
+            }
+
+            if (showPinRecoveryOverlay) {
+                val app = context.applicationContext as? FocusHarborApplication
+                RecoveryOrSetPinFlow(
+                    needsRecovery = true,
+                    onPinSaved = {
+                        showPinRecoveryOverlay = false
+                        if (reopenProtectionPinAfterSetup) {
+                            reopenProtectionPinAfterSetup = false
+                            activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
+                        }
+                    },
+                    onSavePin = { pin ->
+                        onSavePinOverride?.invoke(pin)
+                            ?: requireNotNull(app).pinManager.setPin(pin)
+                    },
+                    onCancelRecovery = {
+                        showPinRecoveryOverlay = false
+                        reopenProtectionPinAfterSetup = false
+                    },
+                )
             }
 
             if (showBottomBar) {

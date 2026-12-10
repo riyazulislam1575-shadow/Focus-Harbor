@@ -23,6 +23,7 @@ data class AppPreferencesEntity(
     // Self-Lock PIN
     val pinHash: String? = null,
     val fingerprintUnlockEnabled: Boolean = true,
+    val pinUnlockFirstMethod: String = "pin",
     val pinRetryCount: Int = 0,
     val pinLockoutUntil: Long? = null,
 

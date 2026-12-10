@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.focusharbor.data.db.dao.AppPreferencesDao
 import com.focusharbor.data.db.dao.BlockedAttemptLogDao
 import com.focusharbor.data.db.dao.BlockedWebsiteDao
@@ -58,7 +59,7 @@ import com.focusharbor.data.db.entity.WorryTimeScheduleEntity
         WorryTimeScheduleEntity::class,
         ReportAggregateDailyEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class FocusHarborDatabase : RoomDatabase() {
@@ -74,7 +75,15 @@ abstract class FocusHarborDatabase : RoomDatabase() {
 
         // All schema changes must add explicit Migration objects here.
         // Never use fallbackToDestructiveMigration() (05_Schema.md §4, CLAUDE.md rule 7).
-        val MIGRATIONS: Array<Migration> = emptyArray()
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE app_preferences ADD COLUMN pinUnlockFirstMethod TEXT NOT NULL DEFAULT 'pin'",
+                )
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
 
         @Volatile
         private var instance: FocusHarborDatabase? = null

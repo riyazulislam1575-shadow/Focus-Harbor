@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -80,6 +81,7 @@ object FocusHarborRoutes {
     const val ROUTE_REELS = "reels"
     const val ROUTE_APP_BLOCKER = "appblocker"
     const val ROUTE_FOCUS_PROFILE = "focusprofile"
+    const val ROUTE_COMMITMENT_SECURITY = "commitment"
     const val ROUTE_CLOCK = "clock"
     const val ROUTE_STUDY_SESSION = "session"
     const val ROUTE_LOCK_SCREEN = "lockscreen"
@@ -102,6 +104,7 @@ object FocusHarborRoutes {
         ROUTE_REELS to FocusHarborTab.HOME,
         ROUTE_APP_BLOCKER to FocusHarborTab.HOME,
         ROUTE_FOCUS_PROFILE to FocusHarborTab.HOME,
+        ROUTE_COMMITMENT_SECURITY to FocusHarborTab.SETTINGS,
     )
 
     fun tabForRoute(route: String?): FocusHarborTab =
@@ -171,7 +174,8 @@ fun FocusHarborBottomBar(
             )
             .clip(barShape)
             .background(color = colors.glass, shape = barShape)
-            .border(width = metrics.bottomNavBorderWidth, color = colors.glassBorder, shape = barShape),
+            .border(width = metrics.bottomNavBorderWidth, color = colors.glassBorder, shape = barShape)
+            .testTag("bottom_nav_bar"),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {

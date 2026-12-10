@@ -9,13 +9,13 @@ You are the implementation engineer for Focus Harbor, a native Android app (Kotl
 
 ## Read first, in this order, before writing any code
 1. 00_START_HERE.md (the package map)
-2. docs/CLAUDE.md (your operating instructions — follow its 13 rules)
+2. docs/CLAUDE.md (your operating instructions — follow its 18 rules)
 3. docs/01_PRD.md → 02_AppFlow.md → 03_UI_Spec.md → 04_TRD.md → 05_Schema.md → 06_Plan.md → 07_BugFixes.md → 08_DecisionLog.md → 09_PrivacyPolicy.md → 10_Assets.md
 4. RECONCILIATION.md §4 — the open items; never guess one of them
 Then open prototype/index.html in a browser and keep it open as the reference for behaviour, copy and look. Its readable source is in prototype/parts/ (core.js DEFAULTS = the data defaults; views1-3.js = screens; audio.js = the 60 sounds and 13 presets; device.js = the simulated phone; icons.js = the glyph set; app.css = the metrics).
 
 ## Authority rules
-- Behaviour: prototype/index.html and docs/02_AppFlow.md. If they disagree, the prototype's behaviour wins (the human approved it) — note the disagreement and continue; do not change the behaviour.
+- Behaviour: prototype/index.html and docs/02_AppFlow.md, with explicit later human directives in `docs/08_DecisionLog.md` and current clean docs taking precedence within their stated scope (including D-125 / D-126 / D-127). Otherwise, if they disagree, the prototype's behaviour wins; note the disagreement and continue, do not change the behaviour.
 - Look and metrics: docs/03_UI_Spec.md + the prototype's app.css. Tokens (colours, type tiers, radii, spacing) come from 03 §2–§3.
 - Data: docs/05_Schema.md; where a default is not stated there, prototype/parts/core.js DEFAULTS is the answer.
 - Copy: strings/strings.json (every EN ↔ BN pair with its source file). Use the strings exactly; the Bengali copy is agent-written and flagged for human review — do not "improve" it, and do not invent new user-facing text; if a string is missing, stop and ask.
@@ -43,6 +43,7 @@ Then open prototype/index.html in a browser and keep it open as the reference fo
 - No em dash (—) or en dash (–) in any user-visible string, in either language (D-123). When a prototype string contains one, write the app string with a comma, colon, full stop or parentheses instead; `NoDashInStringsTest` guards the string resources.
 - Show installed apps with their real launcher icon from `PackageManager.getApplicationIcon` (one shared composable); letter avatars only as a fallback, no bundled brand logos (D-124).
 - The week runs Saturday to Friday (D-125): day squares and day runs in that order, weekly views start on Saturday.
+- System biometrics use Android's native `BiometricPrompt` only (D-126, D-127): Android may use any supported modality, including face. Do not implement custom face recognition/authentication or handle raw biometric data. Label the local preference "Biometric unlock" and the button "Use biometric" in both languages, never fingerprint-only; preserve the existing `fingerprintUnlockEnabled` Room column name. `pinUnlockFirstMethod` (Room v2 `MIGRATION_1_2`) defaults to `"pin"`, governs `PinModal` only, and falls back cleanly to the keypad on cancel/failure/unavailability. Recovery's typed `RECOVERY` fallback is allowed only when neither a usable device credential nor any supported system biometric is available. Hide the bottom nav bar during Set New PIN and Recovery (keep system bars visible), offset the custom PIN modal card ~24 dp downward within `WindowInsets.safeDrawing`, and apply `WindowInsets.safeDrawing` cleanly to Focus Profile and `EditProfileBottomSheet`. A simulated fingerprint in the prototype is not an Android modality requirement.
 - JVM unit tests for `ProtectionMonitor`: one scenario group per test with a fixed injected clock; `start()` launches work in `backgroundScope`, which `testScheduler.advanceUntilIdle()` does not run, so use `testScheduler.runCurrent()` before emitting on a process-wide flow. Never build several monitors in one test.
 - `android/app/debug.keystore` is intentional (debug signing + CI depend on it): never delete or regenerate it. If it is missing, `android/app/build.gradle.kts` recreates it from the committed `android/app/debug.keystore.b64`; keep both files in the repository.
 - CI: `.github/workflows/android-build.yml` (manual run) builds the debug APK, runs the unit tests and lists failed tests as run annotations; read them before asking for logs.

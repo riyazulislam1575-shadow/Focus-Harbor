@@ -37,6 +37,7 @@ class AppPreferencesDefaultsTest {
         assertNull(entity.dnsTamperFlag)
         assertNull(entity.pinHash)
         assertTrue(entity.fingerprintUnlockEnabled)
+        assertEquals("pin", entity.pinUnlockFirstMethod)
         assertEquals(0, entity.pinRetryCount)
         assertNull(entity.pinLockoutUntil)
         assertFalse(entity.uninstallProtectionEnabled)
@@ -142,6 +143,13 @@ class AppPreferencesDefaultsTest {
         val afterDeviceReboot = repo.getSnapshot()
         assertEquals(0, afterDeviceReboot.pinRetryCount)
         assertNull(afterDeviceReboot.pinLockoutUntil)
+
+        // First unlock method defaults to 'pin' and normalises invalid values safely
+        assertEquals("pin", afterDeviceReboot.pinUnlockFirstMethod)
+        repo.setPinUnlockFirstMethod("biometric")
+        assertEquals("biometric", repo.getSnapshot().pinUnlockFirstMethod)
+        repo.setPinUnlockFirstMethod("face_only_invalid")
+        assertEquals("pin", repo.getSnapshot().pinUnlockFirstMethod)
     }
 
     @Test
@@ -292,6 +300,10 @@ class AppPreferencesDefaultsTest {
 
         override suspend fun updateFingerprintUnlockEnabled(enabled: Boolean) {
             state.value = state.value?.copy(fingerprintUnlockEnabled = enabled)
+        }
+
+        override suspend fun updatePinUnlockFirstMethod(method: String) {
+            state.value = state.value?.copy(pinUnlockFirstMethod = method)
         }
 
         override suspend fun updatePinLockoutState(retryCount: Int, lockoutUntil: Long?) {

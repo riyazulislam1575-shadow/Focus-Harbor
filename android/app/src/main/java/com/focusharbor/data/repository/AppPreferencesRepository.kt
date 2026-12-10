@@ -119,6 +119,11 @@ class AppPreferencesRepository(
         dao.updateFingerprintUnlockEnabled(enabled)
     }
 
+    suspend fun setPinUnlockFirstMethod(method: String) {
+        ensureDefaultRow()
+        dao.updatePinUnlockFirstMethod(normalisePinUnlockFirstMethod(method))
+    }
+
     suspend fun updateDashboardCardOrder(order: List<String>) {
         ensureDefaultRow()
         dao.updateDashboardCardOrder(normaliseDashboardOrder(order).joinToString(","))
@@ -176,6 +181,14 @@ class AppPreferencesRepository(
                 order = fullOrder,
                 main = if (mainValid.isEmpty()) PrototypeDefaults.HUB_PRESET_MAIN else mainValid,
             )
+        }
+
+        const val PIN_UNLOCK_METHOD_PIN: String = "pin"
+        const val PIN_UNLOCK_METHOD_BIOMETRIC: String = "biometric"
+
+        fun normalisePinUnlockFirstMethod(raw: String?): String = when (raw?.trim()?.lowercase()) {
+            PIN_UNLOCK_METHOD_BIOMETRIC -> PIN_UNLOCK_METHOD_BIOMETRIC
+            else -> PIN_UNLOCK_METHOD_PIN
         }
     }
 }

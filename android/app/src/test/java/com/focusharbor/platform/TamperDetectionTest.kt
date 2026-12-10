@@ -473,6 +473,9 @@ class TamperDetectionTest {
             state.value = state.value?.copy(pinHash = null, pinRetryCount = 0, pinLockoutUntil = null)
         }
         override suspend fun updateFingerprintUnlockEnabled(enabled: Boolean) {}
+        override suspend fun updatePinUnlockFirstMethod(method: String) {
+            state.value = state.value?.copy(pinUnlockFirstMethod = method)
+        }
         override suspend fun updatePinLockoutState(retryCount: Int, lockoutUntil: Long?) {}
         override suspend fun resetPinLockoutOnBoot() {}
         override suspend fun updateDashboardCardOrder(order: String) {}

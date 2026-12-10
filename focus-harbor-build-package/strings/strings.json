@@ -656,7 +656,8 @@
     "files": [
       "actions.js",
       "core.js"
-    ]
+    ],
+    "prototypeOnly": true
   },
   {
     "en": "A session is already running, end it first.",
@@ -2050,11 +2051,12 @@
     "prototypeOnly": true
   },
   {
-    "en": "Use fingerprint",
-    "bn": "ফিঙ্গারপ্রিন্ট দিন",
+    "en": "Use biometric",
+    "bn": "বায়োমেট্রিক ব্যবহার করুন",
     "files": [
       "actions.js",
-      "core.js"
+      "core.js",
+      "PinModal.kt"
     ]
   },
   {
@@ -2073,8 +2075,8 @@
     ]
   },
   {
-    "en": "This phone has no screen lock or fingerprint to check. Type",
-    "bn": "এই ফোনে যাচাই করার মতো কোনো স্ক্রিন লক বা ফিঙ্গারপ্রিন্ট নেই। লিখুন",
+    "en": "No usable device credential or biometric is available. Type",
+    "bn": "কোনো ব্যবহারযোগ্য ডিভাইস ক্রেডেনশিয়াল বা বায়োমেট্রিক নেই। লিখুন",
     "files": [
       "actions.js"
     ]
@@ -2130,8 +2132,8 @@
     ]
   },
   {
-    "en": "Saved. Your fingerprint preference was kept.",
-    "bn": "সেভ হয়েছে। আপনার ফিঙ্গারপ্রিন্ট পছন্দ অপরিবর্তিত আছে।",
+    "en": "Saved. Your biometric preference was kept.",
+    "bn": "সেভ হয়েছে। আপনার বায়োমেট্রিক পছন্দ অপরিবর্তিত আছে।",
     "files": [
       "actions.js"
     ]
@@ -2365,8 +2367,8 @@
     ]
   },
   {
-    "en": "or fingerprint",
-    "bn": "বা ফিঙ্গারপ্রিন্ট",
+    "en": "or biometric",
+    "bn": "বা বায়োমেট্রিক",
     "files": [
       "core.js"
     ]
@@ -2397,7 +2399,8 @@
     "bn": "ফিঙ্গারপ্রিন্ট",
     "files": [
       "core.js"
-    ]
+    ],
+    "prototypeOnly": true
   },
   {
     "en": "Touch the sensor (simulated Android BiometricPrompt)",
@@ -8379,8 +8382,8 @@
     ]
   },
   {
-    "en": "Fingerprint unlock",
-    "bn": "ফিঙ্গারপ্রিন্ট আনলক",
+    "en": "Biometric unlock",
+    "bn": "বায়োমেট্রিক আনলক",
     "files": [
       "views3.js"
     ]
@@ -8668,8 +8671,8 @@
     ]
   },
   {
-    "en": "I understand: it can’t be ended early or paused, except once a day with my fingerprint or Self-Lock PIN.",
-    "bn": "বুঝেছি: আগে শেষ বা পজ করা যাবে না, দিনে একবার ফিঙ্গারপ্রিন্ট বা Self-Lock PIN দিয়ে ছাড়া যাবে।",
+    "en": "I understand: it can’t be ended early or paused, except once a day with a biometric check or Self-Lock PIN.",
+    "bn": "বুঝেছি: আগে শেষ বা পজ করা যাবে না, দিনে একবার বায়োমেট্রিক যাচাই বা Self-Lock PIN দিয়ে ছাড়া যাবে।",
     "files": [
       "views3.js"
     ]
@@ -8689,8 +8692,8 @@
     ]
   },
   {
-    "en": "I understand: the session can’t be ended early or paused, except once a day with my fingerprint or Self-Lock PIN.",
-    "bn": "বুঝেছি: সেশন আগে শেষ বা পজ করা যাবে না, দিনে একবার ফিঙ্গারপ্রিন্ট বা Self-Lock PIN দিয়ে ছাড়া যাবে।",
+    "en": "I understand: the session can’t be ended early or paused, except once a day with a biometric check or Self-Lock PIN.",
+    "bn": "বুঝেছি: সেশন আগে শেষ বা পজ করা যাবে না, দিনে একবার বায়োমেট্রিক যাচাই বা Self-Lock PIN দিয়ে ছাড়া যাবে।",
     "files": [
       "views3.js"
     ]
@@ -8812,7 +8815,8 @@
     "bn": "ফিঙ্গারপ্রিন্ট যাচাই করতে চেপে ধরুন",
     "files": [
       "views3.js"
-    ]
+    ],
+    "prototypeOnly": true
   },
   {
     "en": "Hold the fingerprint to verify (simulated)",
@@ -8872,8 +8876,8 @@
     ]
   },
   {
-    "en": "End once a day · fingerprint or PIN",
-    "bn": "দিনে একবার শেষ · ফিঙ্গারপ্রিন্ট বা PIN",
+    "en": "End once a day · biometric or PIN",
+    "bn": "দিনে একবার শেষ · বায়োমেট্রিক বা PIN",
     "files": [
       "views3.js"
     ]
@@ -9530,8 +9534,8 @@
     ]
   },
   {
-    "en": "No biometric authentication found. Type RECOVERY to continue:",
-    "bn": "কোনো বায়োমেট্রিক নিশ্চিতকরণ পাওয়া যায়নি। চালিয়ে যেতে RECOVERY টাইপ করুন:",
+    "en": "No usable device credential or supported biometric is available. Type RECOVERY to continue:",
+    "bn": "কোনো ব্যবহারযোগ্য ডিভাইস ক্রেডেনশিয়াল বা সমর্থিত বায়োমেট্রিক নেই। চালিয়ে যেতে RECOVERY লিখুন:",
     "files": [
       "SetNewPinScreen.kt"
     ]
@@ -9570,6 +9574,139 @@
     "files": [
       "FocusHarborApp.kt",
       "PinModal.kt"
+    ]
+  },
+  {
+    "en": "No biometric authentication found. Type RECOVERY to continue:",
+    "bn": "কোনো বায়োমেট্রিক নিশ্চিতকরণ পাওয়া যায়নি। চালিয়ে যেতে RECOVERY টাইপ করুন:",
+    "files": [
+      "SetNewPinScreen.kt"
+    ]
+  },
+  {
+    "en": "On-device · selected apps",
+    "bn": "ফোনেই পরীক্ষা · বাছা অ্যাপ",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Goal · Pomodoro timers · Allowed apps",
+    "bn": "লক্ষ্য · Pomodoro টাইমার · অনুমোদিত অ্যাপ",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Storm to shelter at start · first boot always",
+    "bn": "স্টার্টে ঝড় থেকে আশ্রয় · প্রথম বুটে সবসময়",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Core permissions status",
+    "bn": "প্রয়োজনীয় পারমিশনের অবস্থা",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "%1$s is planned for a later phase",
+    "bn": "%1$s পরবর্তী ধাপে আসছে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "English",
+    "bn": "English",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "বাংলা",
+    "bn": "বাংলা",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Device Admin · planned for Phase 4",
+    "bn": "Device Admin · ধাপ ৪-এ আসছে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Locks settings changes behind your PIN · planned for Phase 4",
+    "bn": "PIN-এর পেছনে সেটিংস লক রাখে · ধাপ ৪-এ আসছে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Later",
+    "bn": "পরে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "First unlock method",
+    "bn": "প্রথমে কোনটি দেখাবে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "PIN first",
+    "bn": "আগে PIN",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Show the PIN keypad immediately; optional biometric button remains available",
+    "bn": "সরাসরি PIN কীপ্যাড দেখাবে; চাইলে বায়োমেট্রিক বোতামও থাকবে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "System biometric prompt first",
+    "bn": "আগে সিস্টেম বায়োমেট্রিক প্রম্পট",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Auto-open Android's biometric prompt first, falling back to PIN keypad on cancel or failure",
+    "bn": "স্বয়ংক্রিয়ভাবে Android-এর বায়োমেট্রিক প্রম্পট খুলবে; বাতিল বা ব্যর্থ হলে PIN কীপ্যাডে ফিরবে",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "Android decides whether fingerprint or face is offered on your phone. Focus Harbor falls back to the PIN keypad if biometric unlock is off or unsupported.",
+    "bn": "আপনার ফোনে ফিঙ্গারপ্রিন্ট না ফেস দেখাবে তা Android নির্ধারণ করে। বায়োমেট্রিক আনলক বন্ধ থাকলে বা সমর্থিত না হলে Focus Harbor PIN কীপ্যাডে ফিরে যাবে।",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "No Self-Lock PIN is set yet",
+    "bn": "এখনো কোনো Self-Lock PIN সেট করা নেই",
+    "files": [
+      "SettingsScreen.kt"
+    ]
+  },
+  {
+    "en": "No Guardian or Parent PIN exists in this app; the Self-Lock PIN is the only PIN.",
+    "bn": "এই অ্যাপে কোনো Guardian বা Parent PIN নেই; Self-Lock PIN-ই একমাত্র PIN।",
+    "files": [
+      "SettingsScreen.kt"
     ]
   }
 ]

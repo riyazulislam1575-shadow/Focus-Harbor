@@ -60,9 +60,10 @@ Standing rules that cross every table:
 | Column | Type | Notes |
 |---|---|---|
 | `pinHash` | `String?` | Android-Keystore-backed hash; null = no PIN set. The PIN is always exactly **5 digits** |
-| `fingerprintUnlockEnabled` | `Boolean` | when true the system BiometricPrompt is offered beside the keypad; the app never stores or touches biometric data. Preserved across a PIN recovery / reset. *(Default: the earlier spec said `false`; the approved prototype ships with it on — see `RECONCILIATION.md`.)* |
-| `pinRetryCount` | `Int` | default `0`. Wrong attempts per `02_AppFlow.md` §16a: 1st–2nd → no lockout; **3rd–8th → a 15 s lockout each; 9th → Recovery**. Resets on a correct PIN, a successful fingerprint auth or a successfully saved Recovery PIN — never on app close / force-stop; a full phone restart zeroes it |
-| `pinLockoutUntil` | `Long?` | epoch millis; null when not locked out. While `now < pinLockoutUntil` both PIN entry and fingerprint are disabled. Persists across app close / reopen; a full phone restart clears it together with `pinRetryCount` |
+| `fingerprintUnlockEnabled` | `Boolean` | legacy column name for the system biometric preference; when true Android's BiometricPrompt is offered beside the keypad and may use any enrolled system modality, including face. Focus Harbor never stores or touches biometric data and builds no face recognition or authentication. Preserved across PIN recovery / reset. *(Default: the earlier spec said `false`; the approved prototype ships with it on — see `RECONCILIATION.md`.)* |
+| `pinUnlockFirstMethod` | `String` | default `"pin"` (`"pin"` / `"biometric"`, added in Room v2 via `MIGRATION_1_2`). Governs `PinModal` only: `"pin"` opens the PIN keypad immediately; `"biometric"` auto-launches Android's generic `BiometricPrompt` once if biometric unlock is on, hardware biometric is usable, and the PIN is not locked out, falling back cleanly to the keypad on cancel, failure, or unavailability without mutating retries or overwriting the setting. Never affects Set New PIN or Recovery (`02_AppFlow.md` §16, §16a). |
+| `pinRetryCount` | `Int` | default `0`. Wrong attempts per `02_AppFlow.md` §16a: 1st–2nd → no lockout; **3rd–8th → a 15 s lockout each; 9th → Recovery**. Resets on a correct PIN, a successful system biometric authentication or a successfully saved Recovery PIN — never on app close / force-stop; a full phone restart zeroes it |
+| `pinLockoutUntil` | `Long?` | epoch millis; null when not locked out. While `now < pinLockoutUntil` both PIN entry and system biometric authentication are disabled. Persists across app close / reopen; a full phone restart clears it together with `pinRetryCount` |
 
 **Commitment / device**
 | Column | Type | Notes |
@@ -388,4 +389,7 @@ The reports are computed from the logs above plus the device's usage data; the p
 - If a future cloud-sync or multi-device feature is approved, this section is revisited then — **do not build speculative auth scaffolding now.**
 
 ## 4. Migration Convention
-Room schema changes go through Room's standard `Migration` objects, one per version bump, with exported schema JSON committed under `/app/schemas`. Never `fallbackToDestructiveMigration()` in a shipped build — every schema change needs an explicit migration path. User data that a new version interprets differently is migrated once at boot (the prototype's pattern: a stored pre-change shape is converted, never dropped).
+Room schema changes go through Room's standard `Migration` objects, one per version bump, with exported schema JSON committed under `/app/schemas`. Never `fallbackToDestructiveMigration()` in a shipped build — every schema change needs an explicit migration path. Current migrations:
+- **`MIGRATION_1_2` (v1 -> v2, D-127):** adds `pinUnlockFirstMethod TEXT NOT NULL DEFAULT 'pin'` to `app_preferences` so both fresh installs and existing installs default to `"pin"` without touching `pinHash`, `fingerprintUnlockEnabled`, or lockout state.
+
+User data that a new version interprets differently is migrated once at boot (the prototype's pattern: a stored pre-change shape is converted, never dropped).

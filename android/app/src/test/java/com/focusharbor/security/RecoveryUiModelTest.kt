@@ -8,15 +8,57 @@ import org.junit.Test
 class RecoveryUiModelTest {
 
     @Test
-    fun fallbackDecisionWhenDeviceInsecure() {
-        val showTypedFallback = RecoveryPolicy.shouldShowTypedFallback(isDeviceSecure = false)
-        assertTrue(showTypedFallback)
+    fun authStrategyResolvesAccordingToD126Matrix() {
+        assertEquals(
+            RecoveryAuthStrategy.DEVICE_CREDENTIAL_AND_BIOMETRIC,
+            RecoveryPolicy.resolveAuthStrategy(isDeviceSecure = true, hasSupportedBiometric = true),
+        )
+        assertEquals(
+            RecoveryAuthStrategy.DEVICE_CREDENTIAL_AND_BIOMETRIC,
+            RecoveryPolicy.resolveAuthStrategy(isDeviceSecure = true, hasSupportedBiometric = false),
+        )
+        assertEquals(
+            RecoveryAuthStrategy.BIOMETRIC_ONLY,
+            RecoveryPolicy.resolveAuthStrategy(isDeviceSecure = false, hasSupportedBiometric = true),
+        )
+        assertEquals(
+            RecoveryAuthStrategy.TYPED_RECOVERY,
+            RecoveryPolicy.resolveAuthStrategy(isDeviceSecure = false, hasSupportedBiometric = false),
+        )
     }
 
     @Test
-    fun fallbackDecisionWhenDeviceSecure() {
-        val showTypedFallback = RecoveryPolicy.shouldShowTypedFallback(isDeviceSecure = true)
-        assertFalse(showTypedFallback)
+    fun typedFallbackOnlyShownWhenBothDeviceCredentialAndBiometricAreUnavailable() {
+        assertTrue(
+            RecoveryPolicy.shouldShowTypedFallback(
+                isDeviceSecure = false,
+                hasSupportedBiometric = false,
+            ),
+        )
+        assertFalse(
+            RecoveryPolicy.shouldShowTypedFallback(
+                isDeviceSecure = false,
+                hasSupportedBiometric = true,
+            ),
+        )
+        assertFalse(
+            RecoveryPolicy.shouldShowTypedFallback(
+                isDeviceSecure = true,
+                hasSupportedBiometric = false,
+            ),
+        )
+        assertFalse(
+            RecoveryPolicy.shouldShowTypedFallback(
+                isDeviceSecure = true,
+                hasSupportedBiometric = true,
+            ),
+        )
+    }
+
+    @Test
+    fun legacyDefaultParameterStillAssumesNoBiometricFallback() {
+        assertTrue(RecoveryPolicy.shouldShowTypedFallback(isDeviceSecure = false))
+        assertFalse(RecoveryPolicy.shouldShowTypedFallback(isDeviceSecure = true))
     }
 
     @Test

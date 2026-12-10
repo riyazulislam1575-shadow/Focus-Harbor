@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -31,6 +32,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.focusharbor.R
 import com.focusharbor.security.PinManager
+import com.focusharbor.security.RecoveryAuthStrategy
 import com.focusharbor.security.RecoveryPolicy
 import com.focusharbor.ui.theme.FocusHarborTheme
 import kotlinx.coroutines.Job
@@ -72,16 +74,36 @@ fun RecoveryOrSetPinFlow(
         val keyguardManager = context.getSystemService(KeyguardManager::class.java)
         val isDeviceSecure = keyguardManager?.isDeviceSecure == true
         val biometricManager = BiometricManager.from(context)
-        val canAuth = biometricManager.canAuthenticate(
+        val hasSupportedBiometric = biometricManager.canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                BiometricManager.Authenticators.BIOMETRIC_WEAK,
+        ) == BiometricManager.BIOMETRIC_SUCCESS
+        val canAuthStrongOrCredential = biometricManager.canAuthenticate(
             BiometricManager.Authenticators.DEVICE_CREDENTIAL or
                 BiometricManager.Authenticators.BIOMETRIC_STRONG,
+        ) == BiometricManager.BIOMETRIC_SUCCESS
+
+        val strategy = RecoveryPolicy.resolveAuthStrategy(
+            isDeviceSecure = isDeviceSecure,
+            hasSupportedBiometric = hasSupportedBiometric,
         )
-        if (RecoveryPolicy.shouldShowTypedFallback(isDeviceSecure) ||
-            canAuth != BiometricManager.BIOMETRIC_SUCCESS
-        ) {
+        if (strategy == RecoveryAuthStrategy.TYPED_RECOVERY) {
             showTypedFallback = true
             return
         }
+
+        val effectiveStrategy = when {
+            strategy == RecoveryAuthStrategy.DEVICE_CREDENTIAL_AND_BIOMETRIC && canAuthStrongOrCredential ->
+                RecoveryAuthStrategy.DEVICE_CREDENTIAL_AND_BIOMETRIC
+            hasSupportedBiometric -> RecoveryAuthStrategy.BIOMETRIC_ONLY
+            isDeviceSecure -> RecoveryAuthStrategy.DEVICE_CREDENTIAL_AND_BIOMETRIC
+            else -> RecoveryAuthStrategy.TYPED_RECOVERY
+        }
+        if (effectiveStrategy == RecoveryAuthStrategy.TYPED_RECOVERY) {
+            showTypedFallback = true
+            return
+        }
+        showTypedFallback = false
 
         val activity = context.findFragmentActivity() ?: return
         val executor = ContextCompat.getMainExecutor(context)
@@ -113,15 +135,23 @@ fun RecoveryOrSetPinFlow(
                 }
             },
         )
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+        val promptBuilder = BiometricPrompt.PromptInfo.Builder()
             .setTitle(recoveryTitleText)
             .setSubtitle(recoverySubtitleText)
-            .setAllowedAuthenticators(
+        if (effectiveStrategy == RecoveryAuthStrategy.BIOMETRIC_ONLY) {
+            promptBuilder
+                .setAllowedAuthenticators(
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                        BiometricManager.Authenticators.BIOMETRIC_WEAK,
+                )
+                .setNegativeButtonText(cancelText)
+        } else {
+            promptBuilder.setAllowedAuthenticators(
                 BiometricManager.Authenticators.DEVICE_CREDENTIAL or
                     BiometricManager.Authenticators.BIOMETRIC_STRONG,
             )
-            .build()
-        prompt.authenticate(promptInfo)
+        }
+        prompt.authenticate(promptBuilder.build())
     }
 
     LaunchedEffect(needsRecovery) {
@@ -133,14 +163,16 @@ fun RecoveryOrSetPinFlow(
     if (inRecovery) {
         BackHandler(enabled = true) {}
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("recovery_screen"),
             color = colors.background,
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -214,13 +246,17 @@ fun RecoveryOrSetPinFlow(
                     Button(
                         onClick = { launchDeviceAuth() },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.primarySage),
+                        modifier = Modifier.testTag("recovery_try_again_btn"),
                     ) {
                         Text(text = tryAgainText, color = colors.forestText)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                TextButton(onClick = onCancelRecovery) {
+                TextButton(
+                    onClick = onCancelRecovery,
+                    modifier = Modifier.testTag("recovery_cancel_btn"),
+                ) {
                     Text(text = cancelText, color = colors.secondaryText)
                 }
             }
@@ -272,14 +308,15 @@ fun SetNewPinScreen(
     val controlsEnabled = !isSaving && successMessage == null
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("set_pin_screen"),
         color = colors.background,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -456,7 +493,9 @@ fun SetNewPinScreen(
                             isConfirming = true
                         },
                         enabled = controlsEnabled && pin1.length == PinManager.PIN_LENGTH,
-                        modifier = Modifier.fillMaxWidth(0.75f),
+                        modifier = Modifier
+                            .fillMaxWidth(0.75f)
+                            .testTag("set_pin_next_btn"),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.primarySage),
                     ) {
                         Text(text = nextBtnText, color = colors.forestText)
@@ -486,7 +525,9 @@ fun SetNewPinScreen(
                             }
                         },
                         enabled = controlsEnabled && pin2.length == PinManager.PIN_LENGTH,
-                        modifier = Modifier.fillMaxWidth(0.75f),
+                        modifier = Modifier
+                            .fillMaxWidth(0.75f)
+                            .testTag("set_pin_save_btn"),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.primarySage),
                     ) {
                         if (isSaving) {
@@ -505,6 +546,7 @@ fun SetNewPinScreen(
                     TextButton(
                         onClick = onCancel,
                         enabled = controlsEnabled,
+                        modifier = Modifier.testTag("set_pin_cancel_btn"),
                     ) {
                         Text(text = cancelText, color = colors.secondaryText)
                     }
@@ -527,7 +569,8 @@ private fun KeypadButton(
             .clip(CircleShape)
             .background(colors.surface)
             .border(width = 1.dp, color = colors.glassBorder, shape = CircleShape)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick)
+            .testTag("set_pin_key_$key"),
         contentAlignment = Alignment.Center,
     ) {
         Text(

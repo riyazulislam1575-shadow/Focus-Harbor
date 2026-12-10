@@ -35,6 +35,7 @@ object PrototypeDefaults {
     // ---- Self-Lock PIN (core.js L88, 02_AppFlow.md §16a) ----
     val PIN_HASH: String? = null
     const val FINGERPRINT_UNLOCK_ENABLED: Boolean = true
+    const val PIN_UNLOCK_FIRST_METHOD: String = "pin"
     const val PIN_RETRY_COUNT: Int = 0
     val PIN_LOCKOUT_UNTIL: Long? = null
     const val PIN_LENGTH: Int = 5
@@ -384,6 +385,7 @@ object PrototypeDefaults {
         dnsTamperFlag = DNS_TAMPER_FLAG,
         pinHash = PIN_HASH,
         fingerprintUnlockEnabled = FINGERPRINT_UNLOCK_ENABLED,
+        pinUnlockFirstMethod = PIN_UNLOCK_FIRST_METHOD,
         pinRetryCount = PIN_RETRY_COUNT,
         pinLockoutUntil = PIN_LOCKOUT_UNTIL,
         uninstallProtectionEnabled = UNINSTALL_PROTECTION_ENABLED,

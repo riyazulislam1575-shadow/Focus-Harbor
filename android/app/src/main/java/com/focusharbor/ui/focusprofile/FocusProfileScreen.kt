@@ -14,15 +14,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -230,14 +232,14 @@ fun FocusProfileRouteScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.background)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = metrics.screenHorizontalPadding, vertical = 12.dp),
+                .padding(horizontal = metrics.screenHorizontalPadding, vertical = 12.dp)
+                .testTag("fp_header_row"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -339,7 +341,8 @@ fun FocusProfileRouteScreen(
                         .clip(RoundedCornerShape(999.dp))
                         .clickable {
                             editingProfile = EditProfileDraft.newDraft()
-                        },
+                        }
+                        .testTag("fp_add_btn"),
                     shape = RoundedCornerShape(999.dp),
                     color = colors.surface,
                     border = BorderStroke(1.dp, colors.outline),
@@ -679,7 +682,7 @@ private fun ProfileToggleSwitch(
     }
 }
 
-private data class EditProfileDraft(
+internal data class EditProfileDraft(
     val id: String,
     val isExisting: Boolean,
     val fixed: Boolean,
@@ -759,7 +762,7 @@ private enum class ActiveTimePickerField {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun EditProfileBottomSheet(
+internal fun EditProfileBottomSheet(
     initialDraft: EditProfileDraft,
     selectableApps: List<LaunchableAppInfo>,
     installedLabels: Map<String, String>,
@@ -791,18 +794,20 @@ private fun EditProfileBottomSheet(
         sheetState = sheetState,
         containerColor = colors.surface,
         contentColor = colors.primaryText,
+        contentWindowInsets = { WindowInsets(0) },
         dragHandle = null,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding(),
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             // Sticky Header: Back · Title · Green Save pill
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .testTag("fp_sheet_header_row"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -839,7 +844,8 @@ private fun EditProfileBottomSheet(
                     modifier = Modifier
                         .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable { onSave(draft) },
+                        .clickable { onSave(draft) }
+                        .testTag("fp_sheet_save_btn"),
                     shape = RoundedCornerShape(999.dp),
                     color = colors.success,
                 ) {
