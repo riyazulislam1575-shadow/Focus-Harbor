@@ -74,7 +74,8 @@ fun SettingsRouteScreen(
         "system" -> stringResource(R.string.settings_lang_system)
         else -> stringResource(R.string.settings_lang_en)
     }
-    val protectionBadgeLabel = if (preferences.protectionEnabled && environment.isProtectionOperational) {
+    val isProtectionActive = preferences.protectionEnabled && environment.allVerificationChecksPass
+    val protectionBadgeLabel = if (isProtectionActive) {
         stringResource(R.string.setup_badge_active)
     } else {
         stringResource(R.string.badge_off)
@@ -128,7 +129,7 @@ fun SettingsRouteScreen(
                 title = stringResource(R.string.settings_row_overview),
                 subtitle = stringResource(R.string.settings_row_overview_sub),
                 trailingBadge = protectionBadgeLabel,
-                trailingBadgePositive = preferences.protectionEnabled,
+                trailingBadgePositive = isProtectionActive,
                 onClick = onOpenProtectionOverview,
             )
             SettingsDivider()
