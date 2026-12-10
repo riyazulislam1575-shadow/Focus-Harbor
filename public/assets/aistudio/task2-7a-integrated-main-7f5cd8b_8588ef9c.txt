@@ -1,0 +1,1192 @@
+diff --git a/android/app/src/main/java/com/focusharbor/data/repository/PauseAllowanceRepository.kt b/android/app/src/main/java/com/focusharbor/data/repository/PauseAllowanceRepository.kt
+index 9bacadb..9a42941 100644
+--- a/android/app/src/main/java/com/focusharbor/data/repository/PauseAllowanceRepository.kt
++++ b/android/app/src/main/java/com/focusharbor/data/repository/PauseAllowanceRepository.kt
+@@ -60,6 +60,8 @@ data class AllowanceStartCommand(
+     val durationMinutes: Int,
+     val fundingSource: AllowanceFundingSource,
+     val targetPackageName: String? = null,
++    /** A non-package target, currently the Focus Profile id. Stored in the v3 targetPackageName column. */
++    val targetId: String? = null,
+ )
+ 
+ sealed interface AllowanceStartResult {
+@@ -102,6 +104,14 @@ data class PauseAllowanceSnapshot(
+             .filter { it.sourceAction == PauseAllowanceRepository.SOURCE_APP_BLOCKER }
+             .mapNotNull { it.targetPackageName }
+             .toSet()
++    val activeFocusProfileBypassIds: Set<String>
++        get() = activePauses
++            .asSequence()
++            .filter { it.sourceAction == PauseAllowanceRepository.SOURCE_FOCUS_PROFILE }
++            .mapNotNull { it.targetPackageName }
++            .toSet()
++    val reelsShortsBypassActive: Boolean
++        get() = activePauses.any { it.sourceAction == PauseAllowanceRepository.SOURCE_REELS_SHORTS }
+ }
+ 
+ /**
+@@ -247,7 +257,8 @@ class PauseAllowanceRepository(
+                     startedElapsedRealtimeMs = now.elapsedRealtimeMs,
+                     startedBootCount = now.bootCount,
+                     allowancePeriodStartAt = state.lastResetAt,
+-                    targetPackageName = command.targetPackageName,
++                    // Schema v3 has one target key column. For Focus Profiles it stores the profile id.
++                    targetPackageName = command.targetId ?: command.targetPackageName,
+                 ),
+             )
+             active = database.pauseLogDao().getActive()
+@@ -746,8 +757,22 @@ class PauseAllowanceRepository(
+             return AllowanceStartResult.InvalidRequest
+         }
+         if (command.sourceAction !in ALLOWED_SOURCE_ACTIONS) return AllowanceStartResult.InvalidRequest
+-        if (command.sourceAction == SOURCE_APP_BLOCKER && command.targetPackageName.isNullOrBlank()) {
+-            return AllowanceStartResult.InvalidRequest
++        when (command.sourceAction) {
++            SOURCE_APP_BLOCKER -> {
++                if (command.targetPackageName.isNullOrBlank() || !command.targetId.isNullOrBlank()) {
++                    return AllowanceStartResult.InvalidRequest
++                }
++            }
++            SOURCE_FOCUS_PROFILE -> {
++                if (command.targetId.isNullOrBlank() || !command.targetPackageName.isNullOrBlank()) {
++                    return AllowanceStartResult.InvalidRequest
++                }
++            }
++            else -> {
++                if (!command.targetPackageName.isNullOrBlank() || !command.targetId.isNullOrBlank()) {
++                    return AllowanceStartResult.InvalidRequest
++                }
++            }
+         }
+         if (command.fundingSource == AllowanceFundingSource.EXTRA_GRANT && command.durationMinutes > GRANT_MINUTES) {
+             return AllowanceStartResult.InvalidRequest
+@@ -755,8 +780,11 @@ class PauseAllowanceRepository(
+         return null
+     }
+ 
+-    private fun sameTarget(entry: PauseLogEntity, command: AllowanceStartCommand): Boolean =
+-        command.sourceAction != SOURCE_APP_BLOCKER || entry.targetPackageName == command.targetPackageName
++    private fun sameTarget(entry: PauseLogEntity, command: AllowanceStartCommand): Boolean = when (command.sourceAction) {
++        SOURCE_APP_BLOCKER -> entry.targetPackageName == command.targetPackageName
++        SOURCE_FOCUS_PROFILE -> entry.targetPackageName == command.targetId
++        else -> true
++    }
+ 
+     private fun isOnCurrentBoot(entry: PauseLogEntity, currentBootCount: Int): Boolean =
+         entry.startedBootCount == currentBootCount && entry.startedElapsedRealtimeMs > 0L
+diff --git a/android/app/src/main/java/com/focusharbor/service/accessibility/AttemptCounter.kt b/android/app/src/main/java/com/focusharbor/service/accessibility/AttemptCounter.kt
+index ee5f372..770f672 100644
+--- a/android/app/src/main/java/com/focusharbor/service/accessibility/AttemptCounter.kt
++++ b/android/app/src/main/java/com/focusharbor/service/accessibility/AttemptCounter.kt
+@@ -4,6 +4,7 @@ import com.focusharbor.data.db.dao.BlockedAttemptLogDao
+ import com.focusharbor.data.db.entity.BlockedAttemptLogEntity
+ import com.focusharbor.data.repository.PrototypeDefaults
+ import com.focusharbor.data.repository.SafetyModeState
++import kotlin.math.ceil
+ 
+ sealed interface AttemptDecision {
+     data class Ignored(val why: String) : AttemptDecision
+@@ -24,6 +25,11 @@ sealed interface AttemptDecision {
+         val reason: String,
+     ) : AttemptDecision
+ 
++    data class HardLockInProgress(
++        val remainingSeconds: Int,
++        val untilElapsedRealtimeMs: Long,
++    ) : AttemptDecision
++
+     data class HardLockRequest(
+         val packageName: String,
+         val platform: AppPlatform,
+@@ -46,20 +52,21 @@ sealed interface AttemptDecision {
+ /**
+  * Per-app Reels & Shorts attempt counter (`02_AppFlow.md` §4, §3d, `05_Schema.md` §2.9).
+  *
+- * State is held in process memory (thread-safe across binder/IO callers) so it survives the block
+- * card without adding DataStore disk I/O to the accessibility event path, and resets immediately when:
+- * - Attempt 3 triggers the 10-second hard lock,
+- * - Safety Mode triggers an immediate first-attempt hard lock,
+- * - A counted blocked surface of a different app package is attempted, or
+- * - Main Protection is turned OFF (`onProtectionEnabledChanged(false)` / `reset()`).
++ * Attempt counts and the monotonic 10-second hard-lock deadline are held in process memory
++ * (thread-safe across binder/IO callers), avoiding disk I/O on the accessibility event path. The
++ * per-app attempt count resets when a hard lock triggers, a counted blocked surface of another app
++ * is attempted, or Main Protection turns OFF; a running hard-lock deadline is independent and is
++ * never cleared by a Temporary Bypass.
+  */
+ class AttemptCounter(
+     private val blockedAttemptLogDao: BlockedAttemptLogDao? = null,
+     private val clockMillis: () -> Long = { System.currentTimeMillis() },
++    private val elapsedRealtimeMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLISECOND },
+ ) {
+     private val lock = Any()
+     private var activePackage: String? = null
+     private var currentCount: Int = 0
++    private var hardLockUntilElapsedRealtimeMs: Long = 0L
+ 
+     fun currentAttemptCount(packageName: String): Int = synchronized(lock) {
+         if (activePackage == packageName) currentCount else 0
+@@ -67,6 +74,10 @@ class AttemptCounter(
+ 
+     fun activeAttemptedPackage(): String? = synchronized(lock) { activePackage }
+ 
++    fun hardLockRemainingSeconds(nowElapsedRealtimeMs: Long = elapsedRealtimeMillis()): Int = synchronized(lock) {
++        remainingHardLockSeconds(nowElapsedRealtimeMs)
++    }
++
+     fun reset() {
+         synchronized(lock) {
+             activePackage = null
+@@ -89,6 +100,16 @@ class AttemptCounter(
+         bypassActive: Boolean = false,
+         safetyModeActive: Boolean = false,
+     ): AttemptDecision {
++        val occurredAt = clockMillis()
++        val nowElapsedRealtimeMs = elapsedRealtimeMillis()
++        val activeHardLock = synchronized(lock) {
++            val remaining = remainingHardLockSeconds(nowElapsedRealtimeMs)
++            if (remaining > 0) AttemptDecision.HardLockInProgress(remaining, hardLockUntilElapsedRealtimeMs) else null
++        }
++        if (activeHardLock != null) {
++            // A temporary bypass is intentionally unable to shorten or skip this countdown.
++            return activeHardLock
++        }
+         if (!protectionEnabled) {
+             reset()
+             return AttemptDecision.Ignored("protection_off")
+@@ -108,58 +129,75 @@ class AttemptCounter(
+             )
+         }
+ 
+-        val occurredAt = clockMillis()
+         val (decision, logEntry) = synchronized(lock) {
+-            if (activePackage != null && activePackage != packageName) {
+-                currentCount = 0
+-            }
+-            activePackage = packageName
+-            val attemptNumber = currentCount + 1
+-            val shouldHardLock = safetyModeActive || attemptNumber >= AttemptDecision.MAX_ATTEMPTS
+-
+-            val resultDecision = if (shouldHardLock) {
+-                currentCount = 0
+-                activePackage = null
+-                AttemptDecision.HardLockRequest(
+-                    packageName = packageName,
+-                    platform = surface.platform,
+-                    surface = surface,
+-                    attemptNumber = attemptNumber,
+-                    lockDurationSeconds = AttemptDecision.HARD_LOCK_DURATION_SECONDS,
+-                    triggeredBySafetyMode = safetyModeActive,
+-                    sourceLabel = if (safetyModeActive) {
+-                        AttemptDecision.SOURCE_SAFETY_MODE
+-                    } else {
+-                        AttemptDecision.SOURCE_REELS_SHORTS
+-                    },
+-                    reason = reason,
+-                )
++            val remaining = remainingHardLockSeconds(nowElapsedRealtimeMs)
++            if (remaining > 0) {
++                AttemptDecision.HardLockInProgress(remaining, hardLockUntilElapsedRealtimeMs) to null
+             } else {
+-                currentCount = attemptNumber
+-                AttemptDecision.BlockCardRequest(
+-                    attemptNumber = attemptNumber,
+-                    maxAttempts = AttemptDecision.MAX_ATTEMPTS,
++                if (activePackage != null && activePackage != packageName) {
++                    currentCount = 0
++                }
++                activePackage = packageName
++                val attemptNumber = currentCount + 1
++                val shouldHardLock = safetyModeActive || attemptNumber >= AttemptDecision.MAX_ATTEMPTS
++
++                val resultDecision = if (shouldHardLock) {
++                    hardLockUntilElapsedRealtimeMs = nowElapsedRealtimeMs +
++                        AttemptDecision.HARD_LOCK_DURATION_SECONDS * MILLIS_PER_SECOND
++                    currentCount = 0
++                    activePackage = null
++                    AttemptDecision.HardLockRequest(
++                        packageName = packageName,
++                        platform = surface.platform,
++                        surface = surface,
++                        attemptNumber = attemptNumber,
++                        lockDurationSeconds = AttemptDecision.HARD_LOCK_DURATION_SECONDS,
++                        triggeredBySafetyMode = safetyModeActive,
++                        sourceLabel = if (safetyModeActive) {
++                            AttemptDecision.SOURCE_SAFETY_MODE
++                        } else {
++                            AttemptDecision.SOURCE_REELS_SHORTS
++                        },
++                        reason = reason,
++                    )
++                } else {
++                    currentCount = attemptNumber
++                    AttemptDecision.BlockCardRequest(
++                        attemptNumber = attemptNumber,
++                        maxAttempts = AttemptDecision.MAX_ATTEMPTS,
++                        packageName = packageName,
++                        platform = surface.platform,
++                        surface = surface,
++                        reason = reason,
++                    )
++                }
++
++                val entity = BlockedAttemptLogEntity(
+                     packageName = packageName,
+-                    platform = surface.platform,
+-                    surface = surface,
+-                    reason = reason,
++                    shortFormSubType = surface.shortFormSubType,
++                    attemptNumber = attemptNumber,
++                    occurredAt = occurredAt,
+                 )
++                resultDecision to entity
+             }
+-
+-            val entity = BlockedAttemptLogEntity(
+-                packageName = packageName,
+-                shortFormSubType = surface.shortFormSubType,
+-                attemptNumber = attemptNumber,
+-                occurredAt = occurredAt,
+-            )
+-            resultDecision to entity
+         }
+ 
+-        blockedAttemptLogDao?.insert(logEntry)
++        if (logEntry != null) blockedAttemptLogDao?.insert(logEntry)
+         return decision
+     }
+ 
++    private fun remainingHardLockSeconds(nowElapsedRealtimeMs: Long): Int {
++        if (hardLockUntilElapsedRealtimeMs <= nowElapsedRealtimeMs) {
++            hardLockUntilElapsedRealtimeMs = 0L
++            return 0
++        }
++        return ceil((hardLockUntilElapsedRealtimeMs - nowElapsedRealtimeMs) / MILLIS_PER_SECOND.toDouble()).toInt()
++    }
++
+     companion object {
++        private const val MILLIS_PER_SECOND = 1_000L
++        private const val NANOS_PER_MILLISECOND = 1_000_000L
++
+         fun isSafetyModeActive(safetyModeJson: String?, nowMillis: Long): Boolean {
+             if (safetyModeJson.isNullOrBlank()) return false
+             val state = runCatching {
+@@ -173,6 +211,9 @@ class AttemptCounter(
+                 "AttemptRequest type=block_card attempt=${decision.attemptNumber}/${decision.maxAttempts} " +
+                     "app=${decision.platform.appId} pkg=${decision.packageName} " +
+                     "surface=${decision.surface.shortFormSubType} reason=${decision.reason}"
++            is AttemptDecision.HardLockInProgress ->
++                "AttemptRequest type=hard_lock_in_progress remainingSec=${decision.remainingSeconds} " +
++                    "untilElapsedRealtimeMs=${decision.untilElapsedRealtimeMs}"
+             is AttemptDecision.HardLockRequest ->
+                 "AttemptRequest type=hard_lock source=\"${decision.sourceLabel}\" " +
+                     "safetyMode=${decision.triggeredBySafetyMode} durationSec=${decision.lockDurationSeconds} " +
+diff --git a/android/app/src/main/java/com/focusharbor/service/accessibility/FocusAccessibilityService.kt b/android/app/src/main/java/com/focusharbor/service/accessibility/FocusAccessibilityService.kt
+index 99adc61..10c7eab 100644
+--- a/android/app/src/main/java/com/focusharbor/service/accessibility/FocusAccessibilityService.kt
++++ b/android/app/src/main/java/com/focusharbor/service/accessibility/FocusAccessibilityService.kt
+@@ -69,6 +69,12 @@ class FocusAccessibilityService : AccessibilityService() {
+     @Volatile
+     private var latestTemporaryUnlockPackages: Set<String> = emptySet()
+ 
++    @Volatile
++    private var latestFocusProfileBypassIds: Set<String> = emptySet()
++
++    @Volatile
++    private var isReelsShortsBypassActive: Boolean = false
++
+     @Volatile
+     private var isProtectionTemporarilyPaused: Boolean = false
+ 
+@@ -108,15 +114,28 @@ class FocusAccessibilityService : AccessibilityService() {
+         allowanceCollectorJob = scope.launch {
+             runCatching { app.pauseAllowanceRepository.reconcileNow() }
+             var previousUnlockPackages = latestTemporaryUnlockPackages
++            var previousProfileBypassIds = latestFocusProfileBypassIds
++            var previousReelsBypass = isReelsShortsBypassActive
+             var previousProtectionPause = isProtectionTemporarilyPaused
+             app.pauseAllowanceRepository.snapshotFlow.collect { snapshot ->
+                 val nextUnlockPackages = snapshot?.activeAppUnlockPackages.orEmpty()
++                val nextProfileBypassIds = snapshot?.activeFocusProfileBypassIds.orEmpty()
++                val nextReelsBypass = snapshot?.reelsShortsBypassActive == true
+                 val nextProtectionPause = snapshot?.protectionPauseActive == true
+                 latestTemporaryUnlockPackages = nextUnlockPackages
++                latestFocusProfileBypassIds = nextProfileBypassIds
++                isReelsShortsBypassActive = nextReelsBypass
++                if (previousReelsBypass != nextReelsBypass) {
++                    // Re-evaluate a still-visible surface after a temporary bypass starts or expires.
++                    lastLoggedKey = null
++                }
+                 isProtectionTemporarilyPaused = nextProtectionPause
+-                if ((previousUnlockPackages != nextUnlockPackages || previousProtectionPause != nextProtectionPause) &&
+-                    !nextProtectionPause
+-                ) {
++                val allowancePolicyChanged =
++                    previousUnlockPackages != nextUnlockPackages ||
++                        previousProfileBypassIds != nextProfileBypassIds ||
++                        previousReelsBypass != nextReelsBypass ||
++                        previousProtectionPause != nextProtectionPause
++                if (allowancePolicyChanged && !nextProtectionPause) {
+                     val prefs = latestPreferences
+                     val target = lastForegroundPackage
+                     if (prefs?.protectionEnabled == true && !target.isNullOrBlank()) {
+@@ -131,6 +150,8 @@ class FocusAccessibilityService : AccessibilityService() {
+                     }
+                 }
+                 previousUnlockPackages = nextUnlockPackages
++                previousProfileBypassIds = nextProfileBypassIds
++                previousReelsBypass = nextReelsBypass
+                 previousProtectionPause = nextProtectionPause
+             }
+         }
+@@ -287,7 +308,7 @@ class FocusAccessibilityService : AccessibilityService() {
+                                 blockEnabled = true,
+                                 reason = detected.reason,
+                                 protectionEnabled = prefs.protectionEnabled,
+-                                bypassActive = false,
++                                bypassActive = isReelsShortsBypassActive,
+                                 safetyModeActive = safetyActive,
+                             )
+                             Log.d(TAG, AttemptCounter.formatLogLine(decision))
+@@ -310,6 +331,7 @@ class FocusAccessibilityService : AccessibilityService() {
+         val active = ActiveProfilePolicy.activeSchedules(
+             schedules = latestSchedules,
+             dateTime = now,
++            bypassedProfileIds = latestFocusProfileBypassIds,
+         )
+         val union = ActiveProfilePolicy.blockedPackageUnion(
+             activeSchedules = active,
+@@ -570,6 +592,8 @@ class FocusAccessibilityService : AccessibilityService() {
+         latestSchedules = emptyList()
+         latestWhitelistedPackages = emptySet()
+         latestTemporaryUnlockPackages = emptySet()
++        latestFocusProfileBypassIds = emptySet()
++        isReelsShortsBypassActive = false
+         isProtectionTemporarilyPaused = false
+         _activeProfilePackages.value = emptySet()
+         browserPackages = emptySet()
+diff --git a/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt b/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
+index 0edc124..1d7b789 100644
+--- a/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
++++ b/android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
+@@ -60,9 +60,13 @@ import com.focusharbor.data.repository.AllowanceStartCommand
+ import com.focusharbor.data.repository.AllowanceStartResult
+ import com.focusharbor.data.repository.AppPreferencesRepository
+ import com.focusharbor.data.repository.PauseAllowanceRepository
++import com.focusharbor.study.StudyPauseResult
++import com.focusharbor.study.StudySessionUiState
++import com.focusharbor.ui.study.StudyRouteScreen
+ import com.focusharbor.ui.allowance.AllowanceRequestDialog
+ import com.focusharbor.ui.allowance.AllowanceRequestUiModel
+ import com.focusharbor.ui.allowance.PauseAllowanceRouteScreen
++import com.focusharbor.platform.AccessibilityBlockingGuard
+ import com.focusharbor.platform.AccessibilityGateState
+ import com.focusharbor.platform.DailyUsageBreakdown
+ import com.focusharbor.platform.HomeUsageSummary
+@@ -96,6 +100,7 @@ import com.focusharbor.ui.setup.SetupFlowRules
+ import com.focusharbor.ui.setup.SetupScreen
+ import com.focusharbor.ui.setup.SetupViewModel
+ import com.focusharbor.ui.theme.FocusHarborTheme
++import java.time.LocalDate
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.flow.MutableStateFlow
+@@ -104,13 +109,15 @@ import kotlinx.coroutines.withContext
+ 
+ private enum class ActivePinVerifyPurpose {
+     TURN_PROTECTION_OFF,
+-    TEMPORARY_UNLOCK,
++    ALLOWANCE_ACTION,
++    STRICT_FOCUS_BYPASS,
+     CHANGE_SELF_LOCK_PIN,
+ }
+ 
+ private enum class ActivePinSetupPurpose {
+     PROTECTION_OFF_FIRST_SETUP,
+-    ALLOWANCE_FIRST_PIN_SETUP,
++    ALLOWANCE_ACTION_FIRST_PIN_SETUP,
++    STRICT_BYPASS_FIRST_PIN_SETUP,
+     SETTINGS_SET_NEW_PIN,
+     SETTINGS_CHANGE_PIN,
+ }
+@@ -323,7 +330,7 @@ fun FocusHarborApp(
+         }
+     }
+ 
+-    fun requestTemporaryUnlock(
++    fun requestAllowanceAction(
+         request: AllowanceRequestUiModel,
+         minutes: Int,
+         fundingSource: AllowanceFundingSource,
+@@ -334,13 +341,14 @@ fun FocusHarborApp(
+             durationMinutes = minutes,
+             fundingSource = fundingSource,
+             targetPackageName = request.targetPackageName,
++            targetId = request.targetId,
+         )
+         pendingAllowanceRequest = null
+         if (preferences.pinHash.isNullOrBlank()) {
+-            pinPurposeAfterSetup = ActivePinVerifyPurpose.TEMPORARY_UNLOCK
+-            activePinSetupPurpose = ActivePinSetupPurpose.ALLOWANCE_FIRST_PIN_SETUP
++            pinPurposeAfterSetup = ActivePinVerifyPurpose.ALLOWANCE_ACTION
++            activePinSetupPurpose = ActivePinSetupPurpose.ALLOWANCE_ACTION_FIRST_PIN_SETUP
+         } else {
+-            activePinVerifyPurpose = ActivePinVerifyPurpose.TEMPORARY_UNLOCK
++            activePinVerifyPurpose = ActivePinVerifyPurpose.ALLOWANCE_ACTION
+         }
+     }
+ 
+@@ -448,14 +456,21 @@ fun FocusHarborApp(
+                     )
+                 }
+                 composable(FocusHarborRoutes.ROUTE_REELS) {
++                    val reelsBypassScope = stringResource(R.string.reels_title)
+                     ReelsShortsRouteScreen(
+                         reelsShortsTogglesJson = preferences.reelsShortsToggles,
+                         environment = environment,
++                        protectionEnabled = preferences.protectionEnabled,
++                        protectionTemporarilyPaused = allowanceSnapshot?.protectionPauseActive == true,
++                        temporaryBypassActive = allowanceSnapshot?.reelsShortsBypassActive == true,
+                         contentPadding = contentInsets,
+                         onBack = { navController.popBackStack() },
+                         onOpenProtectionSetupAccessibility = {
+                             openSetupAt(SetupFlowRules.STEP_ACCESSIBILITY)
+                         },
++                        onRequestTemporaryBypass = {
++                            pendingAllowanceRequest = AllowanceRequestUiModel.reelsShorts(reelsBypassScope)
++                        },
+                         onToggleOptionalSurface = { rowKey, newEnabled ->
+                             coroutineScope.launch {
+                                 val latestToggles = ReelsShortsConfigParser.parseToggles(
+@@ -533,8 +548,16 @@ fun FocusHarborApp(
+                 composable(FocusHarborRoutes.ROUTE_FOCUS_PROFILE) {
+                     FocusProfileRouteScreen(
+                         contentPadding = contentInsets,
++                        protectionEnabled = preferences.protectionEnabled,
++                        protectionTemporarilyPaused = allowanceSnapshot?.protectionPauseActive == true,
++                        accessibilityOperational = AccessibilityBlockingGuard.classifyAccessibilityState(environment) ==
++                            AccessibilityGateState.OPERATIONAL,
++                        activeTemporaryBypassProfileIds = allowanceSnapshot?.activeFocusProfileBypassIds.orEmpty(),
+                         onBack = { navController.popBackStack() },
+                         onShowToast = ::showCapsuleToast,
++                        onRequestTemporaryBypass = { profileId, profileName ->
++                            pendingAllowanceRequest = AllowanceRequestUiModel.focusProfile(profileId, profileName)
++                        },
+                     )
+                 }
+                 composable(FocusHarborTab.HOME.route) {
+@@ -738,7 +761,7 @@ fun FocusHarborApp(
+                     snapshot = allowanceSnapshot,
+                     onDismiss = { pendingAllowanceRequest = null },
+                     onContinue = { minutes, funding ->
+-                        requestTemporaryUnlock(request, minutes, funding)
++                        requestAllowanceAction(request, minutes, funding)
+                     },
+                 )
+             }
+@@ -747,21 +770,34 @@ fun FocusHarborApp(
+                 val app = focusHarborApplication
+                 val purpose = activePinVerifyPurpose!!
+                 val requestedScope = pendingAllowanceCommand?.scopeDescription.orEmpty()
+-                val modalTitle = when (purpose) {
+-                    ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
++                val requestSourceAction = pendingAllowanceCommand?.sourceAction
++                val modalTitle = when {
++                    purpose == ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
+                         stringResource(R.string.allowance_complete_off_title)
+-                    ActivePinVerifyPurpose.TEMPORARY_UNLOCK ->
+-                        stringResource(R.string.allowance_pin_title)
+-                    ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
++                    purpose == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
+                         stringResource(R.string.cs_self_lock_pin_title)
++                    purpose == ActivePinVerifyPurpose.STRICT_FOCUS_BYPASS ->
++                        stringResource(R.string.study_strict_bypass_pin_title)
++                    requestSourceAction == PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT ->
++                        stringResource(R.string.allowance_break_exit_pin_title)
++                    requestSourceAction == PauseAllowanceRepository.SOURCE_FOCUS_PROFILE ||
++                        requestSourceAction == PauseAllowanceRepository.SOURCE_REELS_SHORTS ->
++                        stringResource(R.string.allowance_bypass_pin_title)
++                    else -> stringResource(R.string.allowance_pin_title)
+                 }
+-                val modalSubtitle = when (purpose) {
+-                    ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
++                val modalSubtitle = when {
++                    purpose == ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
+                         stringResource(R.string.allowance_complete_off_pin_subtitle)
+-                    ActivePinVerifyPurpose.TEMPORARY_UNLOCK ->
+-                        stringResource(R.string.allowance_pin_subtitle, requestedScope)
+-                    ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
++                    purpose == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
+                         stringResource(R.string.cs_pin_change_prompt)
++                    purpose == ActivePinVerifyPurpose.STRICT_FOCUS_BYPASS ->
++                        stringResource(R.string.study_strict_bypass_pin_subtitle)
++                    requestSourceAction == PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT ->
++                        stringResource(R.string.allowance_break_exit_pin_subtitle)
++                    requestSourceAction == PauseAllowanceRepository.SOURCE_FOCUS_PROFILE ||
++                        requestSourceAction == PauseAllowanceRepository.SOURCE_REELS_SHORTS ->
++                        stringResource(R.string.allowance_bypass_pin_subtitle, requestedScope)
++                    else -> stringResource(R.string.allowance_pin_subtitle, requestedScope)
+                 }
+                 PinModal(
+                     title = modalTitle,
+@@ -774,7 +810,7 @@ fun FocusHarborApp(
+                     testBiometricAvailabilityOverride = testPinModalBiometricAvailabilityOverride,
+                     onDismiss = {
+                         activePinVerifyPurpose = null
+-                        if (purpose == ActivePinVerifyPurpose.TEMPORARY_UNLOCK) {
++                        if (purpose == ActivePinVerifyPurpose.ALLOWANCE_ACTION) {
+                             pendingAllowanceCommand = null
+                         }
+                     },
+@@ -790,7 +826,7 @@ fun FocusHarborApp(
+                                     )
+                                 }
+                             }
+-                            ActivePinVerifyPurpose.TEMPORARY_UNLOCK -> {
++                            ActivePinVerifyPurpose.ALLOWANCE_ACTION -> {
+                                 val command = pendingAllowanceCommand
+                                 pendingAllowanceCommand = null
+                                 if (command == null) {
+@@ -799,7 +835,35 @@ fun FocusHarborApp(
+                                     coroutineScope.launch {
+                                         val result = allowanceRepository?.startRequest(command)
+                                             ?: AllowanceStartResult.InvalidRequest
+-                                        showAllowanceStartResult(result)
++                                        if (
++                                            result is AllowanceStartResult.Started &&
++                                            command.sourceAction == PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT
++                                        ) {
++                                            val breakEnded = studySessionController
++                                                ?.completeBreakEarlyExitAfterAllowanceStarted() == true
++                                            if (breakEnded) {
++                                                showCapsuleToast(studyBreakEarlyExitDoneText)
++                                            } else {
++                                                showAllowanceStartResult(result)
++                                            }
++                                        } else {
++                                            showAllowanceStartResult(result)
++                                        }
++                                    }
++                                }
++                            }
++                            ActivePinVerifyPurpose.STRICT_FOCUS_BYPASS -> {
++                                coroutineScope.launch {
++                                    val bypassed = studySessionController?.completeStrictFocusBypass(
++                                        strictBypassDay = preferences.strictBypassDay,
++                                        persistStrictBypassDay = { day ->
++                                            preferencesRepository.recordStrictBypassDay(day)
++                                        },
++                                    ) == true
++                                    if (bypassed) {
++                                        showCapsuleToast(studyStrictBypassDoneText)
++                                    } else {
++                                        showCapsuleToast(studyStrictBypassUsedText)
+                                     }
+                                 }
+                             }
+@@ -833,8 +897,10 @@ fun FocusHarborApp(
+                 val setupSubtitle = when (setupPurpose) {
+                     ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP ->
+                         stringResource(R.string.protection_gate_title)
+-                    ActivePinSetupPurpose.ALLOWANCE_FIRST_PIN_SETUP ->
++                    ActivePinSetupPurpose.ALLOWANCE_ACTION_FIRST_PIN_SETUP ->
+                         stringResource(R.string.allowance_pin_setup_subtitle)
++                    ActivePinSetupPurpose.STRICT_BYPASS_FIRST_PIN_SETUP ->
++                        stringResource(R.string.study_strict_pin_setup_subtitle)
+                     ActivePinSetupPurpose.SETTINGS_SET_NEW_PIN,
+                     ActivePinSetupPurpose.SETTINGS_CHANGE_PIN ->
+                         stringResource(R.string.set_pin_subtitle)
+@@ -855,7 +921,7 @@ fun FocusHarborApp(
+                         activePinSetupPurpose = null
+                         val cancelledPurpose = pinPurposeAfterSetup
+                         pinPurposeAfterSetup = null
+-                        if (cancelledPurpose == ActivePinVerifyPurpose.TEMPORARY_UNLOCK) {
++                        if (cancelledPurpose == ActivePinVerifyPurpose.ALLOWANCE_ACTION) {
+                             pendingAllowanceCommand = null
+                         }
+                     },
+@@ -880,7 +946,7 @@ fun FocusHarborApp(
+                         showPinRecoveryOverlay = false
+                         val cancelledPurpose = pinPurposeAfterSetup
+                         pinPurposeAfterSetup = null
+-                        if (cancelledPurpose == ActivePinVerifyPurpose.TEMPORARY_UNLOCK) {
++                        if (cancelledPurpose == ActivePinVerifyPurpose.ALLOWANCE_ACTION) {
+                             pendingAllowanceCommand = null
+                         }
+                     },
+diff --git a/android/app/src/main/java/com/focusharbor/ui/allowance/AllowanceRequestDialog.kt b/android/app/src/main/java/com/focusharbor/ui/allowance/AllowanceRequestDialog.kt
+index 4c07dc0..3c3fd7c 100644
+--- a/android/app/src/main/java/com/focusharbor/ui/allowance/AllowanceRequestDialog.kt
++++ b/android/app/src/main/java/com/focusharbor/ui/allowance/AllowanceRequestDialog.kt
+@@ -31,19 +31,47 @@ import androidx.compose.material3.Surface
+ import androidx.compose.ui.res.stringResource
+ import com.focusharbor.R
+ import com.focusharbor.data.repository.AllowanceFundingSource
++import com.focusharbor.data.repository.PauseAllowanceRepository
+ import com.focusharbor.data.repository.PauseAllowanceSnapshot
+ import com.focusharbor.ui.theme.FocusHarborTheme
+ import java.text.DateFormat
+ import java.util.Date
+ import kotlin.math.min
+ 
+-/** UI request context shared by Temporary Unlock and the later 2.7a bypass entry points. */
++/** Shared request context for Temporary Unlocks, temporary bypasses, and the fixed Study break draw. */
+ data class AllowanceRequestUiModel(
+     val sourceAction: String,
+     val scopeDescription: String,
+     val targetPackageName: String? = null,
++    val targetId: String? = null,
+     val fixedMinutes: Int? = null,
+-)
++) {
++    companion object {
++        fun focusProfile(profileId: String, profileName: String): AllowanceRequestUiModel? =
++            if (profileId.isBlank() || profileName.isBlank()) null else AllowanceRequestUiModel(
++                sourceAction = PauseAllowanceRepository.SOURCE_FOCUS_PROFILE,
++                scopeDescription = profileName,
++                targetId = profileId,
++            )
++
++        fun reelsShorts(scopeDescription: String): AllowanceRequestUiModel? =
++            if (scopeDescription.isBlank()) null else AllowanceRequestUiModel(
++                sourceAction = PauseAllowanceRepository.SOURCE_REELS_SHORTS,
++                scopeDescription = scopeDescription,
++            )
++
++        /** Fixed-duration request used by the running Study break early-exit affordance. */
++        fun studyBreakEarlyExit(
++            remainingMinutes: Int,
++            scopeDescription: String = "Study break",
++        ): AllowanceRequestUiModel? =
++            if (remainingMinutes !in 1..180 || scopeDescription.isBlank()) null else AllowanceRequestUiModel(
++                sourceAction = PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT,
++                scopeDescription = scopeDescription,
++                fixedMinutes = remainingMinutes,
++            )
++    }
++}
+ 
+ @Composable
+ fun AllowanceRequestDialog(
+@@ -87,24 +115,33 @@ fun AllowanceRequestDialog(
+         AllowanceFundingSource.SHARED_POOL -> poolValid && selectedMinutes in 1..180
+         AllowanceFundingSource.EXTRA_GRANT -> grantValid && (fixedMinutes == null || fixedMinutes <= grantCap)
+     }
+-    val anyFundingAvailable = poolMinutes > 0 || grantAvailable
++    val anyFundingAvailable = if (fixedMinutes != null) {
++        poolValid || (grantAvailable && fixedMinutes in 1..grantCap)
++    } else {
++        poolMinutes > 0 || grantAvailable
++    }
++    val isBypass = request.sourceAction == PauseAllowanceRepository.SOURCE_FOCUS_PROFILE ||
++        request.sourceAction == PauseAllowanceRepository.SOURCE_REELS_SHORTS
+ 
+     AlertDialog(
+         onDismissRequest = onDismiss,
+         title = {
+             Text(
+-                text = if (fixedMinutes != null) stringResource(R.string.allowance_break_exit_title)
+-                else stringResource(R.string.allowance_request_title),
++                text = when {
++                    fixedMinutes != null -> stringResource(R.string.allowance_break_exit_title)
++                    isBypass -> stringResource(R.string.allowance_bypass_title)
++                    else -> stringResource(R.string.allowance_request_title)
++                },
+                 color = colors.primaryText,
+             )
+         },
+         text = {
+             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                 Text(
+-                    text = if (fixedMinutes != null) {
+-                        stringResource(R.string.allowance_break_remaining, fixedMinutes)
+-                    } else {
+-                        stringResource(R.string.allowance_request_scope, request.scopeDescription)
++                    text = when {
++                        fixedMinutes != null -> stringResource(R.string.allowance_break_remaining, fixedMinutes)
++                        isBypass -> stringResource(R.string.allowance_bypass_scope, request.scopeDescription)
++                        else -> stringResource(R.string.allowance_request_scope, request.scopeDescription)
+                     },
+                     style = typography.sm,
+                     color = colors.secondaryText,
+@@ -224,7 +261,7 @@ fun AllowanceRequestDialog(
+                                 useCustom = false
+                                 selectedMinutes = if (fixedMinutes != null) fixedMinutes else 10
+                             },
+-                            enabled = grantAvailable && (fixedMinutes == null || fixedMinutes <= grantCap),
++                            enabled = grantAvailable && (fixedMinutes == null || fixedMinutes in 1..grantCap),
+                             colors = ButtonDefaults.buttonColors(
+                                 containerColor = if (funding == AllowanceFundingSource.EXTRA_GRANT) colors.primarySage else colors.surface,
+                                 contentColor = if (funding == AllowanceFundingSource.EXTRA_GRANT) colors.background else colors.primaryText,
+@@ -238,7 +275,11 @@ fun AllowanceRequestDialog(
+ 
+                 if (!anyFundingAvailable) {
+                     Text(
+-                        text = stringResource(R.string.allowance_request_exhausted, resetLabel),
++                        text = if (fixedMinutes != null) {
++                            stringResource(R.string.allowance_break_exit_exhausted, resetLabel)
++                        } else {
++                            stringResource(R.string.allowance_request_exhausted, resetLabel)
++                        },
+                         style = typography.xs,
+                         color = colors.error,
+                     )
+@@ -250,7 +291,13 @@ fun AllowanceRequestDialog(
+                 onClick = { onContinue(selectedMinutes, funding) },
+                 enabled = validPayment,
+             ) {
+-                Text(stringResource(R.string.setup_continue), color = if (validPayment) colors.forestText else colors.disabled)
++                val confirmLabel = when {
++                    fixedMinutes != null && funding == AllowanceFundingSource.EXTRA_GRANT ->
++                        stringResource(R.string.allowance_use_grant)
++                    fixedMinutes != null -> stringResource(R.string.allowance_break_use_pool, fixedMinutes)
++                    else -> stringResource(R.string.setup_continue)
++                }
++                Text(confirmLabel, color = if (validPayment) colors.forestText else colors.disabled)
+             }
+         },
+         dismissButton = {
+diff --git a/android/app/src/main/java/com/focusharbor/ui/focusprofile/FocusProfileScreen.kt b/android/app/src/main/java/com/focusharbor/ui/focusprofile/FocusProfileScreen.kt
+index eedd5d6..1f8191c 100644
+--- a/android/app/src/main/java/com/focusharbor/ui/focusprofile/FocusProfileScreen.kt
++++ b/android/app/src/main/java/com/focusharbor/ui/focusprofile/FocusProfileScreen.kt
+@@ -100,6 +100,11 @@ fun FocusProfileRouteScreen(
+     contentPadding: PaddingValues,
+     onBack: () -> Unit,
+     onShowToast: (String) -> Unit,
++    protectionEnabled: Boolean = true,
++    protectionTemporarilyPaused: Boolean = false,
++    accessibilityOperational: Boolean = true,
++    activeTemporaryBypassProfileIds: Set<String> = emptySet(),
++    onRequestTemporaryBypass: (profileId: String, profileName: String) -> Unit = { _, _ -> },
+     modifier: Modifier = Modifier,
+ ) {
+     val context = LocalContext.current
+@@ -386,6 +391,12 @@ fun FocusProfileRouteScreen(
+                             onShowToast(if (nextEnabled) toastOn else toastOff)
+                         }
+                     },
++                    canRequestTemporaryBypass = protectionEnabled && !protectionTemporarilyPaused &&
++                        accessibilityOperational && card.badgeKind == ProfileBadgeKind.NOW,
++                    temporaryBypassActive = card.id in activeTemporaryBypassProfileIds,
++                    onRequestTemporaryBypass = {
++                        onRequestTemporaryBypass(card.id, card.name)
++                    },
+                 )
+             }
+         }
+@@ -442,6 +453,9 @@ private fun FocusProfileCard(
+     card: FocusProfileCardUi,
+     onTapCard: () -> Unit,
+     onToggleSwitch: () -> Unit,
++    canRequestTemporaryBypass: Boolean,
++    temporaryBypassActive: Boolean,
++    onRequestTemporaryBypass: () -> Unit,
+ ) {
+     val colors = FocusHarborTheme.colors
+     val metrics = FocusHarborTheme.metrics
+@@ -572,6 +586,24 @@ private fun FocusProfileCard(
+                     }
+                     ProfileBadgeKind.NONE -> Unit
+                 }
++                if (canRequestTemporaryBypass) {
++                    TextButton(
++                        onClick = onRequestTemporaryBypass,
++                        enabled = !temporaryBypassActive,
++                        modifier = Modifier.testTag("fp_bypass_${card.id}"),
++                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
++                    ) {
++                        Text(
++                            text = stringResource(
++                                if (temporaryBypassActive) R.string.allowance_bypass_active
++                                else R.string.allowance_bypass_button,
++                            ),
++                            style = typography.xs.copy(fontWeight = FontWeight.Bold),
++                            color = if (temporaryBypassActive) colors.secondaryText else colors.forestText,
++                            maxLines = 1,
++                        )
++                    }
++                }
+             }
+         }
+     }
+diff --git a/android/app/src/main/java/com/focusharbor/ui/reels/ReelsShortsScreen.kt b/android/app/src/main/java/com/focusharbor/ui/reels/ReelsShortsScreen.kt
+index 5da2b12..9579f29 100644
+--- a/android/app/src/main/java/com/focusharbor/ui/reels/ReelsShortsScreen.kt
++++ b/android/app/src/main/java/com/focusharbor/ui/reels/ReelsShortsScreen.kt
+@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.HorizontalDivider
++import androidx.compose.material3.OutlinedButton
+ import androidx.compose.material3.Surface
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.shadow
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.compositeOver
+ import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.semantics.role
+@@ -90,6 +92,10 @@ fun ReelsShortsRouteScreen(
+     onBack: () -> Unit,
+     onOpenProtectionSetupAccessibility: () -> Unit,
+     onToggleOptionalSurface: (ReelsSurfaceRowKey, Boolean) -> Unit,
++    protectionEnabled: Boolean = true,
++    protectionTemporarilyPaused: Boolean = false,
++    temporaryBypassActive: Boolean = false,
++    onRequestTemporaryBypass: () -> Unit = {},
+     modifier: Modifier = Modifier,
+ ) {
+     val context = LocalContext.current
+@@ -207,6 +213,31 @@ fun ReelsShortsRouteScreen(
+ 
+             ReelsThreeStrikeInfoBanner()
+ 
++            if (protectionEnabled && !protectionTemporarilyPaused && isOperational && groups.isNotEmpty()) {
++                Spacer(modifier = Modifier.height(8.dp))
++                OutlinedButton(
++                    onClick = onRequestTemporaryBypass,
++                    enabled = !temporaryBypassActive,
++                    modifier = Modifier
++                        .fillMaxWidth()
++                        .testTag("reels_temporary_bypass"),
++                ) {
++                    Text(
++                        text = stringResource(
++                            if (temporaryBypassActive) R.string.allowance_bypass_active
++                            else R.string.allowance_bypass_button,
++                        ),
++                        style = typography.sm.copy(fontWeight = FontWeight.Bold),
++                    )
++                }
++                Text(
++                    text = stringResource(R.string.reels_bypass_hard_lock_note),
++                    style = typography.xs.copy(lineHeight = 15.5.sp),
++                    color = colors.secondaryText,
++                    modifier = Modifier.padding(top = 2.dp),
++                )
++            }
++
+             if (packagesLoaded && groups.isEmpty()) {
+                 Spacer(modifier = Modifier.height(16.dp))
+                 Surface(
+diff --git a/android/app/src/main/java/com/focusharbor/ui/study/StudyRouteScreen.kt b/android/app/src/main/java/com/focusharbor/ui/study/StudyRouteScreen.kt
+index 270ece1..147610e 100644
+--- a/android/app/src/main/java/com/focusharbor/ui/study/StudyRouteScreen.kt
++++ b/android/app/src/main/java/com/focusharbor/ui/study/StudyRouteScreen.kt
+@@ -327,7 +327,7 @@ private fun ActiveStudyCard(
+ 
+             Text(
+                 text = formatCountdown(sessionState.remainingSeconds),
+-                style = typography.heroNumber.copy(fontSize = 42.sp, fontWeight = FontWeight.Bold),
++                style = typography.pomoBig.copy(fontSize = 42.sp, fontWeight = FontWeight.Bold),
+                 color = colors.forestText,
+             )
+ 
+diff --git a/android/app/src/test/java/com/focusharbor/data/repository/PauseAllowanceSnapshotTest.kt b/android/app/src/test/java/com/focusharbor/data/repository/PauseAllowanceSnapshotTest.kt
+new file mode 100644
+index 0000000..88df04a
+--- /dev/null
++++ b/android/app/src/test/java/com/focusharbor/data/repository/PauseAllowanceSnapshotTest.kt
+@@ -0,0 +1,71 @@
++package com.focusharbor.data.repository
++
++import com.focusharbor.data.db.entity.EmergencyAllowanceStateEntity
++import com.focusharbor.data.db.entity.PauseLogEntity
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++class PauseAllowanceSnapshotTest {
++
++    @Test
++    fun activeActionsRemainDistinctAndExposeOnlyTheirOwnTargets() {
++        val snapshot = snapshot(
++            activePauses = listOf(
++                active(PauseAllowanceRepository.SOURCE_APP_BLOCKER, target = "com.instagram.android"),
++                active(PauseAllowanceRepository.SOURCE_FOCUS_PROFILE, target = "profile-student"),
++                active(PauseAllowanceRepository.SOURCE_FOCUS_PROFILE, target = "profile-night"),
++                active(PauseAllowanceRepository.SOURCE_REELS_SHORTS),
++                active(PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT),
++            ),
++        )
++
++        assertEquals(setOf("com.instagram.android"), snapshot.activeAppUnlockPackages)
++        assertEquals(setOf("profile-student", "profile-night"), snapshot.activeFocusProfileBypassIds)
++        assertTrue(snapshot.reelsShortsBypassActive)
++    }
++
++    @Test
++    fun profileAndReelsBypassesDoNotLeakAcrossSourceActions() {
++        val snapshot = snapshot(
++            activePauses = listOf(
++                active(PauseAllowanceRepository.SOURCE_APP_BLOCKER, target = "com.reddit.frontpage"),
++                active(PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT),
++            ),
++        )
++
++        assertTrue(snapshot.activeFocusProfileBypassIds.isEmpty())
++        assertFalse(snapshot.reelsShortsBypassActive)
++        assertEquals(setOf("com.reddit.frontpage"), snapshot.activeAppUnlockPackages)
++    }
++
++    private fun active(source: String, target: String? = null) = PauseLogEntity(
++        id = 1L,
++        durationMinutes = 5,
++        actualUsedSeconds = 0,
++        scopeDescription = "test",
++        sourceAction = source,
++        drawnFrom = PauseAllowanceRepository.DRAWN_FROM_SHARED_POOL,
++        startedAt = 1_000L,
++        startedElapsedRealtimeMs = 1_000L,
++        startedBootCount = 1,
++        allowancePeriodStartAt = 0L,
++        targetPackageName = target,
++    )
++
++    private fun snapshot(activePauses: List<PauseLogEntity>) = PauseAllowanceSnapshot(
++        state = EmergencyAllowanceStateEntity(lastResetAt = 0L),
++        dailyAllowanceMinutes = 30,
++        resetTime = "00:00",
++        nextResetAt = 86_400_000L,
++        nowWallTimeMs = 1_000L,
++        nowElapsedRealtimeMs = 1_000L,
++        currentBootCount = 1,
++        availableSecondsToday = 1_800,
++        reservedSecondsToday = 0,
++        grantsAvailable = 2,
++        activePauses = activePauses,
++        history = emptyList(),
++    )
++}
+diff --git a/android/app/src/test/java/com/focusharbor/service/accessibility/ActiveProfilePolicyTest.kt b/android/app/src/test/java/com/focusharbor/service/accessibility/ActiveProfilePolicyTest.kt
+index cfef18d..936561e 100644
+--- a/android/app/src/test/java/com/focusharbor/service/accessibility/ActiveProfilePolicyTest.kt
++++ b/android/app/src/test/java/com/focusharbor/service/accessibility/ActiveProfilePolicyTest.kt
+@@ -144,6 +144,46 @@ class ActiveProfilePolicyTest {
+         assertEquals(setOf("com.instagram.android", "com.reddit.frontpage"), union)
+     }
+ 
++    @Test
++    fun temporaryBypassSuppressesOnlyThatProfileInsideItsActiveWindow() {
++        val profileA = regularSchedule(
++            id = "profile-a",
++            start = "09:00",
++            end = "17:00",
++            days = listOf(3),
++            apps = listOf("com.instagram.android"),
++        )
++        val profileB = regularSchedule(
++            id = "profile-b",
++            start = "10:00",
++            end = "12:00",
++            days = listOf(3),
++            apps = listOf("com.instagram.android", "com.reddit.frontpage"),
++        )
++        val inWindow = LocalDateTime.of(2026, 12, 9, 10, 30)
++        val bypassed = ActiveProfilePolicy.activeSchedules(
++            schedules = listOf(profileA, profileB),
++            dateTime = inWindow,
++            bypassedProfileIds = setOf("profile-a"),
++        )
++
++        // The second overlapping profile still blocks the same app: bypass is per-profile, not global.
++        assertEquals(listOf("profile-b"), bypassed.map { it.id })
++        assertEquals(
++            setOf("com.instagram.android", "com.reddit.frontpage"),
++            ActiveProfilePolicy.blockedPackageUnion(bypassed, whitelistedPackages = emptySet()),
++        )
++
++        // Outside the profile's scheduled window, the bypass cannot make an inactive profile active.
++        assertTrue(
++            ActiveProfilePolicy.activeSchedules(
++                schedules = listOf(profileA, profileB),
++                dateTime = LocalDateTime.of(2026, 12, 9, 17, 0),
++                bypassedProfileIds = setOf("profile-a"),
++            ).isEmpty(),
++        )
++    }
++
+     @Test
+     fun nextBoundaryComputesEarliestUpcomingTransition() {
+         val now = LocalDateTime.of(2026, 12, 9, 22, 0) // Wednesday 22:00
+diff --git a/android/app/src/test/java/com/focusharbor/service/accessibility/AttemptCounterTest.kt b/android/app/src/test/java/com/focusharbor/service/accessibility/AttemptCounterTest.kt
+index 36c70f5..23e2f56 100644
+--- a/android/app/src/test/java/com/focusharbor/service/accessibility/AttemptCounterTest.kt
++++ b/android/app/src/test/java/com/focusharbor/service/accessibility/AttemptCounterTest.kt
+@@ -220,6 +220,53 @@ class AttemptCounterTest {
+         assertEquals(1, dao.inserted.size)
+     }
+ 
++    @Test
++    fun temporaryBypassCannotSkipOrShortenAnAlreadyRunningHardLock() = runTest {
++        var wallNow = 100_000L
++        var elapsedNow = 10_000L
++        val dao = InMemoryBlockedAttemptLogDao()
++        val counter = AttemptCounter(
++            blockedAttemptLogDao = dao,
++            clockMillis = { wallNow },
++            elapsedRealtimeMillis = { elapsedNow },
++        )
++
++        val locked = counter.onSurfaceDetected(
++            packageName = AccessibilitySurfaceDetector.PACKAGE_INSTAGRAM,
++            surface = DetectedSurface.INSTAGRAM_REELS,
++            blockEnabled = true,
++            reason = "ig_clips_view_or_class",
++            safetyModeActive = true,
++        )
++        assertTrue(locked is AttemptDecision.HardLockRequest)
++        assertEquals(10, counter.hardLockRemainingSeconds())
++
++        wallNow += 5_000L
++        elapsedNow = 15_500L
++        val duringLock = counter.onSurfaceDetected(
++            packageName = AccessibilitySurfaceDetector.PACKAGE_INSTAGRAM,
++            surface = DetectedSurface.INSTAGRAM_REELS,
++            blockEnabled = true,
++            reason = "ig_clips_view_or_class",
++            bypassActive = true,
++        )
++        assertEquals(AttemptDecision.HardLockInProgress(5, 20_000L), duringLock)
++        assertEquals(5, counter.hardLockRemainingSeconds())
++        assertEquals(1, dao.inserted.size)
++
++        elapsedNow = 20_000L
++        assertEquals(0, counter.hardLockRemainingSeconds())
++        val afterLock = counter.onSurfaceDetected(
++            packageName = AccessibilitySurfaceDetector.PACKAGE_INSTAGRAM,
++            surface = DetectedSurface.INSTAGRAM_REELS,
++            blockEnabled = true,
++            reason = "ig_clips_view_or_class",
++            bypassActive = true,
++        )
++        assertEquals(AttemptDecision.Ignored("bypass_active"), afterLock)
++        assertEquals(1, dao.inserted.size)
++    }
++
+     @Test
+     fun safetyModeActiveLocksImmediatelyOnFirstAttemptAndNamesSafetyMode() = runTest {
+         var now = 50_000L
+diff --git a/android/app/src/test/java/com/focusharbor/ui/AllowanceRequestUiModelTest.kt b/android/app/src/test/java/com/focusharbor/ui/AllowanceRequestUiModelTest.kt
+new file mode 100644
+index 0000000..74babe9
+--- /dev/null
++++ b/android/app/src/test/java/com/focusharbor/ui/AllowanceRequestUiModelTest.kt
+@@ -0,0 +1,40 @@
++package com.focusharbor.ui
++
++import com.focusharbor.data.repository.PauseAllowanceRepository
++import com.focusharbor.ui.allowance.AllowanceRequestUiModel
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertNull
++import org.junit.Test
++
++class AllowanceRequestUiModelTest {
++
++    @Test
++    fun focusProfileBypassCarriesItsProfileIdAndDistinctSource() {
++        val request = AllowanceRequestUiModel.focusProfile("profile-student", "Student Focus")
++
++        assertEquals(PauseAllowanceRepository.SOURCE_FOCUS_PROFILE, request?.sourceAction)
++        assertEquals("profile-student", request?.targetId)
++        assertEquals("Student Focus", request?.scopeDescription)
++        assertNull(request?.targetPackageName)
++    }
++
++    @Test
++    fun reelsBypassIsASeparateGlobalRequest() {
++        val request = AllowanceRequestUiModel.reelsShorts("Reels & Shorts")
++
++        assertEquals(PauseAllowanceRepository.SOURCE_REELS_SHORTS, request?.sourceAction)
++        assertNull(request?.targetId)
++        assertNull(request?.targetPackageName)
++    }
++
++    @Test
++    fun studyEarlyExitIsOneFixedDrawAndRejectsMissingOrInvalidTime() {
++        val request = AllowanceRequestUiModel.studyBreakEarlyExit(7)
++
++        assertEquals(PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT, request?.sourceAction)
++        assertEquals(7, request?.fixedMinutes)
++        assertEquals("Study break", request?.scopeDescription)
++        assertNull(AllowanceRequestUiModel.studyBreakEarlyExit(0))
++        assertNull(AllowanceRequestUiModel.studyBreakEarlyExit(181))
++    }
++}
+diff --git a/focus-harbor-build-package/docs/02_AppFlow.md b/focus-harbor-build-package/docs/02_AppFlow.md
+index a3b0dcd..971a911 100644
+--- a/focus-harbor-build-package/docs/02_AppFlow.md
++++ b/focus-harbor-build-package/docs/02_AppFlow.md
+@@ -341,7 +341,7 @@ The toggles are grouped by app, in this fixed order — **Facebook · Facebook L
+ - **TikTok is not also a separate App Blocker entry** — one toggle, here, controls it; do not duplicate it as an independent App Blocker target. It counts as a "short-form surface" for the attempt counter and the hard lock.
+ - **The attempt counter is per app, not per surface, and it survives the block card:** Instagram Reels and then Instagram Stories are two attempts of one count. "Got it" sends the user Home; reopening the same app and tapping a blocked surface again is the next attempt. It resets to zero only when the 10-second lock ends, or when a blocked surface of a **different** app is attempted (each app has its own count). "Bypass with PIN" on the card is never an attempt and never shortens a running lock; while a Temporary Bypass is active, attempts are not counted.
+ - **[Attempt 1]** → block card **"Attempt 1 of 3"** → Home. **[Attempt 2]** → "Attempt 2 of 3" → Home. **[Attempt 3]** → the app is force-exited → **full-screen hard-lock countdown, 10 s, no other app usable, no dismiss / skip** → countdown ends → the user is returned to Home, counter 0. **Safety Mode on → the first attempt locks** (§3d).
+-- **Temporary Bypass:** separately from the hard-lock, the user can request a PIN-gated Temporary Bypass of Reels & Shorts blocking, drawing from the shared Emergency Allowance (§8) — the same mechanics as App Blocker's Temporary Unlock. It is a deliberate, PIN-confirmed action taken beforehand; it does not shorten or skip an already-triggered 10-second hard-lock countdown, which stays non-dismissible.
++- **Temporary Bypass:** separately from the hard-lock, the user can request a PIN-gated Temporary Bypass of Reels & Shorts blocking, drawing from the shared Emergency Allowance (§8) — the same mechanics as App Blocker's Temporary Unlock. It is a deliberate, PIN-confirmed action taken beforehand; the Reels & Shorts settings screen offers this action while Main Protection is on, enforcement is operational, and no Quick Pause is active. It does not shorten or skip an already-triggered 10-second hard-lock countdown, which stays non-dismissible.
+ - **Stories** behave exactly like the other surfaces (toggle on → opening Stories is an attempt with the same card / counter / lock; toggle off → Stories open normally and are never counted). **Known gap:** Facebook Lite has no Stories toggle although the real Lite app has Stories — adding `fbl_stories` awaits the human's decision; do not add it silently.
+ - **Try it** — prototype-only (§0b): the button opened the simulated launcher; not built.
+ - **[Error state]** — if the Accessibility permission is revoked, this screen shows a blocking banner: "Reels & Shorts blocking requires Accessibility permission", with a direct link back into Protection Setup (§1).
+@@ -413,7 +413,7 @@ A **profile is the schedule**: name + start / end + Active Days (or a Temporary
+ 
+ **No overlap texts on the screen** — only the label row, the cards and + Add. The rules themselves hold:
+ - **[Conflict state] — "Most Restrictive Rule Wins":** overlapping profiles all apply simultaneously and the most restrictive combined blocking rule wins — the union of their blocked apps. No profile's allowlist can cancel another overlapping profile's block (a block always wins over an allow from a different profile).
+-- **Temporary Bypass:** within an active profile's window the user can request a PIN-gated Temporary Bypass (the Self-Lock PIN) that draws from the shared Emergency Allowance (§8); it ends automatically when the drawn time runs out — the same mechanics as App Blocker's Temporary Unlock (§6).
++- **Temporary Bypass:** within an active profile's window the user can request a PIN-gated Temporary Bypass (the Self-Lock PIN) that draws from the shared Emergency Allowance (§8); it ends automatically when the drawn time runs out — the same mechanics as App Blocker's Temporary Unlock (§6). The active profile card exposes **Bypass with PIN** only while Accessibility enforcement is operational, Main Protection is on and no Quick Pause is active. The draw targets that profile only; another overlapping profile and any independent App Blocker rule continue to apply.
+ - **[Empty state]** (no user profiles yet — the built-ins are always there) illustration + "Create your first schedule."
+ 
+ ---
+@@ -434,7 +434,7 @@ Spending time via any one of these reduces what is left for all the others — t
+ On the Pause screen the user may take **1 / 5 / 10 minutes or Custom (1–180 min)** from the pool without any blocked app in front — the card title reads "Quick Pause" while nothing is in front. **A quick option is disabled if the remaining allowance is less than that option's value** — with 8 minutes left, 1 and 5 min stay available, 10 min is disabled, and Custom can go up to 8 min at most. The Pause screen also shows the daily allowance setting (the reset time), the Extra Emergency Grants card ("N of 2 available today · 10 min each · once a day · separate from the shared allowance — for Temporary Unlock/Bypass and Focus Session Early Exit only", the active pauses with "only actual time used is deducted"), and the Pause History with a Clear control.
+ 
+ ### 8b. The pause sheet
+-One PIN-gated request sheet serves the four actions (App Blocker, Focus Profile, Reels & Shorts, the Study Early Exit) — opened by **Bypass with PIN** on a block card, *Release with PIN* on the Keep Me Out screen, or the break's early-exit control (`03_UI_Spec.md` §7.7).
++One PIN-gated request sheet serves the four actions (App Blocker, Focus Profile, Reels & Shorts, the Study Early Exit) — opened by **Bypass with PIN** on a block card, the active Focus Profile card or the Reels & Shorts settings action; *Release with PIN* on the Keep Me Out screen; or the break's early-exit control (`03_UI_Spec.md` §7.7).
+ - **Standard form:** the title ("Pause protection?" / the action's name), the line naming what is paused, **"Shared allowance · N min left today"**, the chips **1 · 5 · 10 min** and **Custom…** (an inline − N + stepper, 1 … 180, never more than what is left) — *a quick chip is disabled when the remaining allowance is less than its value*, then a separate row **"Extra Emergency Grant — up to 10 min · N of 2 left today"** with **Use a grant** (disabled when none is left), the Self-Lock PIN pad, **Pause protection** (disabled until a PIN is typed), Cancel. When both the pool and the grants are exhausted the sheet shows the exhausted copy (and when the next reset is).
+ - **Break Early Exit form:** the break's remaining minutes are a single flat draw — "Remaining break: N min · drawn once when the break ends early", **Use N min** from the pool (disabled when the pool is short) or **Use a grant**; no chips, no custom.
+ - **Pause without a block in front (Quick Pause, §8a-i):** the same chips 1 / 5 / 10 / Custom from the pool, taken straight from the Pause screen.
+diff --git a/focus-harbor-build-package/docs/03_UI_Spec.md b/focus-harbor-build-package/docs/03_UI_Spec.md
+index 7066ff4..6d05d20 100644
+--- a/focus-harbor-build-package/docs/03_UI_Spec.md
++++ b/focus-harbor-build-package/docs/03_UI_Spec.md
+@@ -213,7 +213,7 @@ Glass card, same family as the Protection Card: `book-open` icon + "Study Goal"
+ - **Customize Focus Hub:** a sub-header "Customize Focus Hub" with a **Reset** link in the right slot; an intro line; a "CARD ORDER" tiny-label row with "n / 12" at its right; the twelve rows (grip · small icon box · bold 13 px name + the tiny muted group name "Focus tools" / "More focus tools" · a small secondary button "To Focus tools" / "To More focus tools"); a note under the list; the dragged row is highlighted while dragging.
+ 
+ ### 7.3 Focus Profile screens (list, edit sheet, time and date pickers)
+-- **List:** inset with `WindowInsets.safeDrawing` so the header bar sits cleanly below the status bar and display cutout; a small-caps "Profiles" label with a bordered "+ Add" pill. Each card (18 px radius, padding 10 × 12 px, 94 px tall): a round clock glyph in a 34 px circle (8 % of the text colour), a bold 15.5 px name, one muted 13 px line "Sat–Wed • 9:00 PM - 11:00 PM", a 46 × 27 switch on the right (= `enabled`), and a chip row 24 px tall (6 px gap, 8 px top margin): a "Built-in" lock chip (built-ins only), "Block apps (N)", "Temporary" (temporary profiles), and the Now / next badge right-aligned. A switched-off card is dimmed (opacity .7).
++- **List:** inset with `WindowInsets.safeDrawing` so the header bar sits cleanly below the status bar and display cutout; a small-caps "Profiles" label with a bordered "+ Add" pill. Each card (18 px radius, padding 10 × 12 px, 94 px tall): a round clock glyph in a 34 px circle (8 % of the text colour), a bold 15.5 px name, one muted 13 px line "Sat–Wed • 9:00 PM - 11:00 PM", a 46 × 27 switch on the right (= `enabled`), and a chip row 24 px tall (6 px gap, 8 px top margin): a "Built-in" lock chip (built-ins only), "Block apps (N)", "Temporary" (temporary profiles), and the Now / next badge right-aligned. When a profile is active, Accessibility enforcement is operational, Main Protection is on and no Quick Pause is active, show a compact **Bypass with PIN** action beside its Now badge; while that profile's bypass is active it reads **Bypass active** and is disabled. A switched-off card is dimmed (opacity .7).
+ - **Edit sheet:** a `ModalBottomSheet` using `contentWindowInsets = { WindowInsets(0) }` with `WindowInsets.safeDrawing` applied on its inner container so the sticky header (back chevron · 18 px title · a green Success-tinted **Save** pill, 36 px) stays below status bars and display cutouts; small-caps section labels; **START / END cards** (16 px radius, 5 % tint, a 10.5 px label + a 20 px time + a clock icon bottom-right) with a 30 px round arrow between; **42 px day squares** (selected = forest tint 18 % + forest letter) in the order **Sat · Sun · Mon · Tue · Wed · Thu · Fri**, because the week runs Saturday to Friday (D-125); the compact line of the list card compacts day runs in the same order, so Fri-Sat is one run; a bordered "**N days selected**" pill ("**Every day**" when all seven are on); a **RULES card** (18 px radius) with four rows — Schedule type · App Block · Notification Block · Honesty Reminder — each a 34 px round icon tile (success tint) + title + subtitle + a 46 × 27 switch at the right (on = forest, off = muted); the App Block row's sub-row = 24 px app badges in the app's brand colour with the app abbreviation, "N Selected", a bordered **Edit** pill that unfolds the app chips, and a segmented **Regular / Temporary** control; the Notification Block row's subtitle is "Off — notifications arrive as usual" / "Notifications are muted while this profile runs"; the Honesty Reminder row uses `heart-handshake`. A **Temporary** profile gets a **DATE card** in the START / END style (label DATE, the formatted date, calendar icon) that opens the date picker; a past date is refused. A full-width red-outlined **Delete** button (48 px) for the user's own profiles. No closing banner or note.
+ - **Time picker:** a centred modal (28 px radius, max-width 340): a 21 px title; the big readout in a tinted box (34 px, weight 800); an **AM / PM** segment (62 % wide, the chosen half 14 % tint); **HOURS / MINUTES** columns 150 px tall with exactly three values visible (50 px rows, the centre 27 px bold in the text colour, neighbours 21 px dim, hard edges — no fade mask); text buttons **Cancel** (text colour) and **Done** (Success), both 15 px. The same picker (title "Worry Time") sets Calm Space's daily worry time.
+ - **Date picker:** the same centred wheel modal with DAY (1–31) / MONTH (short names) / YEAR columns (19 px rows, the chosen one 23 px bold, a 23 px label row above each column) and Cancel / Done; the YEAR column is this year − 5 … this year. Used by the Temporary profile's DATE card and by Manual Log's DATE card (label "Date" / "তারিখ", value in large figures, calendar icon).
+@@ -289,6 +289,7 @@ Background `#0B0F0C`, text `#E8EEE6`, padding 22 / 18, left-aligned; a full-heig
+ ### 7.12 Reels & Shorts screen
+ - **Group avatars show the real installed app's launcher icon (D-124, 8 Dec 2026):** read it with `PackageManager.getApplicationIcon(packageName)` for the group's installed package and draw it as a rounded square of the same size as the prototype's avatar; fall back to the prototype's two-letter avatar (`FB` / `FL` / `IG` / `YT` / `TT` on the brand colour) only when no icon can be loaded. No third-party brand logo is bundled in the app. The same rule applies to every screen that shows an installed app (App Blocker rows, Focus Profile app pickers, the Safety List): one shared composable, real launcher icon, abbreviation only as the fallback.
+ - Five groups in the order **Facebook · Facebook Lite · Instagram · YouTube · TikTok**; the YouTube group has two rows — **Shorts** (mandatory, "Always") and **Comments off** (an optional toggle, caption "Optional · comments stay closed, videos play normally"). Brand and surface names stay in English in both languages.
++- When Main Protection is on, enforcement is operational, at least one supported app is installed and no Quick Pause is active, show a full-width outlined **Bypass with PIN** action below the three-strike information banner; while the global Reels & Shorts bypass is active it reads **Bypass active** and is disabled. A muted note below says a running 10-second hard lock cannot be skipped.
+ - Simulated device, **YouTube Comments-off card**: the fake YouTube header has a round `message` icon button beside the heart; with Comments off, tapping it opens the standard full-screen block card — `message` icon, "YouTube Comments are off" / "ইউটিউব কমেন্ট বন্ধ", one line of text, a single **Got it** that closes the card and leaves YouTube open (no "Attempt N of 3", no Home). With Comments off, the button toggles a three-comment panel under the feed. The fake apps' Stories / Videos tabs use their own glyphs (`circle` / `youtube`), never the Reels play icon.
+ 
+ ### 7.13 Self-Lock PIN modal (unlock and confirmations)
+diff --git a/focus-harbor-build-package/docs/06_Plan.md b/focus-harbor-build-package/docs/06_Plan.md
+index 2359754..f1da203 100644
+--- a/focus-harbor-build-package/docs/06_Plan.md
++++ b/focus-harbor-build-package/docs/06_Plan.md
+@@ -50,7 +50,7 @@ These are not coding tasks — they are decisions that must be closed before the
+ - [x] 2.5 Website Blocker — custom list on `BlockedWebsite`; adult sites DNS-driven; **redirect in place** to `websiteBlockerRedirectUrl` (default `https://www.hadithbd.com/`), never a force-exit (§6).
+ - [ ] 2.6 Focus Profiles — list (built-ins first, On / Off switch, chips), the edit sheet (START / END cards, wheel time and date pickers, Active Days, App Block, Schedule type, Notification Block, Honesty Reminder), "Most Restrictive Rule Wins", Temporary Bypass (§7; `05_Schema.md` §2.3). (Reopened for v42 safe-drawing top inset fix; awaiting CI & device verification.)
+ - [ ] 2.7 Pause & Emergency Allowance — one pool (30 min default, 180 cap) across the four actions; Quick Pause 1 / 5 / 10 / Custom; the pause sheet; actual-usage metering; the configurable reset time; two separate 10-minute Extra Emergency Grants; PIN-gated Complete Off; Pause History (`PauseLog`, `EmergencyAllowanceState`); the §8f edge cases.
+-- [ ] 2.7a Wire the bypass into Focus Profiles, Reels & Shorts and the Study Early Exit — all PIN-gated through the same pool / grants.
++- [ ] 2.7a Wire the bypass into Focus Profiles, Reels & Shorts and the Study Early Exit — all PIN-gated through the same pool / grants. Local integration connects Focus Profile/Reels requests and Study's running-break fixed draw to the shared PIN flow; a break ends only after `AllowanceStartResult.Started`, and Strict Focus bypass stays separate. Local `:app:assembleDebug`, all 152 JVM unit tests, and `:app:compileDebugAndroidTestKotlin` pass. GitHub `main` still needs this integrated fix; device tests remain open.
+ - [ ] 2.8 Self-Lock PIN setup / verification (5 digits, Keystore-backed hash) with the optional system biometric preference (Android BiometricPrompt may use any enrolled modality, including face); use generic biometric copy in EN and BN; the Set New PIN two-step screen (§16c); no Google Sign-In and no app-built face authentication.
+ - [x] 2.8a The Lockout Policy of §16a — **1st–2nd wrong: no lockout · 3rd–8th: 15 s each · 9th: Recovery**; PIN and system biometric authentication disabled during lockout; persists across app close; a phone restart clears it.
+ - [ ] 2.8b The Recovery flow of §16b (Android device auth and any OS-supported biometric; the `RECOVERY` typed fallback only when neither device credential nor system biometric is available; 2 s error; Try Again; straight to Set New PIN; atomic save; no `FLAG_SECURE` on the Set New PIN screen).
+@@ -118,4 +118,4 @@ These are not coding tasks — they are decisions that must be closed before the
+ - 2026-12-09 · Tasks 2.8, 2.8a, 2.8b implemented: Keystore-backed Self-Lock PIN, lockout policy with boot reset, PIN modal with fingerprint, Set New PIN, Recovery flow, Protection toggle gate; JVM tests in PinLockoutPolicyTest, PinManagerTest, RecoveryUiModelTest, PinUiStringResourceTest and ProtectionToggleGateTest.
+ - 2026-12-10 · D-126 clarified system biometrics: Android may use any enrolled modality, including face; Focus Harbor builds no face authentication. Generic biometric copy is required. Recovery typed fallback is only for devices without a usable credential or system biometric. Tasks 2.8 and 2.8b are reopened for code alignment.
+ - 2026-12-10 · Follow-up v42 / D-127 implemented: bottom nav bar hidden across Set New PIN Steps 1–2 & Recovery (restoring on Cancel/Save, system bars kept visible); `PinModal` shifted ~24 dp downward within `WindowInsets.safeDrawing` bounds with internal vertical scroll; Settings & Commitment & Security screen added (`allVerificationChecksPass` operational check) with `pinUnlockFirstMethod` (`"pin"` default in Room v2 `MIGRATION_1_2` with `schemas/.../2.json` committed vs `"biometric"` auto-launch in `PinModal` with clean keypad fallback); Focus Profile & `EditProfileBottomSheet` top insets fixed with `WindowInsets.safeDrawing`; D-126 Recovery strategy (`DEVICE_CREDENTIAL_AND_BIOMETRIC` / `BIOMETRIC_ONLY` / `TYPED_RECOVERY`) & generic `"Use biometric"` copy aligned; unit + Compose UI tests updated (2.6, 2.8, 2.8b remain open awaiting CI `assembleDebug`/`testDebugUnitTest`, `connectedAndroidTest`, and device UI verification).
+-- 2026-12-10 · Task 2.7a completed: wired minimal Study Focus/Break session controller (`PomodoroSessionDao`, `StudySessionController`, `StudyEarlyExitPolicy`, `StudyRouteScreen`) to the shared fixed-draw `AllowanceRequestDialog` (`studyBreakEarlyExit`) + Self-Lock PIN + immediate flat draw `SOURCE_FOCUS_SESSION_EARLY_EXIT` settlement, leaving Focus stops uncharged and Strict Focus once-a-day `strictBypassDay` separate; Gradle compilation and JVM/instrumentation tests still require CI / Android SDK execution.
++- 2026-12-10 · Study session/Break UI, controller, policy and test sources were added in commit `7f5cd8b`; its GitHub Actions compile failed on unresolved Study/PIN/model/theme references, and the app did not settle the Study break after an allowance request succeeded. The integrated Task 2.7a worktree applies the Focus Profile/Reels diff, fixes those compile errors and ends the Study break only after `AllowanceStartResult.Started`. Local verification passes: `:app:assembleDebug`, 152 JVM unit tests, and `:app:compileDebugAndroidTestKotlin`; GitHub CI and connected-device tests remain pending.
