@@ -503,7 +503,7 @@ class PauseAllowanceRepository(
         active = logDao.getActive()
         for (entry in active.filter { isOnCurrentBoot(it, now.bootCount) && it.drawnFrom != DRAWN_FROM_SHARED_POOL }) {
             val cappedEnd = minOf(
-                now.elapsedRealtimeMs,
+                meterTarget,
                 entry.startedElapsedRealtimeMs + entry.durationMinutes * MINUTE_MS,
             )
             val elapsedSeconds = ((cappedEnd - entry.startedElapsedRealtimeMs).coerceAtLeast(0L) / 1_000L)
