@@ -21,10 +21,10 @@ jobs:
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK" --licenses > /dev/null || true
           "$SDK" "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - name: Compile (assembleDebug) + unit tests (testDebugUnitTest)
+      - name: Compile app + unit tests + androidTest source
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain assembleDebug testDebugUnitTest 2>&1 | tee build-log.txt
+          gradle --no-daemon --console=plain assembleDebug testDebugUnitTest compileDebugAndroidTestKotlin 2>&1 | tee build-log.txt
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,14 +62,4 @@ jobs:
                   where = next((ln.strip() for ln in stack if '.kt:' in ln), '')
                   first = (message[0] if message else failure.tag)[:300]
                   print('::error file=android/app/src/test/java/' + cls.replace('.', '/') + '.kt,title=FAILED ' + cls + '.' + name + '::' + first + (' | ' + where if where else ''))
-          log = 'android/build-log.txt'
-          if os.path.exists(log):
-              for raw in open(log, encoding='utf-8', errors='replace'):
-                  line = raw.rstrip('\n')
-                  match = re.match(r'^e: (file://[^:]+):(\d+):(\d+)\s*(.*)$', line)
-                  if match:
-                      file_path = match.group(1).replace('file://', '')
-                      cut = file_path.find('android/')
-                      file_path = file_path[cut:] if cut >= 0 else file_path
-                      print('::error file=' + file_path + ',line=' + match.group(2) + '::' + match.group(4))
-          EOF
+                  
