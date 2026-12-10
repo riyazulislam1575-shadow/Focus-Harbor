@@ -172,6 +172,16 @@ class AppPreferencesRepository(
         dao.updateEmergencyAllowanceResetTime(AllowanceTimeRules.normaliseResetTime(time))
     }
 
+    suspend fun setStrictFocusDefault(enabled: Boolean) {
+        ensureDefaultRow()
+        dao.updateStrictFocusDefault(enabled)
+    }
+
+    suspend fun recordStrictBypassDay(day: String?) {
+        ensureDefaultRow()
+        dao.updateStrictBypassDay(day?.trim()?.ifBlank { null })
+    }
+
     companion object {
         /** Reorder-only rule (`03_UI_Spec.md` §7.1, `core.js` `normaliseQa`). */
         fun normaliseDashboardOrder(raw: List<String>): List<String> {

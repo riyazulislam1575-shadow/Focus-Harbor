@@ -86,4 +86,10 @@ interface AppPreferencesDao {
 
     @Query("UPDATE app_preferences SET emergencyAllowanceResetTime = :time WHERE id = 1")
     suspend fun updateEmergencyAllowanceResetTime(time: String)
+
+    @Query("UPDATE app_preferences SET strictFocusDefault = :enabled WHERE id = 1")
+    suspend fun updateStrictFocusDefault(enabled: Boolean)
+
+    @Query("UPDATE app_preferences SET strictBypassDay = :day WHERE id = 1")
+    suspend fun updateStrictBypassDay(day: String?)
 }

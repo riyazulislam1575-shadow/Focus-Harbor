@@ -162,6 +162,9 @@ fun FocusHarborApp(
     val allowanceRepository = focusHarborApplication?.pauseAllowanceRepository
     val allowanceSnapshotState = allowanceRepository?.snapshotFlow?.collectAsStateWithLifecycle(initialValue = null)
     val allowanceSnapshot = allowanceSnapshotState?.value
+    val studySessionController = focusHarborApplication?.studySessionController
+    val studyStateFlow = studySessionController?.state?.collectAsStateWithLifecycle()
+    val studySessionState = studyStateFlow?.value ?: StudySessionUiState()
 
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var toastToken by remember { mutableStateOf(0) }
@@ -198,8 +201,8 @@ fun FocusHarborApp(
         dailyUsageBreakdown = breakdown
     }
 
-    LaunchedEffect(currentRoute, allowanceRepository) {
-        if (currentRoute == FocusHarborRoutes.ROUTE_PAUSE_ALLOWANCE) {
+    LaunchedEffect(currentRoute, pendingAllowanceRequest, allowanceRepository) {
+        if (currentRoute == FocusHarborRoutes.ROUTE_PAUSE_ALLOWANCE || pendingAllowanceRequest != null) {
             runCatching { allowanceRepository?.reconcileNow() }
         }
     }
@@ -254,6 +257,11 @@ fun FocusHarborApp(
     val allowanceProtectionOffText = stringResource(R.string.allowance_quick_pause_protection_off)
     val recheckedToastText = stringResource(R.string.toast_rechecked_now)
     val repairToastText = stringResource(R.string.toast_repair_rechecked)
+    val studyPauseBlockedText = stringResource(R.string.study_strict_pause_blocked)
+    val studyFocusStoppedFreeText = stringResource(R.string.study_focus_stopped_free_toast)
+    val studyBreakEarlyExitDoneText = stringResource(R.string.study_break_early_exit_done)
+    val studyStrictBypassDoneText = stringResource(R.string.study_strict_bypass_done_toast)
+    val studyStrictBypassUsedText = stringResource(R.string.study_strict_bypass_used)
 
     fun openSetupAt(step: Int, recordedTamper: TamperCause? = null) {
         coroutineScope.launch {
@@ -342,6 +350,20 @@ fun FocusHarborApp(
             activePinSetupPurpose = ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP
         } else {
             activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
+        }
+    }
+
+    fun requestStrictFocusBypassPin() {
+        val controller = studySessionController ?: return
+        if (!controller.canUseStrictBypassToday(preferences.strictBypassDay)) {
+            showCapsuleToast(studyStrictBypassUsedText)
+            return
+        }
+        if (preferences.pinHash.isNullOrBlank()) {
+            pinPurposeAfterSetup = ActivePinVerifyPurpose.STRICT_FOCUS_BYPASS
+            activePinSetupPurpose = ActivePinSetupPurpose.STRICT_BYPASS_FIRST_PIN_SETUP
+        } else {
+            activePinVerifyPurpose = ActivePinVerifyPurpose.STRICT_FOCUS_BYPASS
         }
     }
 
@@ -585,9 +607,55 @@ fun FocusHarborApp(
                     )
                 }
                 composable(FocusHarborTab.STUDY.route) {
-                    StandardTabDestinationHost(
-                        title = stringResource(R.string.screen_study_mode),
+                    StudyRouteScreen(
+                        preferences = preferences,
+                        sessionState = studySessionState,
+                        protectionEnabled = preferences.protectionEnabled,
+                        canUseStrictBypassToday = studySessionController?.canUseStrictBypassToday(
+                            preferences.strictBypassDay,
+                        ) ?: (preferences.strictBypassDay != LocalDate.now().toString()),
                         contentPadding = contentInsets,
+                        onToggleStrictDefault = { enabled ->
+                            coroutineScope.launch {
+                                preferencesRepository.setStrictFocusDefault(enabled)
+                            }
+                        },
+                        onStartFocusSession = {
+                            coroutineScope.launch {
+                                studySessionController?.startFocusSession(preferencesRepository.getSnapshot())
+                            }
+                        },
+                        onPauseOrBlockedClick = {
+                            coroutineScope.launch {
+                                if (studySessionController?.pause() == StudyPauseResult.BLOCKED_BY_STRICT_FOCUS) {
+                                    showCapsuleToast(studyPauseBlockedText)
+                                }
+                            }
+                        },
+                        onResume = {
+                            coroutineScope.launch {
+                                studySessionController?.resume()
+                            }
+                        },
+                        onCompleteFocusToBreak = {
+                            coroutineScope.launch {
+                                studySessionController?.completeUnrestrictedFocusToBreak()
+                            }
+                        },
+                        onStopUnrestrictedFocusEarly = {
+                            coroutineScope.launch {
+                                if (studySessionController?.stopUnrestrictedFocusEarly() == true) {
+                                    showCapsuleToast(studyFocusStoppedFreeText)
+                                }
+                            }
+                        },
+                        onRequestStrictBypass = ::requestStrictFocusBypassPin,
+                        onRequestBreakEarlyExit = { remainingMinutes, scopeDescription ->
+                            pendingAllowanceRequest = AllowanceRequestUiModel.studyBreakEarlyExit(
+                                remainingMinutes = remainingMinutes,
+                                scopeDescription = scopeDescription,
+                            )
+                        },
                     )
                 }
                 composable(FocusHarborTab.WAVE.route) {

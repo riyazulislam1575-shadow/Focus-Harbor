@@ -537,7 +537,19 @@
     <string name="allowance_request_exhausted">পরের রিসেট %1$s-এ। তার আগে কোনো সময় বাকি নেই।</string>
     <string name="allowance_break_exit_title">বিরতি আগে শেষ করুন</string>
     <string name="allowance_break_remaining">বিরতির বাকি সময়: %1$d মিনিট</string>
-    <string name="allowance_break_draw_once">বিরতি আগে শেষ হলে একবারই পুল থেকে কাটা হবে।</string>
+    <string name="allowance_break_draw_once">বিরতি আগে শেষ হলে এই নির্দিষ্ট সময় একবারই কাটা হবে।</string>
+    <string name="allowance_break_use_pool">পুল থেকে %1$d মিনিট নিন</string>
+    <string name="allowance_break_exit_exhausted">এই early exit-এর জন্য পুল বা গ্রান্টে যথেষ্ট সময় নেই। পরের রিসেট: %1$s।</string>
+    <string name="allowance_break_pool_short_hint">শেয়ার্ড পুলে %1$d মিনিটের কম আছে। গ্রান্ট বাকি থাকলে নিচে গ্রান্ট ব্যবহার বোতাম চাপুন।</string>
+    <string name="allowance_break_exit_pin_title">বিরতি আগে শেষ নিশ্চিত করুন</string>
+    <string name="allowance_break_exit_pin_subtitle">বিরতি আগে শেষ করতে Self-Lock PIN দিন।</string>
+    <string name="allowance_bypass_title">Temporary Bypass</string>
+    <string name="allowance_bypass_scope">%1$s ব্লক সাময়িকভাবে বাইপাস হবে।</string>
+    <string name="allowance_bypass_pin_title">Temporary Bypass নিশ্চিত করুন</string>
+    <string name="allowance_bypass_pin_subtitle">%1$s সাময়িকভাবে বাইপাস করতে Self-Lock PIN দিন।</string>
+    <string name="allowance_bypass_button">PIN দিয়ে বাইপাস</string>
+    <string name="allowance_bypass_active">বাইপাস চালু</string>
+    <string name="reels_bypass_hard_lock_note">চলমান ১০ সেকেন্ডের হার্ড লক এড়ানো যাবে না।</string>
     <string name="allowance_pin_title">Temporary Unlock নিশ্চিত করুন</string>
     <string name="allowance_pin_subtitle">%1$s আনলক করতে Self-Lock PIN দিন।</string>
     <string name="allowance_unlock_picker_title">আনলক করার অ্যাপ বেছে নিন</string>
@@ -547,12 +559,44 @@
     <string name="prot_card_title_paused">Protection বিরতিতে</string>
     <string name="prot_card_sub_paused">বিরতি শেষ হলে Main Protection আবার চালু হবে।</string>
 
-
     <string name="allowance_started_pause">Allowance action শুরু হয়েছে।</string>
     <string name="allowance_start_failed">Allowance action শুরু করা যায়নি। বাকি সময় দেখে আবার চেষ্টা করুন।</string>
     <string name="allowance_quick_pause_protection_off">Quick Pause শুরু করার আগে Main Protection চালু করুন।</string>
     <string name="allowance_complete_off_pin_subtitle">Main Protection বন্ধ করতে Self-Lock PIN দিন।</string>
-    <string name="allowance_pin_setup_subtitle">Temporary Unlock ব্যবহার করতে Self-Lock PIN সেট করুন।</string>
+    <string name="allowance_pin_setup_subtitle">Allowance unlock ও bypass ব্যবহার করতে Self-Lock PIN সেট করুন।</string>
+
+    <!-- Study Mode minimal session & Break Early Exit (Task 2.7a / §9a) -->
+    <string name="study_timer_card_title">ফোকাস ও বিরতির টাইমার</string>
+    <string name="study_config_summary">%1$d মিনিট ফোকাস · %2$d মিনিট ছোট বিরতি · %3$d মিনিট বড় বিরতি প্রতি %4$dটি পর</string>
+    <string name="study_strict_default_title">স্ট্রিক্ট ফোকাস</string>
+    <string name="study_strict_default_sub">ফোকাস সময়ে পজ ও আগে থামানো বন্ধ থাকে। বিরতিতে স্ট্রিক্ট ফোকাস উঠে যায়।</string>
+    <string name="study_start_focus">ফোকাস সেশন শুরু করুন</string>
+    <string name="study_idle_break_note">সাধারণ ফোকাস অংশ আগে শেষ করলে Emergency Allowance খরচ হয় না। চলমান বিরতি আগে শেষ করলে PIN দিয়ে বাকি মিনিট কাটা হয়।</string>
+    <string name="study_phase_focus">ফোকাস সেশন</string>
+    <string name="study_phase_short_break">ছোট বিরতি</string>
+    <string name="study_phase_long_break">বড় বিরতি</string>
+    <string name="study_cycle_label">চক্র %1$d · %2$dটি ফোকাস শেষ</string>
+    <string name="study_strict_badge">স্ট্রিক্ট ফোকাস</string>
+    <string name="study_break_lifted_note">বিরতি চলছে। বিরতির সময় স্ট্রিক্ট ফোকাস উঠে যায় এবং পজ বা রিজিউম করা যায়।</string>
+    <string name="study_pause_btn">পজ</string>
+    <string name="study_resume_btn">চালু করুন</string>
+    <string name="study_paused_badge">বিরতিতে</string>
+    <string name="study_strict_pause_blocked">স্ট্রিক্ট ফোকাস: পজ করা যাবে না, টাইমার শেষ না হওয়া পর্যন্ত সেশন চলবে।</string>
+    <string name="study_stop_focus_early">ফোকাস আগে থামান</string>
+    <string name="study_finish_focus_start_break">ফোকাস শেষ করে বিরতি নিন</string>
+    <string name="study_focus_stopped_free_toast">ফোকাস আগে থামানো ও অসম্পূর্ণ হিসেবে লগ হয়েছে। কোনো সময় কাটা হয়নি।</string>
+    <string name="study_end_break_early">বিরতি আগে শেষ করুন</string>
+    <string name="study_break_early_exit_scope">বিরতির সীমা · %1$s</string>
+    <string name="study_break_early_exit_done">বিরতি আগে শেষ হয়েছে এবং অসম্পূর্ণ হিসেবে লগ হয়েছে।</string>
+    <string name="study_break_early_exit_cost_note">এই বিরতি আগে শেষ করতে Emergency Allowance থেকে %1$d মিনিট ও Self-Lock PIN লাগবে।</string>
+    <string name="study_protection_off_early_exit_note">Main Protection বন্ধ থাকায় allowance নেওয়া যাবে না। বিরতি শেষ হতে দিন বা আগে সুরক্ষা চালু করুন।</string>
+    <string name="study_strict_bypass_btn">দিনে একবারের বাইপাস নিন</string>
+    <string name="study_strict_bypass_used">আজকের দিনে একবারের স্ট্রিক্ট ফোকাস বাইপাস ব্যবহার হয়ে গেছে।</string>
+    <string name="study_strict_bypass_note">স্ট্রিক্ট ফোকাস বাইপাস দিনে একবার Self-Lock PIN দিয়ে নেওয়া যায় এবং এটি Emergency Allowance থেকে আলাদা।</string>
+    <string name="study_strict_bypass_pin_title">স্ট্রিক্ট ফোকাস শেষ করবেন?</string>
+    <string name="study_strict_bypass_pin_subtitle">আজকের দিনে একবারের স্ট্রিক্ট ফোকাস বাইপাস নিতে Self-Lock PIN দিন। এতে কোনো allowance খরচ হবে না।</string>
+    <string name="study_strict_bypass_done_toast">আজকের একবারের বাইপাসে স্ট্রিক্ট ফোকাস শেষ হয়েছে।</string>
+    <string name="study_strict_pin_setup_subtitle">আজকের একবারের স্ট্রিক্ট ফোকাস বাইপাস যাচাই করতে Self-Lock PIN সেট করুন।</string>
 
 </resources>
 

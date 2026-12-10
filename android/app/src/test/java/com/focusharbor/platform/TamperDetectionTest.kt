@@ -494,6 +494,12 @@ class TamperDetectionTest {
         override suspend fun updateEmergencyAllowanceResetTime(time: String) {
             state.value = state.value?.copy(emergencyAllowanceResetTime = time)
         }
+        override suspend fun updateStrictFocusDefault(enabled: Boolean) {
+            state.value = state.value?.copy(strictFocusDefault = enabled)
+        }
+        override suspend fun updateStrictBypassDay(day: String?) {
+            state.value = state.value?.copy(strictBypassDay = day)
+        }
     }
 
     private class InMemoryStartupPreferencesStore : StartupPreferencesStore {

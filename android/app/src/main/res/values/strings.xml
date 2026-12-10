@@ -537,7 +537,19 @@
     <string name="allowance_request_exhausted">Nothing is available until the next reset at %1$s.</string>
     <string name="allowance_break_exit_title">End break early</string>
     <string name="allowance_break_remaining">Remaining break: %1$d min</string>
-    <string name="allowance_break_draw_once">Draw once from the pool when this break ends early.</string>
+    <string name="allowance_break_draw_once">This fixed amount is drawn once when the break ends early.</string>
+    <string name="allowance_break_use_pool">Use %1$d min from the pool</string>
+    <string name="allowance_break_exit_exhausted">There is not enough pool time or grant capacity for this early exit. Next reset: %1$s.</string>
+    <string name="allowance_break_pool_short_hint">Shared pool has under %1$d min left. Tap Use a grant below if a grant is available.</string>
+    <string name="allowance_break_exit_pin_title">Confirm early exit</string>
+    <string name="allowance_break_exit_pin_subtitle">Enter your Self-Lock PIN to end the break early.</string>
+    <string name="allowance_bypass_title">Temporary Bypass</string>
+    <string name="allowance_bypass_scope">Temporarily bypass %1$s blocking.</string>
+    <string name="allowance_bypass_pin_title">Confirm Temporary Bypass</string>
+    <string name="allowance_bypass_pin_subtitle">Enter your Self-Lock PIN to temporarily bypass %1$s.</string>
+    <string name="allowance_bypass_button">Bypass with PIN</string>
+    <string name="allowance_bypass_active">Bypass active</string>
+    <string name="reels_bypass_hard_lock_note">A running 10-second hard lock cannot be skipped.</string>
     <string name="allowance_pin_title">Confirm Temporary Unlock</string>
     <string name="allowance_pin_subtitle">Enter your Self-Lock PIN to unlock %1$s.</string>
     <string name="allowance_unlock_picker_title">Choose an app to unlock</string>
@@ -547,12 +559,44 @@
     <string name="prot_card_title_paused">Protection paused</string>
     <string name="prot_card_sub_paused">Main Protection resumes when the pause ends.</string>
 
-
     <string name="allowance_started_pause">Allowance action started.</string>
     <string name="allowance_start_failed">Allowance action could not start. Check the remaining time and try again.</string>
     <string name="allowance_quick_pause_protection_off">Turn Main Protection on before starting a Quick Pause.</string>
     <string name="allowance_complete_off_pin_subtitle">Enter your Self-Lock PIN to turn Main Protection off.</string>
-    <string name="allowance_pin_setup_subtitle">Set a Self-Lock PIN to use Temporary Unlock.</string>
+    <string name="allowance_pin_setup_subtitle">Set a Self-Lock PIN to use allowance unlocks and bypasses.</string>
+
+    <!-- Study Mode minimal session & Break Early Exit (Task 2.7a / §9a) -->
+    <string name="study_timer_card_title">Focus &amp; Break Timer</string>
+    <string name="study_config_summary">%1$d min focus · %2$d min short break · %3$d min long break every %4$d</string>
+    <string name="study_strict_default_title">Strict Focus</string>
+    <string name="study_strict_default_sub">Lock pause and early stop during focus phases. Strict Focus lifts during breaks.</string>
+    <string name="study_start_focus">Start focus session</string>
+    <string name="study_idle_break_note">Ending an unrestricted focus segment early never uses Emergency Allowance. Ending a running break early draws its remaining minutes with your PIN.</string>
+    <string name="study_phase_focus">Focus session</string>
+    <string name="study_phase_short_break">Short break</string>
+    <string name="study_phase_long_break">Long break</string>
+    <string name="study_cycle_label">Cycle %1$d · %2$d focus completed</string>
+    <string name="study_strict_badge">Strict Focus</string>
+    <string name="study_break_lifted_note">Break active. Strict Focus lifts during breaks, and Pause or Resume is available.</string>
+    <string name="study_pause_btn">Pause</string>
+    <string name="study_resume_btn">Resume</string>
+    <string name="study_paused_badge">Paused</string>
+    <string name="study_strict_pause_blocked">Strict Focus: no pausing, the session runs until the timer ends.</string>
+    <string name="study_stop_focus_early">Stop focus early</string>
+    <string name="study_finish_focus_start_break">Finish focus &amp; start break</string>
+    <string name="study_focus_stopped_free_toast">Focus stopped early and logged as incomplete. No allowance was charged.</string>
+    <string name="study_end_break_early">End break early</string>
+    <string name="study_break_early_exit_scope">Break restriction · %1$s</string>
+    <string name="study_break_early_exit_done">Break ended early and logged as incomplete.</string>
+    <string name="study_break_early_exit_cost_note">Ending this break early requires %1$d min from Emergency Allowance and Self-Lock PIN confirmation.</string>
+    <string name="study_protection_off_early_exit_note">Main Protection is off, so allowance draws are disabled. Let the break finish or turn protection on first.</string>
+    <string name="study_strict_bypass_btn">Use once-a-day bypass</string>
+    <string name="study_strict_bypass_used">Today\'s once-a-day Strict Focus bypass is already used.</string>
+    <string name="study_strict_bypass_note">Strict Focus bypass is once per day with your Self-Lock PIN and stays separate from Emergency Allowance.</string>
+    <string name="study_strict_bypass_pin_title">End Strict Focus?</string>
+    <string name="study_strict_bypass_pin_subtitle">Enter your Self-Lock PIN to use today\'s once-a-day Strict Focus bypass. No allowance is used.</string>
+    <string name="study_strict_bypass_done_toast">Strict Focus ended with today\'s once-a-day bypass.</string>
+    <string name="study_strict_pin_setup_subtitle">Set a Self-Lock PIN to verify today\'s once-a-day Strict Focus bypass.</string>
 
 </resources>
 

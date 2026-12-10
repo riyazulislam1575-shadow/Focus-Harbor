@@ -23,6 +23,9 @@ import com.focusharbor.security.AppPreferencesPinLockStateStore
 import com.focusharbor.security.PinManager
 import com.focusharbor.security.PinVerifier
 import com.focusharbor.service.accessibility.AttemptCounter
+import com.focusharbor.study.AndroidStudyClock
+import com.focusharbor.study.RoomPomodoroSessionStore
+import com.focusharbor.study.StudySessionController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,6 +56,13 @@ class FocusHarborApplication : Application() {
             database = database,
             preferencesRepository = appPreferencesRepository,
             clock = AndroidAllowanceClock(this),
+        )
+    }
+
+    val studySessionController: StudySessionController by lazy {
+        StudySessionController(
+            sessionStore = RoomPomodoroSessionStore(database.pomodoroSessionDao()),
+            clock = AndroidStudyClock(),
         )
     }
 
@@ -163,6 +173,9 @@ class FocusHarborApplication : Application() {
         }
         applicationScope.launch {
             pauseAllowanceRepository.runMaintenanceLoop()
+        }
+        applicationScope.launch {
+            studySessionController.runTickerLoop()
         }
         applicationScope.launch {
             var lastProtectionEnabled: Boolean? = null

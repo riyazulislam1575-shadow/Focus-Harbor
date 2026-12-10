@@ -11,6 +11,7 @@ import com.focusharbor.data.db.dao.BlockedAttemptLogDao
 import com.focusharbor.data.db.dao.BlockedWebsiteDao
 import com.focusharbor.data.db.dao.EmergencyAllowanceStateDao
 import com.focusharbor.data.db.dao.PauseLogDao
+import com.focusharbor.data.db.dao.PomodoroSessionDao
 import com.focusharbor.data.db.dao.ScheduleDao
 import com.focusharbor.data.db.dao.SoundAssetDao
 import com.focusharbor.data.db.dao.TrackedAppDao
@@ -67,6 +68,7 @@ import com.focusharbor.data.db.entity.WorryTimeScheduleEntity
 abstract class FocusHarborDatabase : RoomDatabase() {
     abstract fun appPreferencesDao(): AppPreferencesDao
     abstract fun pauseLogDao(): PauseLogDao
+    abstract fun pomodoroSessionDao(): PomodoroSessionDao
     abstract fun emergencyAllowanceStateDao(): EmergencyAllowanceStateDao
     abstract fun blockedAttemptLogDao(): BlockedAttemptLogDao
     abstract fun blockedWebsiteDao(): BlockedWebsiteDao
