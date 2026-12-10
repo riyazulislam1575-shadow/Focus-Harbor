@@ -826,7 +826,6 @@ fun FocusHarborApp(
                     lockoutUntilMs = preferences.pinLockoutUntil,
                     fingerprintEnabled = preferences.fingerprintUnlockEnabled,
                     unlockFirstMethod = preferences.pinUnlockFirstMethod,
-                    allowBiometric = purpose == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN,
                     testBiometricAvailabilityOverride = testPinModalBiometricAvailabilityOverride,
                     onDismiss = {
                         activePinVerifyPurpose = null

@@ -235,6 +235,9 @@ class PinAndProfileUiTest {
         assertEquals("biometric", selectedMethod)
 
         composeRule.onNodeWithTag("pin_modal_card").assertIsDisplayed()
+        assertTrue(
+            composeRule.onAllNodesWithTag("pin_modal_biometric_btn").fetchSemanticsNodes().isEmpty(),
+        )
         listOf("1", "2", "3", "4", "5").forEach { digit ->
             composeRule.onNodeWithTag("pin_modal_key_$digit").performClick()
         }
@@ -315,6 +318,56 @@ class PinAndProfileUiTest {
         assertTrue("Expected existing profile sheet header below top edge", editBounds.top >= 0.dp)
         composeRule.onNodeWithTag("fp_sheet_save_btn").performClick()
         assertEquals(1, saveCount)
+    }
+
+    @Test
+    fun regularProtectionOffPinPromptShowsBiometricWhenEnabledAndAvailable() {
+        val fakeDao = InMemoryAppPreferencesDao(
+            PrototypeDefaults.defaultAppPreferencesEntity().copy(
+                protectionEnabled = true,
+                setupCompleted = true,
+                setupStep = 4,
+                pinHash = "hash-12345",
+                fingerprintUnlockEnabled = true,
+                pinUnlockFirstMethod = "pin",
+            ),
+        )
+        val repository = AppPreferencesRepository(
+            dao = fakeDao,
+            dataStore = InMemoryStartupPreferencesStore(),
+        )
+
+        composeRule.setContent {
+            val prefs by repository.preferencesFlow.collectAsState(
+                initial = PrototypeDefaults.defaultAppPreferencesEntity(),
+            )
+            val scope = rememberCoroutineScope()
+            val monitor = ProtectionMonitor(
+                preferencesRepository = repository,
+                scope = scope,
+                statusInspector = { healthyEnvironmentStatus() },
+            )
+            FocusHarborTheme {
+                FocusHarborApp(
+                    preferences = prefs,
+                    preferencesRepository = repository,
+                    protectionMonitor = monitor,
+                    testPinModalBiometricAvailabilityOverride = true,
+                    onVerifyPinOverride = { true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("nav_tab_${FocusHarborTab.SETTINGS.route}").performClick()
+        composeRule.onNodeWithText("Pause & Emergency Allowance").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Complete Off with PIN").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Complete Off with PIN").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithTag("pin_modal_container").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("pin_modal_biometric_btn").assertIsDisplayed()
     }
 
     private fun healthyEnvironmentStatus(): ProtectionEnvironmentStatus =

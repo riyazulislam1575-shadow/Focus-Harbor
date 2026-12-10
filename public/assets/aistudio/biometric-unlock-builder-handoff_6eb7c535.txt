@@ -1,0 +1,137 @@
+FOCUS HARBOR — BIOMETRIC UNLOCK FIX
+SELF-CONTAINED BUILDER INSTRUCTIONS (TXT ONLY; NO PATCH FILE REQUIRED)
+
+Repository: riyazulislam1575-shadow/Focus-Harbor
+
+REMOTE STATE CHECKED BEFORE PREPARING THIS FILE
+- GitHub main was e070cd28dc5f8ced1986fa91563cb937f432b83e.
+- Android compile check #44 on e070cd2 completed successfully. It ran assembleDebug and testDebugUnitTest; it did not run instrumentation/device tests.
+- The e070cd2 commit includes the Task 2.6 Plan update and an unrelated README artifact at public/assets/aistudio/task2-6-verification-complete-010f15d-README_f8cb2e6a.txt. Do not reapply Task 2.6 changes or touch that README for this fix.
+- If main has advanced by the time you begin, inspect the current files first and adapt these instructions; do not overwrite newer or unrelated work.
+
+USER-REPORTED ISSUE
+When opening an ordinary Self-Lock PIN verification prompt, the Android biometric prompt does not appear and the “Use biometric” button is missing. The user reports seeing biometric only in the Set/Change Self-Lock PIN flow.
+
+ROOT CAUSE FOUND
+In FocusHarborApp.kt, PinModal is called with:
+    allowBiometric = purpose == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN
+That makes biometric unavailable in every ordinary PIN verification purpose. PinModal then hides the button and prevents biometric-first auto-launch even when Biometric unlock is enabled and Android reports enrolled, usable biometrics.
+
+MAKE THESE SOURCE EDITS
+
+1) File: android/app/src/main/java/com/focusharbor/ui/security/PinModal.kt
+
+A. In the PinModal parameter list, remove this parameter:
+    allowBiometric: Boolean = true,
+
+B. Replace the current biometric eligibility block that uses biometricAllowedByFlow / allowBiometric with:
+
+    val canUseBiometric = PinModalUnlockPolicy.canLaunchBiometric(
+        biometricEnabled = fingerprintEnabled,
+        canUseBiometricHardware = biometricHardwareAvailable,
+        isLockedOut = isLocked,
+    )
+    val showBiometricButton = fingerprintEnabled && biometricHardwareAvailable
+
+C. Update the LaunchedEffect so allowBiometric is not a key and not used in the policy call. It should be:
+
+    LaunchedEffect(unlockFirstMethod, fingerprintEnabled, biometricHardwareAvailable, isLocked) {
+        if (!autoLaunchAttempted &&
+            PinModalUnlockPolicy.shouldAutoLaunchBiometric(
+                firstMethod = unlockFirstMethod,
+                biometricEnabled = fingerprintEnabled,
+                canUseBiometricHardware = biometricHardwareAvailable,
+                isLockedOut = isLocked,
+            )
+        ) {
+            autoLaunchAttempted = true
+            launchBiometricPrompt()
+        }
+    }
+
+2) File: android/app/src/main/java/com/focusharbor/ui/FocusHarborApp.kt
+
+In the PinModal call under activePinVerifyPurpose, remove this argument:
+    allowBiometric = purpose == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN,
+
+Do not add another purpose-specific biometric restriction. PinModal is the normal Self-Lock PIN verification UI; Set New PIN and Recovery use separate flows.
+
+3) File: android/app/src/androidTest/java/com/focusharbor/ui/PinAndProfileUiTest.kt
+
+Add a Compose UI regression test that opens Settings > Pause & Emergency Allowance > Complete Off with PIN, with fingerprintUnlockEnabled=true, pinUnlockFirstMethod="pin", and testPinModalBiometricAvailabilityOverride=true. Assert that pin_modal_biometric_btn is displayed. Use the following test body (existing imports/helpers in this file should be reused):
+
+    @Test
+    fun regularProtectionOffPinPromptShowsBiometricWhenEnabledAndAvailable() {
+        val fakeDao = InMemoryAppPreferencesDao(
+            PrototypeDefaults.defaultAppPreferencesEntity().copy(
+                protectionEnabled = true,
+                setupCompleted = true,
+                setupStep = 4,
+                pinHash = "hash-12345",
+                fingerprintUnlockEnabled = true,
+                pinUnlockFirstMethod = "pin",
+            ),
+        )
+        val repository = AppPreferencesRepository(
+            dao = fakeDao,
+            dataStore = InMemoryStartupPreferencesStore(),
+        )
+
+        composeRule.setContent {
+            val prefs by repository.preferencesFlow.collectAsState(
+                initial = PrototypeDefaults.defaultAppPreferencesEntity(),
+            )
+            val scope = rememberCoroutineScope()
+            val monitor = ProtectionMonitor(
+                preferencesRepository = repository,
+                scope = scope,
+                statusInspector = { healthyEnvironmentStatus() },
+            )
+            FocusHarborTheme {
+                FocusHarborApp(
+                    preferences = prefs,
+                    preferencesRepository = repository,
+                    protectionMonitor = monitor,
+                    testPinModalBiometricAvailabilityOverride = true,
+                    onVerifyPinOverride = { true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("nav_tab_${FocusHarborTab.SETTINGS.route}").performClick()
+        composeRule.onNodeWithText("Pause & Emergency Allowance").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Complete Off with PIN").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Complete Off with PIN").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithTag("pin_modal_container").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("pin_modal_biometric_btn").assertIsDisplayed()
+    }
+
+Also, in the existing test fix3_settingsFirstUnlockMethodSelectorPersistsAndBiometricFallbackKeepsKeypadUsable, where the biometric availability override is false, add this assertion immediately after the PinModal card is asserted displayed:
+
+        assertTrue(
+            composeRule.onAllNodesWithTag("pin_modal_biometric_btn").fetchSemanticsNodes().isEmpty(),
+        )
+
+EXPECTED BEHAVIOR / ACCEPTANCE CRITERIA
+- For ordinary Self-Lock PIN verification (Protection off, allowance actions/bypasses, and Strict Focus PIN verification), biometric is offered when the user preference is enabled and Android reports usable enrolled biometrics.
+- PIN-first: keypad appears immediately and “Use biometric” is available.
+- System biometric prompt first: Android BiometricPrompt launches once when enabled/available and the PIN is not locked out; cancel/failure/error falls back to the keypad.
+- Preserve lockout policy: biometric authentication is unavailable during PIN lockout. Do not increment PIN retries for a cancelled/failed biometric attempt.
+- Set New PIN and Recovery behavior remain unchanged. Continue using Android BiometricPrompt; do not add custom biometric handling.
+- Do not alter the PIN-first default or the user's stored unlock-first setting.
+
+VERIFICATION
+Run and report the actual result for:
+- :app:testDebugUnitTest
+- :app:compileDebugAndroidTestKotlin
+- :app:connectedAndroidTest or a supported-device manual check, if available
+The existing GitHub Actions run #44 only covers assembleDebug and testDebugUnitTest, not instrumentation. The local patch workspace could not run Android/Gradle tests because it has no Gradle wrapper/installation or Android SDK and only Java 11 is available. Do not claim tests passed unless actually run.
+
+SCOPE AND DELIVERY RULES
+- Keep this focused on the biometric unlock bug. Do not combine it with the Task 2.7 allowance audit or unrelated Plan/README cleanup.
+- Do not push directly to main or merge. Work on an isolated branch / return a diff for review. Ask the user before any push or merge.
+- Do not overwrite unrelated Builder/local changes. Report the three changed files, test results, and commit/push status when done.
