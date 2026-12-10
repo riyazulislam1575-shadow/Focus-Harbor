@@ -24,6 +24,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                runCatching { app.pauseAllowanceRepository.reconcileNow() }
                 runCatching { app.appPreferencesRepository.resetPinLockoutOnDeviceBoot() }
                 // Detect whether Private DNS / Accessibility / Overlay was tampered across reboot;
                 // never auto-resumes protection if already OFF.

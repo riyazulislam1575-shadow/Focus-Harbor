@@ -55,6 +55,7 @@ fun SettingsRouteScreen(
     environment: ProtectionEnvironmentStatus,
     contentPadding: PaddingValues,
     onOpenProtectionOverview: () -> Unit,
+    onOpenPauseAllowance: () -> Unit,
     onOpenCommitmentSecurity: () -> Unit,
     onToggleSplashAnimation: (Boolean) -> Unit,
     onShowComingSoon: (String) -> Unit,
@@ -138,6 +139,13 @@ fun SettingsRouteScreen(
                 title = titleProtSettings,
                 subtitle = stringResource(R.string.settings_row_prot_settings_sub),
                 onClick = { onShowComingSoon(titleProtSettings) },
+            )
+            SettingsDivider()
+            SettingsActionRow(
+                iconKey = FocusHarborIcons.TIMER,
+                title = stringResource(R.string.settings_row_pause_allowance),
+                subtitle = stringResource(R.string.settings_row_pause_allowance_sub),
+                onClick = onOpenPauseAllowance,
             )
             SettingsDivider()
             SettingsActionRow(

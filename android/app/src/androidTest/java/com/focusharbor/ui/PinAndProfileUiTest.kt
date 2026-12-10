@@ -320,7 +320,7 @@ class PinAndProfileUiTest {
     private fun healthyEnvironmentStatus(): ProtectionEnvironmentStatus =
         ProtectionEnvironmentStatus(
             privateDnsActive = true,
-            privateDnsHostname = PrototypeDefaults.ADGUARD_FAMILY_DNS_HOST,
+            privateDnsHostname = PrototypeDefaults.REQUIRED_PRIVATE_DNS_HOST,
             hasActiveNetwork = true,
             networkPresent = true,
             displayOverOtherAppsGranted = true,
@@ -423,6 +423,14 @@ class PinAndProfileUiTest {
 
         override suspend fun updateWebsiteBlockerRedirectUrl(url: String) {
             state.value = state.value?.copy(websiteBlockerRedirectUrl = url)
+        }
+
+        override suspend fun updateDailyPauseAllowanceMinutes(minutes: Int) {
+            state.value = state.value?.copy(dailyPauseAllowanceMinutes = minutes)
+        }
+
+        override suspend fun updateEmergencyAllowanceResetTime(time: String) {
+            state.value = state.value?.copy(emergencyAllowanceResetTime = time)
         }
     }
 

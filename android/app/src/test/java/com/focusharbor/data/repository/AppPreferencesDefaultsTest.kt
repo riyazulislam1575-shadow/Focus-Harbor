@@ -337,6 +337,14 @@ class AppPreferencesDefaultsTest {
         override suspend fun updateWebsiteBlockerRedirectUrl(url: String) {
             state.value = state.value?.copy(websiteBlockerRedirectUrl = url)
         }
+
+        override suspend fun updateDailyPauseAllowanceMinutes(minutes: Int) {
+            state.value = state.value?.copy(dailyPauseAllowanceMinutes = minutes)
+        }
+
+        override suspend fun updateEmergencyAllowanceResetTime(time: String) {
+            state.value = state.value?.copy(emergencyAllowanceResetTime = time)
+        }
     }
 
     private class FakeStartupPreferencesStore : StartupPreferencesStore {

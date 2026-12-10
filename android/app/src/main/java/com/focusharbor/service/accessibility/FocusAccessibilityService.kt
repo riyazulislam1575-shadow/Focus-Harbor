@@ -47,6 +47,7 @@ class FocusAccessibilityService : AccessibilityService() {
     private var blockedWebsitesCollectorJob: Job? = null
     private var schedulesCollectorJob: Job? = null
     private var trackedAppsCollectorJob: Job? = null
+    private var allowanceCollectorJob: Job? = null
     private var profileBoundaryJob: Job? = null
     private var websiteRedirectJob: Job? = null
 
@@ -64,6 +65,12 @@ class FocusAccessibilityService : AccessibilityService() {
 
     @Volatile
     private var latestWhitelistedPackages: Set<String> = emptySet()
+
+    @Volatile
+    private var latestTemporaryUnlockPackages: Set<String> = emptySet()
+
+    @Volatile
+    private var isProtectionTemporarilyPaused: Boolean = false
 
     @Volatile
     private var browserPackages: Set<String> = emptySet()
@@ -96,6 +103,35 @@ class FocusAccessibilityService : AccessibilityService() {
             app.appPreferencesRepository.preferencesFlow.collect { prefs ->
                 latestPreferences = prefs
                 app.attemptCounter.onProtectionEnabledChanged(prefs.protectionEnabled)
+            }
+        }
+        allowanceCollectorJob = scope.launch {
+            runCatching { app.pauseAllowanceRepository.reconcileNow() }
+            var previousUnlockPackages = latestTemporaryUnlockPackages
+            var previousProtectionPause = isProtectionTemporarilyPaused
+            app.pauseAllowanceRepository.snapshotFlow.collect { snapshot ->
+                val nextUnlockPackages = snapshot?.activeAppUnlockPackages.orEmpty()
+                val nextProtectionPause = snapshot?.protectionPauseActive == true
+                latestTemporaryUnlockPackages = nextUnlockPackages
+                isProtectionTemporarilyPaused = nextProtectionPause
+                if ((previousUnlockPackages != nextUnlockPackages || previousProtectionPause != nextProtectionPause) &&
+                    !nextProtectionPause
+                ) {
+                    val prefs = latestPreferences
+                    val target = lastForegroundPackage
+                    if (prefs?.protectionEnabled == true && !target.isNullOrBlank()) {
+                        val env = app.protectionMonitor.environmentFlow.value
+                        recomputeActiveProfileUnion(app)
+                        evaluateAppBlockerOnTransition(
+                            app = app,
+                            targetPackage = target,
+                            protectionEnabled = prefs.protectionEnabled,
+                            env = env,
+                        )
+                    }
+                }
+                previousUnlockPackages = nextUnlockPackages
+                previousProtectionPause = nextProtectionPause
             }
         }
         blockedWebsitesCollectorJob = scope.launch {
@@ -191,7 +227,7 @@ class FocusAccessibilityService : AccessibilityService() {
         val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
             protectionEnabled = prefs.protectionEnabled,
             env = env,
-            isPaused = false,
+            isPaused = isProtectionTemporarilyPaused,
             packageName = targetPackage,
         )
         if (gate !is BlockingGateDecision.Enforce) {
@@ -305,7 +341,7 @@ class FocusAccessibilityService : AccessibilityService() {
         val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
             protectionEnabled = protectionEnabled,
             env = env,
-            isPaused = false,
+            isPaused = isProtectionTemporarilyPaused,
             packageName = targetPackage,
             systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
         )
@@ -329,17 +365,13 @@ class FocusAccessibilityService : AccessibilityService() {
                 AppBlockPolicy.evaluate(
                     rule = rule,
                     usedMinutesToday = usedMinutes,
-                    tempUnlocked = false, // TODO(Task 2.7/2.8): Wire live Temporary Unlock bypass state.
+                    tempUnlocked = targetPackage in latestTemporaryUnlockPackages,
                 )
             }
-            val finalDecision = when (perAppDecision) {
-                is AppBlockDecision.Blocked -> perAppDecision
-                else -> if (targetPackage in activeProfileUnion) {
-                    AppBlockDecision.Blocked(AppBlockReason.FOCUS_PROFILE)
-                } else {
-                    perAppDecision
-                }
-            }
+            val finalDecision = AppBlockPolicy.applyFocusProfileBlock(
+                appBlockDecision = perAppDecision,
+                focusProfileBlocksPackage = targetPackage in activeProfileUnion,
+            )
             if (finalDecision !is AppBlockDecision.None || (rule != null && rule.blockMode != AppBlockRulesRepository.BLOCK_MODE_NONE)) {
                 Log.d(
                     APP_BLOCK_TAG,
@@ -360,7 +392,7 @@ class FocusAccessibilityService : AccessibilityService() {
         val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
             protectionEnabled = prefs.protectionEnabled,
             env = env,
-            isPaused = false,
+            isPaused = isProtectionTemporarilyPaused,
             packageName = targetPackage,
             systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
         )
@@ -525,6 +557,8 @@ class FocusAccessibilityService : AccessibilityService() {
         schedulesCollectorJob = null
         trackedAppsCollectorJob?.cancel()
         trackedAppsCollectorJob = null
+        allowanceCollectorJob?.cancel()
+        allowanceCollectorJob = null
         profileBoundaryJob?.cancel()
         profileBoundaryJob = null
         websiteRedirectJob?.cancel()
@@ -535,6 +569,8 @@ class FocusAccessibilityService : AccessibilityService() {
         latestBlockedDomains = emptyList()
         latestSchedules = emptyList()
         latestWhitelistedPackages = emptySet()
+        latestTemporaryUnlockPackages = emptySet()
+        isProtectionTemporarilyPaused = false
         _activeProfilePackages.value = emptySet()
         browserPackages = emptySet()
         lastLoggedKey = null

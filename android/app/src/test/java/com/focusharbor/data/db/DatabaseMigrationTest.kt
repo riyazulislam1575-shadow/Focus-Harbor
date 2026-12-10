@@ -17,17 +17,23 @@ import org.junit.Test
 class DatabaseMigrationTest {
 
     @Test
-    fun databaseVersionIsTwoAndRegistersMigration1To2() {
-        val database = readExportedSchemaDatabase()
-        assertEquals(2, database.getValue("version").jsonPrimitive.int)
+    fun databaseVersionIsThreeAndRegistersBothMigrations() {
+        val database = readExportedSchemaDatabase(SCHEMA_V3_RELATIVE_PATH)
+        assertEquals(3, database.getValue("version").jsonPrimitive.int)
 
         val migrations = FocusHarborDatabase.MIGRATIONS
         assertTrue(
             "Expected MIGRATION_1_2 (1 -> 2) in FocusHarborDatabase.MIGRATIONS",
             migrations.any { it.startVersion == 1 && it.endVersion == 2 },
         )
+        assertTrue(
+            "Expected MIGRATION_2_3 (2 -> 3) in FocusHarborDatabase.MIGRATIONS",
+            migrations.any { it.startVersion == 2 && it.endVersion == 3 },
+        )
         assertEquals(1, FocusHarborDatabase.MIGRATION_1_2.startVersion)
         assertEquals(2, FocusHarborDatabase.MIGRATION_1_2.endVersion)
+        assertEquals(2, FocusHarborDatabase.MIGRATION_2_3.startVersion)
+        assertEquals(3, FocusHarborDatabase.MIGRATION_2_3.endVersion)
     }
 
     @Test
@@ -61,6 +67,62 @@ class DatabaseMigrationTest {
     }
 
     @Test
+    fun migration2To3AddsAllowanceClockColumnsAndPauseLogIndex() {
+        val executedSql = mutableListOf<String>()
+        val proxyDb = Proxy.newProxyInstance(
+            SupportSQLiteDatabase::class.java.classLoader,
+            arrayOf(SupportSQLiteDatabase::class.java),
+        ) { _, method, args ->
+            when (method.name) {
+                "execSQL" -> {
+                    (args?.firstOrNull() as? String)?.let(executedSql::add)
+                    Unit
+                }
+                "isOpen" -> true
+                "inTransaction" -> false
+                else -> defaultReturnValue(method.returnType)
+            }
+        } as SupportSQLiteDatabase
+
+        FocusHarborDatabase.MIGRATION_2_3.migrate(proxyDb)
+
+        assertTrue(executedSql.any { it.contains("ADD COLUMN startedElapsedRealtimeMs INTEGER NOT NULL DEFAULT 0") })
+        assertTrue(executedSql.any { it.contains("ADD COLUMN startedBootCount INTEGER NOT NULL DEFAULT -1") })
+        assertTrue(executedSql.any { it.contains("ADD COLUMN targetPackageName TEXT") })
+        assertTrue(executedSql.any { it.contains("ADD COLUMN lastMeteredRemainderMs INTEGER NOT NULL DEFAULT 0") })
+        assertTrue(executedSql.any { it.contains("ADD COLUMN resetScheduleAnchorBootCount INTEGER NOT NULL DEFAULT -1") })
+        assertTrue(executedSql.any { it.contains("CREATE INDEX IF NOT EXISTS index_pause_logs_startedAt") })
+    }
+
+    @Test
+    fun exportedSchemaV3ContainsAllowanceClockColumnsAndPauseLogIndex() {
+        val database = readExportedSchemaDatabase(SCHEMA_V3_RELATIVE_PATH)
+        assertEquals(3, database.getValue("version").jsonPrimitive.int)
+        val entities = database.getValue("entities").jsonArray.map { it.jsonObject }
+
+        val pauseLogs = requireNotNull(entities.firstOrNull {
+            it.getValue("tableName").jsonPrimitive.content == "pause_logs"
+        }) { "Missing pause_logs table in Room v3 schema export" }
+        val pauseColumns = pauseLogs.getValue("fields").jsonArray
+            .map { it.jsonObject.getValue("columnName").jsonPrimitive.content }.toSet()
+        assertTrue("startedElapsedRealtimeMs" in pauseColumns)
+        assertTrue("startedBootCount" in pauseColumns)
+        assertTrue("targetPackageName" in pauseColumns)
+        assertTrue(pauseLogs.getValue("indices").jsonArray.any { index ->
+            index.jsonObject.getValue("name").jsonPrimitive.content == "index_pause_logs_startedAt"
+        })
+
+        val allowanceState = requireNotNull(entities.firstOrNull {
+            it.getValue("tableName").jsonPrimitive.content == "emergency_allowance_state"
+        }) { "Missing emergency_allowance_state table in Room v3 schema export" }
+        val stateColumns = allowanceState.getValue("fields").jsonArray
+            .map { it.jsonObject.getValue("columnName").jsonPrimitive.content }.toSet()
+        assertTrue("lastMeteredElapsedRealtimeMs" in stateColumns)
+        assertTrue("lastMeteredRemainderMs" in stateColumns)
+        assertTrue("resetScheduleAnchorBootCount" in stateColumns)
+    }
+
+    @Test
     fun exportedSchemaV2JsonExistsAndIncludesPinUnlockFirstMethod() {
         val database = readExportedSchemaDatabase()
         assertEquals(2, database.getValue("version").jsonPrimitive.int)
@@ -81,8 +143,11 @@ class DatabaseMigrationTest {
         assertTrue(pinFirstField.getValue("notNull").jsonPrimitive.boolean)
     }
 
-    private fun readExportedSchemaDatabase(): JsonObject {
-        val schemaFile = resolveModuleFile(SCHEMA_V2_RELATIVE_PATH)
+    private fun readExportedSchemaDatabase(): JsonObject =
+        readExportedSchemaDatabase(SCHEMA_V2_RELATIVE_PATH)
+
+    private fun readExportedSchemaDatabase(relativePath: String): JsonObject {
+        val schemaFile = resolveModuleFile(relativePath)
         assertTrue("Expected Room v2 schema export at ${schemaFile.path}", schemaFile.isFile)
         val root = Json.parseToJsonElement(schemaFile.readText(Charsets.UTF_8)).jsonObject
         return root.getValue("database").jsonObject
@@ -106,5 +171,6 @@ class DatabaseMigrationTest {
     private companion object {
         const val EXPECTED_ENTITY_COUNT = 21
         const val SCHEMA_V2_RELATIVE_PATH = "schemas/com.focusharbor.data.db.FocusHarborDatabase/2.json"
+        const val SCHEMA_V3_RELATIVE_PATH = "schemas/com.focusharbor.data.db.FocusHarborDatabase/3.json"
     }
 }

@@ -252,8 +252,8 @@
     <string name="badge_off">বন্ধ</string>
     <string name="badge_inactive">বন্ধ</string>
     <string name="temp_unlock_title">সাময়িক আনলক</string>
-    <string name="temp_unlock_body">এখনই কোনো ব্লক বা লিমিটেড অ্যাপ দরকার? Self-Lock PIN দিয়ে আনলক করুন। মিনিটগুলো আজকের বিরতির সময় (৩০ মিনিট) থেকে কাটা হয়, এটি কখনো ফ্রি বাইপাস নয়। লিমিট মাঝরাতে আবার শুরু হয়।</string>
-    <string name="temp_unlock_btn">PIN দিয়ে ১০ মিনিট আনলক</string>
+    <string name="temp_unlock_body">এখনই কোনো ব্লক বা লিমিটেড অ্যাপ দরকার? Self-Lock PIN দিয়ে সেটি আনলক করুন। সময়টি শেয়ার্ড Pause &amp; Emergency Allowance থেকে কাটা হবে, অথবা পাওয়া গেলে Extra Emergency Grant ব্যবহার করুন।</string>
+    <string name="temp_unlock_btn">অ্যাপ বেছে PIN দিয়ে আনলক</string>
     <string name="app_blocker_footer_note">যেকোনো অ্যাপে ট্যাপ করুন: পুরো ব্লক · দৈনিক লিমিট (নিজের মিনিট) · হুয়াইটলিস্ট। TikTok এখানে নেই; ওটা Reels ও Shorts-এর একটি টগল।</string>
     <string name="whitelist_info_banner">হুয়াইটলিস্টে থাকা অ্যাপ App Blocker ও Focus Profile দুটোর বাইরেই থাকে।</string>
     <string name="whitelist_empty">এখনো কোনো অ্যাপ হুয়াইটলিস্টে নেই</string>
@@ -476,5 +476,83 @@
     <string name="cs_forgot_pin_sub">আপনার ফোনের বায়োমেট্রিক বা ডিভাইস ক্রেডেনশিয়াল দিয়ে ফিরে পান</string>
     <string name="cs_forgot_pin_need_pin_toast">এখনো কোনো Self-Lock PIN সেট করা নেই</string>
     <string name="cs_single_pin_note">এই অ্যাপে কোনো Guardian বা Parent PIN নেই; Self-Lock PIN-ই একমাত্র PIN।</string>
+
+    <!-- Pause & Emergency Allowance (Task 2.7, 02_AppFlow.md §8) -->
+    <string name="allowance_screen_title">Pause &amp; Emergency Allowance</string>
+    <string name="allowance_loading">দৈনিক সময়ের হিসাব আনা হচ্ছে</string>
+    <string name="allowance_summary_left">আজ %1$d মিনিট ব্যবহারযোগ্য</string>
+    <string name="allowance_summary_remaining">শেয়ার্ড পুলে %1$d মিনিট আছে</string>
+    <string name="allowance_remaining_badge">%1$dটি গ্রান্ট বাকি</string>
+    <string name="allowance_reset_info">পরের দৈনিক রিসেট %1$s-এ</string>
+    <string name="allowance_protection_off_note">Main Protection বন্ধ। Quick Pause নিতে আগে এটি চালু করুন।</string>
+    <string name="allowance_protection_paused">Main Protection বিরতিতে আছে। বিরতি শেষ হলে ব্লকিং আবার চালু হবে।</string>
+    <string name="allowance_exhausted">শেয়ার্ড সময় শেষ। %1$s-এ আবার ভরবে।</string>
+    <string name="allowance_quick_pause_title">Quick Pause</string>
+    <string name="allowance_quick_pause_subtitle">অল্প সময়ের জন্য Main Protection বিরতিতে রাখুন। যতটুকু ব্যবহার হবে ততটুকুই কাটা হবে।</string>
+    <string name="allowance_minutes_short">%1$d মিনিট</string>
+    <string name="allowance_custom">নিজের মতো</string>
+    <string name="allowance_custom_title">কাস্টম বিরতি</string>
+    <string name="allowance_custom_subtitle">আজকের বাকি সময়ের মধ্যে ১ থেকে %1$d মিনিট বেছে নিন।</string>
+    <string name="allowance_custom_maximum">সর্বোচ্চ %1$d মিনিট</string>
+    <string name="allowance_start_pause">বিরতি শুরু</string>
+    <string name="allowance_pause_running">একটি Quick Pause চলছে।</string>
+    <string name="allowance_active_title">চলমান বিরতি</string>
+    <string name="allowance_active_remaining">%1$d মিনিট বাকি</string>
+    <string name="allowance_actual_usage_note">শেয়ার্ড পুল থেকে শুধু চলমান সময় কাটা হয়।</string>
+    <string name="allowance_no_active">কোনো বিরতি, আনলক বা বাইপাস চলছে না।</string>
+    <string name="allowance_end_now">এখনই শেষ</string>
+    <string name="allowance_settings_title">দৈনিক সময়</string>
+    <string name="allowance_settings_subtitle">দৈনিক পুল ও রিসেটের সময় ঠিক করুন।</string>
+    <string name="allowance_daily_setting_label">দৈনিক পুল</string>
+    <string name="allowance_daily_setting_subtitle">ডিফল্ট %1$d মিনিট। পরিবর্তন পরের রিসেট থেকে কার্যকর হবে। সর্বোচ্চ ১৮০ মিনিট।</string>
+    <string name="allowance_reset_time_title">দৈনিক রিসেটের সময়</string>
+    <string name="allowance_reset_time_subtitle">আনলক শেষ হবে এবং গ্রান্ট আবার পাওয়া যাবে।</string>
+    <string name="allowance_grants_title">Extra Emergency Grants</string>
+    <string name="allowance_grants_count">আজ ২টির মধ্যে %1$dটি পাওয়া যাবে</string>
+    <string name="allowance_grants_subtitle">প্রতিটি ১০ মিনিট। শেয়ার্ড পুলের বাইরে। Temporary Unlock বা Bypass এবং Focus Session আগে শেষ করার জন্য।</string>
+    <string name="allowance_grant_one_available">Grant 1 পাওয়া যাবে</string>
+    <string name="allowance_grant_one_used">Grant 1 ব্যবহার হয়েছে</string>
+    <string name="allowance_grant_two_available">Grant 2 পাওয়া যাবে</string>
+    <string name="allowance_grant_two_used">Grant 2 ব্যবহার হয়েছে</string>
+    <string name="allowance_complete_off_title">Complete Off</string>
+    <string name="allowance_complete_off_subtitle">আপনি আবার চালু না করা পর্যন্ত Main Protection বন্ধ থাকবে। কোনো সময় কাটা হবে না।</string>
+    <string name="allowance_complete_off_button">PIN দিয়ে Complete Off</string>
+    <string name="allowance_history_title">Pause History</string>
+    <string name="allowance_history_empty">এখনো কোনো বিরতি বা আনলক নেই।</string>
+    <string name="allowance_history_detail">%1$s · বেছে নেওয়া %2$s · ব্যবহার %3$s · %4$s</string>
+    <string name="allowance_used_minutes_seconds">%1$d মিনিট %2$d সেকেন্ড</string>
+    <string name="allowance_used_seconds">%1$d সেকেন্ড</string>
+    <string name="allowance_shared_pool">শেয়ার্ড সময়</string>
+    <string name="allowance_grant_history_one">Extra Emergency Grant 1</string>
+    <string name="allowance_grant_history_two">Extra Emergency Grant 2</string>
+    <string name="allowance_scope_protection">Main Protection</string>
+    <string name="allowance_clear">মুছুন</string>
+    <string name="allowance_clear_title">Pause History মুছবেন?</string>
+    <string name="allowance_clear_body">শুধু ইতিহাস মুছবে। বাকি সময় ও চলমান বিরতির কোনো পরিবর্তন হবে না।</string>
+    <string name="allowance_request_title">Temporary Unlock</string>
+    <string name="allowance_request_scope">%1$s সাময়িকভাবে আনলক হবে।</string>
+    <string name="allowance_request_pool_left">শেয়ার্ড সময় · আজ %1$d মিনিট বাকি</string>
+    <string name="allowance_grant_row">Extra Emergency Grant · প্রতিটি ১০ মিনিট · আজ ২টির মধ্যে %1$dটি বাকি</string>
+    <string name="allowance_use_grant">গ্রান্ট ব্যবহার</string>
+    <string name="allowance_request_exhausted">পরের রিসেট %1$s-এ। তার আগে কোনো সময় বাকি নেই।</string>
+    <string name="allowance_break_exit_title">বিরতি আগে শেষ করুন</string>
+    <string name="allowance_break_remaining">বিরতির বাকি সময়: %1$d মিনিট</string>
+    <string name="allowance_break_draw_once">বিরতি আগে শেষ হলে একবারই পুল থেকে কাটা হবে।</string>
+    <string name="allowance_pin_title">Temporary Unlock নিশ্চিত করুন</string>
+    <string name="allowance_pin_subtitle">%1$s আনলক করতে Self-Lock PIN দিন।</string>
+    <string name="allowance_unlock_picker_title">আনলক করার অ্যাপ বেছে নিন</string>
+    <string name="allowance_no_unlockable_apps">আনলক করার মতো ব্লক বা লিমিট করা অ্যাপ নেই।</string>
+    <string name="settings_row_pause_allowance">Pause &amp; Emergency Allowance</string>
+    <string name="settings_row_pause_allowance_sub">শেয়ার্ড দৈনিক পুল, গ্রান্ট ও Pause History</string>
+    <string name="prot_card_title_paused">Protection বিরতিতে</string>
+    <string name="prot_card_sub_paused">বিরতি শেষ হলে Main Protection আবার চালু হবে।</string>
+
+
+    <string name="allowance_started_pause">Allowance action শুরু হয়েছে।</string>
+    <string name="allowance_start_failed">Allowance action শুরু করা যায়নি। বাকি সময় দেখে আবার চেষ্টা করুন।</string>
+    <string name="allowance_quick_pause_protection_off">Quick Pause শুরু করার আগে Main Protection চালু করুন।</string>
+    <string name="allowance_complete_off_pin_subtitle">Main Protection বন্ধ করতে Self-Lock PIN দিন।</string>
+    <string name="allowance_pin_setup_subtitle">Temporary Unlock ব্যবহার করতে Self-Lock PIN সেট করুন।</string>
+
 </resources>
 

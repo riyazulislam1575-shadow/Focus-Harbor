@@ -9,6 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.focusharbor.data.db.dao.AppPreferencesDao
 import com.focusharbor.data.db.dao.BlockedAttemptLogDao
 import com.focusharbor.data.db.dao.BlockedWebsiteDao
+import com.focusharbor.data.db.dao.EmergencyAllowanceStateDao
+import com.focusharbor.data.db.dao.PauseLogDao
 import com.focusharbor.data.db.dao.ScheduleDao
 import com.focusharbor.data.db.dao.SoundAssetDao
 import com.focusharbor.data.db.dao.TrackedAppDao
@@ -59,11 +61,13 @@ import com.focusharbor.data.db.entity.WorryTimeScheduleEntity
         WorryTimeScheduleEntity::class,
         ReportAggregateDailyEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class FocusHarborDatabase : RoomDatabase() {
     abstract fun appPreferencesDao(): AppPreferencesDao
+    abstract fun pauseLogDao(): PauseLogDao
+    abstract fun emergencyAllowanceStateDao(): EmergencyAllowanceStateDao
     abstract fun blockedAttemptLogDao(): BlockedAttemptLogDao
     abstract fun blockedWebsiteDao(): BlockedWebsiteDao
     abstract fun scheduleDao(): ScheduleDao
@@ -83,7 +87,31 @@ abstract class FocusHarborDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE pause_logs ADD COLUMN startedElapsedRealtimeMs INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE pause_logs ADD COLUMN endedElapsedRealtimeMs INTEGER")
+                db.execSQL("ALTER TABLE pause_logs ADD COLUMN startedBootCount INTEGER NOT NULL DEFAULT -1")
+                db.execSQL("ALTER TABLE pause_logs ADD COLUMN allowancePeriodStartAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE pause_logs ADD COLUMN targetPackageName TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_pause_logs_startedAt ON pause_logs (startedAt)")
+
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastMeteredWallTime INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastMeteredElapsedRealtimeMs INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastMeteredBootCount INTEGER NOT NULL DEFAULT -1")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastMeteredRemainderMs INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastObservedWallTime INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastObservedElapsedRealtimeMs INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN lastObservedBootCount INTEGER NOT NULL DEFAULT -1")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN resetTimeSnapshot TEXT NOT NULL DEFAULT '00:00'")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN resetZoneId TEXT NOT NULL DEFAULT 'UTC'")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN resetScheduleAnchorAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN resetScheduleAnchorElapsedRealtimeMs INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE emergency_allowance_state ADD COLUMN resetScheduleAnchorBootCount INTEGER NOT NULL DEFAULT -1")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
         @Volatile
         private var instance: FocusHarborDatabase? = null

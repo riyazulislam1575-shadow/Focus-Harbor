@@ -162,6 +162,16 @@ class AppPreferencesRepository(
         dao.updateWebsiteBlockerRedirectUrl(normalized)
     }
 
+    suspend fun setDailyPauseAllowanceMinutes(minutes: Int) {
+        ensureDefaultRow()
+        dao.updateDailyPauseAllowanceMinutes(minutes.coerceIn(1, 180))
+    }
+
+    suspend fun setEmergencyAllowanceResetTime(time: String) {
+        ensureDefaultRow()
+        dao.updateEmergencyAllowanceResetTime(AllowanceTimeRules.normaliseResetTime(time))
+    }
+
     companion object {
         /** Reorder-only rule (`03_UI_Spec.md` §7.1, `core.js` `normaliseQa`). */
         fun normaliseDashboardOrder(raw: List<String>): List<String> {

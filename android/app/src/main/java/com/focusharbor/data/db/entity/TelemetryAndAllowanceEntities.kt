@@ -1,5 +1,6 @@
 package com.focusharbor.data.db.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -31,6 +32,14 @@ data class PauseLogEntity(
     val drawnFrom: String,
     val startedAt: Long,
     val endedAt: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val startedElapsedRealtimeMs: Long = 0L,
+    val endedElapsedRealtimeMs: Long? = null,
+    @ColumnInfo(defaultValue = "-1")
+    val startedBootCount: Int = -1,
+    @ColumnInfo(defaultValue = "0")
+    val allowancePeriodStartAt: Long = 0L,
+    val targetPackageName: String? = null,
 )
 
 @Entity(tableName = "emergency_allowance_state")
@@ -41,6 +50,30 @@ data class EmergencyAllowanceStateEntity(
     val extraGrant1UsedToday: Boolean = false,
     val extraGrant2UsedToday: Boolean = false,
     val lastResetAt: Long,
+    @ColumnInfo(defaultValue = "0")
+    val lastMeteredWallTime: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
+    val lastMeteredElapsedRealtimeMs: Long = 0L,
+    @ColumnInfo(defaultValue = "-1")
+    val lastMeteredBootCount: Int = -1,
+    @ColumnInfo(defaultValue = "0")
+    val lastMeteredRemainderMs: Int = 0,
+    @ColumnInfo(defaultValue = "0")
+    val lastObservedWallTime: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
+    val lastObservedElapsedRealtimeMs: Long = 0L,
+    @ColumnInfo(defaultValue = "-1")
+    val lastObservedBootCount: Int = -1,
+    @ColumnInfo(defaultValue = "'00:00'")
+    val resetTimeSnapshot: String = "00:00",
+    @ColumnInfo(defaultValue = "'UTC'")
+    val resetZoneId: String = "UTC",
+    @ColumnInfo(defaultValue = "0")
+    val resetScheduleAnchorAt: Long = 0L,
+    @ColumnInfo(defaultValue = "0")
+    val resetScheduleAnchorElapsedRealtimeMs: Long = 0L,
+    @ColumnInfo(defaultValue = "-1")
+    val resetScheduleAnchorBootCount: Int = -1,
 )
 
 @Entity(tableName = "notification_silence_rules")

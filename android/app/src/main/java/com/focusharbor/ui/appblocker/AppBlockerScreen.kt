@@ -107,6 +107,7 @@ fun AppBlockerRouteScreen(
     onOpenSetupAccessibility: () -> Unit,
     onSaveRedirectUrl: (String) -> Unit = {},
     onShowToast: (String) -> Unit,
+    onRequestTemporaryUnlock: (packageName: String, displayName: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -126,6 +127,7 @@ fun AppBlockerRouteScreen(
     var rules by remember { mutableStateOf<List<TrackedAppEntity>>(emptyList()) }
     var usageMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var selectedAppPackageForSheet by remember { mutableStateOf<String?>(null) }
+    var showTemporaryUnlockPicker by remember { mutableStateOf(false) }
     var showAddWhitelistSheet by remember { mutableStateOf(false) }
     var showAddWebsiteSheet by remember { mutableStateOf(false) }
 
@@ -166,6 +168,15 @@ fun AppBlockerRouteScreen(
     val isOperational = gateState == AccessibilityGateState.OPERATIONAL
 
     val rulesMap = remember(rules) { rules.associateBy { it.packageName } }
+    val temporaryUnlockApps = remember(installedSnapshot.launchableApps, rulesMap) {
+        installedSnapshot.launchableApps.filter { appInfo ->
+            when (rulesMap[appInfo.packageName]?.blockMode) {
+                AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK,
+                AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT -> true
+                else -> false
+            }
+        }
+    }
     val headerStatus = remember(isOperational, protectionEnabled, rules) {
         AppBlockerUiBuilder.determineHeaderStatus(
             accessibilityOperational = isOperational,
@@ -239,7 +250,7 @@ fun AppBlockerRouteScreen(
     val toastRuleRemoved = stringResource(R.string.toast_rule_removed)
     val toastBlockedEntirely = stringResource(R.string.toast_blocked_entirely)
     val toastDailyLimitPrefix = stringResource(R.string.toast_daily_limit_set)
-    val toastTempUnlockPlaceholder = stringResource(R.string.toast_temp_unlock_placeholder)
+    val noUnlockableAppsText = stringResource(R.string.allowance_no_unlockable_apps)
     val toastWebsiteAddedSuffix = stringResource(R.string.toast_website_added_suffix)
     val toastWebsiteRemoved = stringResource(R.string.toast_website_removed)
     val toastWebsiteAlreadyBlocked = stringResource(R.string.toast_website_already_blocked)
@@ -526,13 +537,23 @@ fun AppBlockerRouteScreen(
                                         style = typography.xs.copy(lineHeight = 16.5.sp),
                                         color = colors.secondaryText,
                                     )
+                                    if (temporaryUnlockApps.isEmpty()) {
+                                        Text(
+                                            text = noUnlockableAppsText,
+                                            style = typography.xs,
+                                            color = colors.secondaryText,
+                                        )
+                                    }
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Surface(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
                                             .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
-                                            .clickable { onShowToast(toastTempUnlockPlaceholder) },
+                                            .clickable(
+                                                enabled = temporaryUnlockApps.isNotEmpty(),
+                                                onClick = { showTemporaryUnlockPicker = true },
+                                            ),
                                         shape = RoundedCornerShape(12.dp),
                                         color = colors.surfaceVariant.copy(alpha = 0.6f),
                                     ) {
@@ -948,6 +969,18 @@ fun AppBlockerRouteScreen(
                 }
             }
         }
+    }
+
+    if (showTemporaryUnlockPicker) {
+        AppPickerBottomSheet(
+            title = stringResource(R.string.allowance_unlock_picker_title),
+            apps = temporaryUnlockApps,
+            onDismiss = { showTemporaryUnlockPicker = false },
+            onSelectApp = { appInfo ->
+                showTemporaryUnlockPicker = false
+                onRequestTemporaryUnlock(appInfo.packageName, appInfo.displayName)
+            },
+        )
     }
 
     // Per-App Bottom Sheet

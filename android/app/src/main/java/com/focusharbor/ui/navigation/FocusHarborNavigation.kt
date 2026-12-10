@@ -85,6 +85,7 @@ object FocusHarborRoutes {
     const val ROUTE_CLOCK = "clock"
     const val ROUTE_STUDY_SESSION = "session"
     const val ROUTE_LOCK_SCREEN = "lockscreen"
+    const val ROUTE_PAUSE_ALLOWANCE = "pauseallowance"
 
     private val IMMERSIVE_ROUTES: Set<String> = setOf(
         ROUTE_CLOCK,
@@ -104,6 +105,7 @@ object FocusHarborRoutes {
         ROUTE_REELS to FocusHarborTab.HOME,
         ROUTE_APP_BLOCKER to FocusHarborTab.HOME,
         ROUTE_FOCUS_PROFILE to FocusHarborTab.HOME,
+        ROUTE_PAUSE_ALLOWANCE to FocusHarborTab.HOME,
         ROUTE_COMMITMENT_SECURITY to FocusHarborTab.SETTINGS,
     )
 

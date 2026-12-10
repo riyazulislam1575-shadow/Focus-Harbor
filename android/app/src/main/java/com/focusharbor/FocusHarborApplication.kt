@@ -1,11 +1,16 @@
 package com.focusharbor
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import com.focusharbor.data.datastore.FocusHarborPreferencesDataStore
 import com.focusharbor.data.db.FocusHarborDatabase
+import com.focusharbor.data.repository.AndroidAllowanceClock
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.data.repository.PauseAllowanceRepository
 import com.focusharbor.data.repository.BlockedWebsiteRepository
 import com.focusharbor.data.repository.ScheduleRepository
 import com.focusharbor.platform.DailyUsageMeter
@@ -41,6 +46,20 @@ class FocusHarborApplication : Application() {
             dataStore = preferencesDataStore,
             soundAssetDao = database.soundAssetDao(),
         )
+    }
+
+    val pauseAllowanceRepository: PauseAllowanceRepository by lazy {
+        PauseAllowanceRepository(
+            database = database,
+            preferencesRepository = appPreferencesRepository,
+            clock = AndroidAllowanceClock(this),
+        )
+    }
+
+    private val allowanceClockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            pauseAllowanceRepository.requestReconcile()
+        }
     }
 
     val appBlockRulesRepository: AppBlockRulesRepository by lazy {
@@ -116,10 +135,20 @@ class FocusHarborApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         installedAppsCatalog.registerPackageReceiver(this)
+        registerReceiver(
+            allowanceClockReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                addAction(Intent.ACTION_DATE_CHANGED)
+            },
+            Context.RECEIVER_NOT_EXPORTED,
+        )
         // Seed default preferences row off main thread without altering existing PIN retry/lockout
         // or dnsTamperFlag state, then start live tamper monitoring.
         applicationScope.launch {
             appPreferencesRepository.ensureDefaultRow()
+            pauseAllowanceRepository.reconcileNow()
             val installedSnapshot = installedAppsCatalog.refresh(this@FocusHarborApplication)
             val browserPkgs = InstalledAppsResolver.resolveBrowserPackages(this@FocusHarborApplication)
             val systemPkgs = installedSnapshot.systemApps.mapNotNullTo(mutableSetOf()) { it.packageName }
@@ -133,8 +162,22 @@ class FocusHarborApplication : Application() {
             protectionMonitor.start()
         }
         applicationScope.launch {
+            pauseAllowanceRepository.runMaintenanceLoop()
+        }
+        applicationScope.launch {
+            var lastProtectionEnabled: Boolean? = null
+            var lastAllowanceSettings: Pair<Int, String>? = null
             appPreferencesRepository.preferencesFlow.collect { prefs ->
                 attemptCounter.onProtectionEnabledChanged(prefs.protectionEnabled)
+                val allowanceSettings = prefs.dailyPauseAllowanceMinutes to prefs.emergencyAllowanceResetTime
+                if (lastAllowanceSettings != allowanceSettings) {
+                    pauseAllowanceRepository.requestReconcile()
+                }
+                if (lastProtectionEnabled != prefs.protectionEnabled && !prefs.protectionEnabled) {
+                    runCatching { pauseAllowanceRepository.endAllActivePauses() }
+                }
+                lastAllowanceSettings = allowanceSettings
+                lastProtectionEnabled = prefs.protectionEnabled
             }
         }
     }

@@ -69,11 +69,13 @@ fun HomeProtectionSection(
     onClickDnsStatus: () -> Unit,
     onClickPermissionsStatus: () -> Unit,
     onFixTamper: (TamperCause) -> Unit,
+    protectionPaused: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         HomeProtectionCard(
             protectionEnabled = protectionEnabled,
+            protectionPaused = protectionPaused,
             environment = environment,
             onToggleProtection = onToggleProtection,
             onClickDnsStatus = onClickDnsStatus,
@@ -93,6 +95,7 @@ fun HomeProtectionSection(
 @Composable
 private fun HomeProtectionCard(
     protectionEnabled: Boolean,
+    protectionPaused: Boolean,
     environment: ProtectionEnvironmentStatus,
     onToggleProtection: () -> Unit,
     onClickDnsStatus: () -> Unit,
@@ -102,15 +105,23 @@ private fun HomeProtectionCard(
     val metrics = FocusHarborTheme.metrics
     val typography = FocusHarborTheme.typography
 
-    val protectionActive = protectionEnabled && environment.allVerificationChecksPass
+    val protectionActive = protectionEnabled && environment.allVerificationChecksPass && !protectionPaused
     val shape = RoundedCornerShape(metrics.cardCornerRadius)
 
     val badgeBackground by animateColorAsState(
-        targetValue = if (protectionActive) colors.primaryForest else colors.protectionOffBackground,
+        targetValue = when {
+            protectionPaused -> colors.primarySage.copy(alpha = 0.26f)
+            protectionActive -> colors.primaryForest
+            else -> colors.protectionOffBackground
+        },
         label = "prot_badge_bg",
     )
     val badgeTint by animateColorAsState(
-        targetValue = if (protectionActive) Color.White else colors.protectionOffGlyph,
+        targetValue = when {
+            protectionPaused -> colors.forestText
+            protectionActive -> Color.White
+            else -> colors.protectionOffGlyph
+        },
         label = "prot_badge_fg",
     )
 
@@ -139,10 +150,10 @@ private fun HomeProtectionCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     FocusHarborIcon(
-                        key = if (protectionActive) {
-                            FocusHarborIcons.PROTECTION_ON
-                        } else {
-                            FocusHarborIcons.PROTECTION_OFF
+                        key = when {
+                            protectionPaused -> "pause"
+                            protectionActive -> FocusHarborIcons.PROTECTION_ON
+                            else -> FocusHarborIcons.PROTECTION_OFF
                         },
                         contentDescription = null,
                         size = 26.dp,
@@ -152,19 +163,19 @@ private fun HomeProtectionCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (protectionActive) {
-                            stringResource(R.string.prot_card_title_on)
-                        } else {
-                            stringResource(R.string.prot_card_title_off)
+                        text = when {
+                            protectionPaused -> stringResource(R.string.prot_card_title_paused)
+                            protectionActive -> stringResource(R.string.prot_card_title_on)
+                            else -> stringResource(R.string.prot_card_title_off)
                         },
                         style = typography.h3.copy(fontSize = 17.sp),
                         color = colors.primaryText,
                     )
                     Text(
-                        text = if (protectionActive) {
-                            stringResource(R.string.prot_card_sub_on)
-                        } else {
-                            stringResource(R.string.prot_card_sub_off)
+                        text = when {
+                            protectionPaused -> stringResource(R.string.prot_card_sub_paused)
+                            protectionActive -> stringResource(R.string.prot_card_sub_on)
+                            else -> stringResource(R.string.prot_card_sub_off)
                         },
                         style = typography.sm,
                         color = colors.secondaryText,

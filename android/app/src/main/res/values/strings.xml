@@ -252,8 +252,8 @@
     <string name="badge_off">Off</string>
     <string name="badge_inactive">Inactive</string>
     <string name="temp_unlock_title">Temporary unlock</string>
-    <string name="temp_unlock_body">Need a blocked or limited app right now? Unlock with your Self-Lock PIN. The minutes come out of today\'s Pause allowance (30 min), it is never a free bypass. Limits still reset at midnight.</string>
-    <string name="temp_unlock_btn">Unlock 10 min with PIN</string>
+    <string name="temp_unlock_body">Need a blocked or limited app right now? Unlock it with your Self-Lock PIN. Time comes from the shared Pause &amp; Emergency Allowance, or use an Extra Emergency Grant if one is available.</string>
+    <string name="temp_unlock_btn">Choose an app and unlock with PIN</string>
     <string name="app_blocker_footer_note">Tap any app for: Block entirely · Daily limit (custom minutes) · Whitelist. TikTok isn\'t listed here; it\'s a Reels &amp; Shorts toggle.</string>
     <string name="whitelist_info_banner">Whitelisted apps are exempt from both App Blocker and Focus Profile at the same time.</string>
     <string name="whitelist_empty">No apps whitelisted yet</string>
@@ -476,5 +476,83 @@
     <string name="cs_forgot_pin_sub">Recover with your phone\'s biometric or device credential</string>
     <string name="cs_forgot_pin_need_pin_toast">No Self-Lock PIN is set yet</string>
     <string name="cs_single_pin_note">No Guardian or Parent PIN exists in this app; the Self-Lock PIN is the only PIN.</string>
+
+    <!-- Pause & Emergency Allowance (Task 2.7, 02_AppFlow.md §8) -->
+    <string name="allowance_screen_title">Pause &amp; Emergency Allowance</string>
+    <string name="allowance_loading">Loading daily allowance</string>
+    <string name="allowance_summary_left">%1$d min available today</string>
+    <string name="allowance_summary_remaining">%1$d min in the shared pool</string>
+    <string name="allowance_remaining_badge">%1$d grants available</string>
+    <string name="allowance_reset_info">Next daily reset at %1$s</string>
+    <string name="allowance_protection_off_note">Main Protection is off. Turn it on before taking a Quick Pause.</string>
+    <string name="allowance_protection_paused">Main Protection is paused. Blocking returns when this pause ends.</string>
+    <string name="allowance_exhausted">Shared allowance is exhausted. It refills at %1$s.</string>
+    <string name="allowance_quick_pause_title">Quick Pause</string>
+    <string name="allowance_quick_pause_subtitle">Pause Main Protection for a short time. Only the time used is deducted.</string>
+    <string name="allowance_minutes_short">%1$d min</string>
+    <string name="allowance_custom">Custom</string>
+    <string name="allowance_custom_title">Custom pause</string>
+    <string name="allowance_custom_subtitle">Choose from 1 to %1$d min, up to the allowance left today.</string>
+    <string name="allowance_custom_maximum">Choose up to %1$d min</string>
+    <string name="allowance_start_pause">Start pause</string>
+    <string name="allowance_pause_running">A Quick Pause is already active.</string>
+    <string name="allowance_active_title">Active pauses</string>
+    <string name="allowance_active_remaining">%1$d min remaining</string>
+    <string name="allowance_actual_usage_note">Only shared time in use is deducted.</string>
+    <string name="allowance_no_active">No active pauses, unlocks, or bypasses.</string>
+    <string name="allowance_end_now">End now</string>
+    <string name="allowance_settings_title">Daily allowance</string>
+    <string name="allowance_settings_subtitle">Choose the daily pool and reset time.</string>
+    <string name="allowance_daily_setting_label">Daily pool</string>
+    <string name="allowance_daily_setting_subtitle">Default %1$d min. Changes apply at the next reset. Maximum 180 min.</string>
+    <string name="allowance_reset_time_title">Daily reset time</string>
+    <string name="allowance_reset_time_subtitle">Unlocks end and grants refill.</string>
+    <string name="allowance_grants_title">Extra Emergency Grants</string>
+    <string name="allowance_grants_count">%1$d of 2 available today</string>
+    <string name="allowance_grants_subtitle">10 min each. Separate from the shared pool. For Temporary Unlock or Bypass and Focus Session Early Exit.</string>
+    <string name="allowance_grant_one_available">Grant 1 available</string>
+    <string name="allowance_grant_one_used">Grant 1 used</string>
+    <string name="allowance_grant_two_available">Grant 2 available</string>
+    <string name="allowance_grant_two_used">Grant 2 used</string>
+    <string name="allowance_complete_off_title">Complete Off</string>
+    <string name="allowance_complete_off_subtitle">Turn Main Protection off until you turn it back on. No allowance is charged.</string>
+    <string name="allowance_complete_off_button">Complete Off with PIN</string>
+    <string name="allowance_history_title">Pause History</string>
+    <string name="allowance_history_empty">No pauses or unlocks yet.</string>
+    <string name="allowance_history_detail">%1$s · Selected %2$s · Used %3$s · %4$s</string>
+    <string name="allowance_used_minutes_seconds">%1$d min %2$d sec</string>
+    <string name="allowance_used_seconds">%1$d sec</string>
+    <string name="allowance_shared_pool">Shared allowance</string>
+    <string name="allowance_grant_history_one">Extra Emergency Grant 1</string>
+    <string name="allowance_grant_history_two">Extra Emergency Grant 2</string>
+    <string name="allowance_scope_protection">Main Protection</string>
+    <string name="allowance_clear">Clear</string>
+    <string name="allowance_clear_title">Clear Pause History?</string>
+    <string name="allowance_clear_body">This removes history only. Remaining allowance and active pauses stay the same.</string>
+    <string name="allowance_request_title">Temporary Unlock</string>
+    <string name="allowance_request_scope">Unlock %1$s temporarily.</string>
+    <string name="allowance_request_pool_left">Shared allowance · %1$d min left today</string>
+    <string name="allowance_grant_row">Extra Emergency Grant · 10 min each · %1$d of 2 left today</string>
+    <string name="allowance_use_grant">Use a grant</string>
+    <string name="allowance_request_exhausted">Nothing is available until the next reset at %1$s.</string>
+    <string name="allowance_break_exit_title">End break early</string>
+    <string name="allowance_break_remaining">Remaining break: %1$d min</string>
+    <string name="allowance_break_draw_once">Draw once from the pool when this break ends early.</string>
+    <string name="allowance_pin_title">Confirm Temporary Unlock</string>
+    <string name="allowance_pin_subtitle">Enter your Self-Lock PIN to unlock %1$s.</string>
+    <string name="allowance_unlock_picker_title">Choose an app to unlock</string>
+    <string name="allowance_no_unlockable_apps">No blocked or limited apps are available to unlock.</string>
+    <string name="settings_row_pause_allowance">Pause &amp; Emergency Allowance</string>
+    <string name="settings_row_pause_allowance_sub">Shared daily pool, grants, and Pause History</string>
+    <string name="prot_card_title_paused">Protection paused</string>
+    <string name="prot_card_sub_paused">Main Protection resumes when the pause ends.</string>
+
+
+    <string name="allowance_started_pause">Allowance action started.</string>
+    <string name="allowance_start_failed">Allowance action could not start. Check the remaining time and try again.</string>
+    <string name="allowance_quick_pause_protection_off">Turn Main Protection on before starting a Quick Pause.</string>
+    <string name="allowance_complete_off_pin_subtitle">Enter your Self-Lock PIN to turn Main Protection off.</string>
+    <string name="allowance_pin_setup_subtitle">Set a Self-Lock PIN to use Temporary Unlock.</string>
+
 </resources>
 

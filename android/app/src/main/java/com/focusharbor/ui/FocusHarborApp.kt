@@ -55,14 +55,19 @@ import androidx.navigation.compose.rememberNavController
 import com.focusharbor.FocusHarborApplication
 import com.focusharbor.R
 import com.focusharbor.data.db.entity.AppPreferencesEntity
+import com.focusharbor.data.repository.AllowanceFundingSource
+import com.focusharbor.data.repository.AllowanceStartCommand
+import com.focusharbor.data.repository.AllowanceStartResult
 import com.focusharbor.data.repository.AppPreferencesRepository
+import com.focusharbor.data.repository.PauseAllowanceRepository
+import com.focusharbor.ui.allowance.AllowanceRequestDialog
+import com.focusharbor.ui.allowance.AllowanceRequestUiModel
+import com.focusharbor.ui.allowance.PauseAllowanceRouteScreen
 import com.focusharbor.platform.AccessibilityGateState
 import com.focusharbor.platform.DailyUsageBreakdown
 import com.focusharbor.platform.HomeUsageSummary
 import com.focusharbor.platform.ProtectionEnvironmentStatus
 import com.focusharbor.security.PinLockoutPolicy
-import com.focusharbor.security.ProtectionGateDecision
-import com.focusharbor.security.ProtectionToggleGate
 import com.focusharbor.ui.security.PinModal
 import com.focusharbor.ui.security.RecoveryOrSetPinFlow
 import com.focusharbor.ui.security.SetNewPinScreen
@@ -99,11 +104,13 @@ import kotlinx.coroutines.withContext
 
 private enum class ActivePinVerifyPurpose {
     TURN_PROTECTION_OFF,
+    TEMPORARY_UNLOCK,
     CHANGE_SELF_LOCK_PIN,
 }
 
 private enum class ActivePinSetupPurpose {
     PROTECTION_OFF_FIRST_SETUP,
+    ALLOWANCE_FIRST_PIN_SETUP,
     SETTINGS_SET_NEW_PIN,
     SETTINGS_CHANGE_PIN,
 }
@@ -135,7 +142,9 @@ fun FocusHarborApp(
     var activePinVerifyPurpose by rememberSaveable { mutableStateOf<ActivePinVerifyPurpose?>(null) }
     var activePinSetupPurpose by rememberSaveable { mutableStateOf<ActivePinSetupPurpose?>(null) }
     var showPinRecoveryOverlay by rememberSaveable { mutableStateOf(false) }
-    var reopenProtectionPinAfterSetup by rememberSaveable { mutableStateOf(false) }
+    var pinPurposeAfterSetup by rememberSaveable { mutableStateOf<ActivePinVerifyPurpose?>(null) }
+    var pendingAllowanceRequest by remember { mutableStateOf<AllowanceRequestUiModel?>(null) }
+    var pendingAllowanceCommand by remember { mutableStateOf<AllowanceStartCommand?>(null) }
 
     val isPinFullScreenActive = activePinSetupPurpose != null || showPinRecoveryOverlay
     val showBottomBar = FocusHarborRoutes.shouldShowBottomBar(
@@ -147,6 +156,12 @@ fun FocusHarborApp(
     val coroutineScope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
+    val focusHarborApplication = remember(context) {
+        context.applicationContext as? FocusHarborApplication
+    }
+    val allowanceRepository = focusHarborApplication?.pauseAllowanceRepository
+    val allowanceSnapshotState = allowanceRepository?.snapshotFlow?.collectAsStateWithLifecycle(initialValue = null)
+    val allowanceSnapshot = allowanceSnapshotState?.value
 
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var toastToken by remember { mutableStateOf(0) }
@@ -181,6 +196,12 @@ fun FocusHarborApp(
         }
         heroUsageSummary = hero
         dailyUsageBreakdown = breakdown
+    }
+
+    LaunchedEffect(currentRoute, allowanceRepository) {
+        if (currentRoute == FocusHarborRoutes.ROUTE_PAUSE_ALLOWANCE) {
+            runCatching { allowanceRepository?.reconcileNow() }
+        }
     }
 
     fun showCapsuleToast(message: String) {
@@ -228,7 +249,9 @@ fun FocusHarborApp(
 
     val guardToastText = stringResource(R.string.setup_enable_guard_error)
     val protectionOnToastText = stringResource(R.string.prot_card_title_on)
-    val pausePendingToastText = stringResource(R.string.toast_pause_pending)
+    val allowanceStartedText = stringResource(R.string.allowance_started_pause)
+    val allowanceStartFailedText = stringResource(R.string.allowance_start_failed)
+    val allowanceProtectionOffText = stringResource(R.string.allowance_quick_pause_protection_off)
     val recheckedToastText = stringResource(R.string.toast_rechecked_now)
     val repairToastText = stringResource(R.string.toast_repair_rechecked)
 
@@ -250,53 +273,75 @@ fun FocusHarborApp(
         }
     }
 
+    fun navigateToAllowance() {
+        navController.navigate(FocusHarborRoutes.ROUTE_PAUSE_ALLOWANCE) {
+            launchSingleTop = true
+        }
+    }
+
     fun handleProtectionCardToggle() {
         coroutineScope.launch {
-            if (preferences.protectionEnabled) {
-                val hasPin = !preferences.pinHash.isNullOrBlank()
-                when (ProtectionToggleGate.decide(targetOff = true, hasPinSet = hasPin)) {
-                    ProtectionGateDecision.NeedsPin -> {
-                        activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
-                    }
-                    ProtectionGateDecision.NeedsPinSetup -> {
-                        reopenProtectionPinAfterSetup = true
-                        activePinSetupPurpose = ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP
-                    }
-                    ProtectionGateDecision.Proceed -> {
-                        preferencesRepository.updateProtectionState(
-                            enabled = false,
-                            tamperFlag = null,
-                        )
-                    }
-                    ProtectionGateDecision.Stay -> {}
-                }
-            } else {
-                val latestEnv = protectionMonitor.checkNow()
+            val latestEnv = protectionMonitor.checkNow()
+            when (
                 val action = ProtectionMonitor.resolveToggleAction(
                     protectionEnabled = preferences.protectionEnabled,
                     setupCompleted = preferences.setupCompleted,
                     setupStep = preferences.setupStep,
                     env = latestEnv,
                 )
-                when (action) {
-                    is ProtectionToggleAction.OpenSetupAtStep -> {
-                        openSetupAt(
-                            step = action.step,
-                            recordedTamper = action.recordedTamper,
-                        )
-                    }
-                    ProtectionToggleAction.TurnProtectionOn -> {
-                        preferencesRepository.updateProtectionState(
-                            enabled = true,
-                            tamperFlag = null,
-                        )
-                        showCapsuleToast(protectionOnToastText)
-                    }
-                    ProtectionToggleAction.RouteToPauseFlow -> {
-                        showCapsuleToast(pausePendingToastText)
-                    }
+            ) {
+                is ProtectionToggleAction.OpenSetupAtStep -> openSetupAt(
+                    step = action.step,
+                    recordedTamper = action.recordedTamper,
+                )
+                ProtectionToggleAction.TurnProtectionOn -> {
+                    preferencesRepository.updateProtectionState(enabled = true, tamperFlag = null)
+                    showCapsuleToast(protectionOnToastText)
                 }
+                ProtectionToggleAction.RouteToPauseFlow -> navigateToAllowance()
             }
+        }
+    }
+
+    fun showAllowanceStartResult(result: AllowanceStartResult) {
+        when (result) {
+            is AllowanceStartResult.Started -> showCapsuleToast(allowanceStartedText)
+            AllowanceStartResult.ProtectionOff -> showCapsuleToast(allowanceProtectionOffText)
+            AllowanceStartResult.ProtectionPaused,
+            AllowanceStartResult.InsufficientAllowance,
+            AllowanceStartResult.NoGrantAvailable,
+            AllowanceStartResult.InvalidRequest,
+            AllowanceStartResult.AlreadyActive -> showCapsuleToast(allowanceStartFailedText)
+        }
+    }
+
+    fun requestTemporaryUnlock(
+        request: AllowanceRequestUiModel,
+        minutes: Int,
+        fundingSource: AllowanceFundingSource,
+    ) {
+        pendingAllowanceCommand = AllowanceStartCommand(
+            sourceAction = request.sourceAction,
+            scopeDescription = request.scopeDescription,
+            durationMinutes = minutes,
+            fundingSource = fundingSource,
+            targetPackageName = request.targetPackageName,
+        )
+        pendingAllowanceRequest = null
+        if (preferences.pinHash.isNullOrBlank()) {
+            pinPurposeAfterSetup = ActivePinVerifyPurpose.TEMPORARY_UNLOCK
+            activePinSetupPurpose = ActivePinSetupPurpose.ALLOWANCE_FIRST_PIN_SETUP
+        } else {
+            activePinVerifyPurpose = ActivePinVerifyPurpose.TEMPORARY_UNLOCK
+        }
+    }
+
+    fun requestCompleteOffPin() {
+        if (preferences.pinHash.isNullOrBlank()) {
+            pinPurposeAfterSetup = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
+            activePinSetupPurpose = ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP
+        } else {
+            activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
         }
     }
 
@@ -420,6 +465,47 @@ fun FocusHarborApp(
                             }
                         },
                         onShowToast = ::showCapsuleToast,
+                        onRequestTemporaryUnlock = { packageName, displayName ->
+                            pendingAllowanceRequest = AllowanceRequestUiModel(
+                                sourceAction = PauseAllowanceRepository.SOURCE_APP_BLOCKER,
+                                scopeDescription = displayName,
+                                targetPackageName = packageName,
+                            )
+                        },
+                    )
+                }
+                composable(FocusHarborRoutes.ROUTE_PAUSE_ALLOWANCE) {
+                    PauseAllowanceRouteScreen(
+                        snapshot = allowanceSnapshot,
+                        protectionEnabled = preferences.protectionEnabled,
+                        contentPadding = contentInsets,
+                        onBack = { navController.popBackStack() },
+                        onStartQuickPause = { minutes ->
+                            coroutineScope.launch {
+                                val result = allowanceRepository?.startQuickPause(minutes)
+                                    ?: AllowanceStartResult.InvalidRequest
+                                showAllowanceStartResult(result)
+                            }
+                        },
+                        onEndPause = { id ->
+                            coroutineScope.launch { allowanceRepository?.endPause(id) }
+                        },
+                        onSetDailyAllowance = { minutes ->
+                            coroutineScope.launch {
+                                preferencesRepository.setDailyPauseAllowanceMinutes(minutes)
+                                allowanceRepository?.requestReconcile()
+                            }
+                        },
+                        onSetResetTime = { time ->
+                            coroutineScope.launch {
+                                preferencesRepository.setEmergencyAllowanceResetTime(time)
+                                allowanceRepository?.requestReconcile()
+                            }
+                        },
+                        onClearHistory = {
+                            coroutineScope.launch { allowanceRepository?.clearHistory() }
+                        },
+                        onCompleteOff = ::requestCompleteOffPin,
                     )
                 }
                 composable(FocusHarborRoutes.ROUTE_FOCUS_PROFILE) {
@@ -432,6 +518,7 @@ fun FocusHarborApp(
                 composable(FocusHarborTab.HOME.route) {
                     HomeTabDestinationHost(
                         preferences = preferences,
+                        protectionPaused = allowanceSnapshot?.protectionPauseActive == true,
                         environment = environment,
                         usageSummary = heroUsageSummary,
                         onRequestUsageAccess = { showUsageRationaleDialog = true },
@@ -520,6 +607,7 @@ fun FocusHarborApp(
                                 launchSingleTop = true
                             }
                         },
+                        onOpenPauseAllowance = ::navigateToAllowance,
                         onOpenCommitmentSecurity = {
                             navController.navigate(FocusHarborRoutes.ROUTE_COMMITMENT_SECURITY) {
                                 launchSingleTop = true
@@ -546,7 +634,7 @@ fun FocusHarborApp(
                             if (!preferences.pinHash.isNullOrBlank()) {
                                 activePinVerifyPurpose = ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN
                             } else {
-                                reopenProtectionPinAfterSetup = false
+                                pinPurposeAfterSetup = null
                                 activePinSetupPurpose = ActivePinSetupPurpose.SETTINGS_SET_NEW_PIN
                             }
                         },
@@ -568,7 +656,7 @@ fun FocusHarborApp(
                                 val sec = PinLockoutPolicy.remainingLockoutSeconds(preferences.pinLockoutUntil, now)
                                 showCapsuleToast(lockedCountdownFmt.format(sec))
                             } else {
-                                reopenProtectionPinAfterSetup = false
+                                pinPurposeAfterSetup = null
                                 showPinRecoveryOverlay = true
                             }
                         },
@@ -576,17 +664,34 @@ fun FocusHarborApp(
                 }
             }
 
+            pendingAllowanceRequest?.let { request ->
+                AllowanceRequestDialog(
+                    request = request,
+                    snapshot = allowanceSnapshot,
+                    onDismiss = { pendingAllowanceRequest = null },
+                    onContinue = { minutes, funding ->
+                        requestTemporaryUnlock(request, minutes, funding)
+                    },
+                )
+            }
+
             if (activePinVerifyPurpose != null) {
-                val app = context.applicationContext as? FocusHarborApplication
+                val app = focusHarborApplication
                 val purpose = activePinVerifyPurpose!!
+                val requestedScope = pendingAllowanceCommand?.scopeDescription.orEmpty()
                 val modalTitle = when (purpose) {
                     ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
-                        stringResource(R.string.protection_gate_prompt)
+                        stringResource(R.string.allowance_complete_off_title)
+                    ActivePinVerifyPurpose.TEMPORARY_UNLOCK ->
+                        stringResource(R.string.allowance_pin_title)
                     ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
                         stringResource(R.string.cs_self_lock_pin_title)
                 }
                 val modalSubtitle = when (purpose) {
-                    ActivePinVerifyPurpose.TURN_PROTECTION_OFF -> ""
+                    ActivePinVerifyPurpose.TURN_PROTECTION_OFF ->
+                        stringResource(R.string.allowance_complete_off_pin_subtitle)
+                    ActivePinVerifyPurpose.TEMPORARY_UNLOCK ->
+                        stringResource(R.string.allowance_pin_subtitle, requestedScope)
                     ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN ->
                         stringResource(R.string.cs_pin_change_prompt)
                 }
@@ -597,23 +702,41 @@ fun FocusHarborApp(
                     lockoutUntilMs = preferences.pinLockoutUntil,
                     fingerprintEnabled = preferences.fingerprintUnlockEnabled,
                     unlockFirstMethod = preferences.pinUnlockFirstMethod,
+                    allowBiometric = purpose == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN,
                     testBiometricAvailabilityOverride = testPinModalBiometricAvailabilityOverride,
                     onDismiss = {
                         activePinVerifyPurpose = null
+                        if (purpose == ActivePinVerifyPurpose.TEMPORARY_UNLOCK) {
+                            pendingAllowanceCommand = null
+                        }
                     },
                     onPinSuccess = {
                         activePinVerifyPurpose = null
                         when (purpose) {
                             ActivePinVerifyPurpose.TURN_PROTECTION_OFF -> {
                                 coroutineScope.launch {
+                                    allowanceRepository?.endAllActivePauses()
                                     preferencesRepository.updateProtectionState(
                                         enabled = false,
                                         tamperFlag = null,
                                     )
                                 }
                             }
+                            ActivePinVerifyPurpose.TEMPORARY_UNLOCK -> {
+                                val command = pendingAllowanceCommand
+                                pendingAllowanceCommand = null
+                                if (command == null) {
+                                    showCapsuleToast(allowanceStartFailedText)
+                                } else {
+                                    coroutineScope.launch {
+                                        val result = allowanceRepository?.startRequest(command)
+                                            ?: AllowanceStartResult.InvalidRequest
+                                        showAllowanceStartResult(result)
+                                    }
+                                }
+                            }
                             ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN -> {
-                                reopenProtectionPinAfterSetup = false
+                                pinPurposeAfterSetup = null
                                 activePinSetupPurpose = ActivePinSetupPurpose.SETTINGS_CHANGE_PIN
                             }
                         }
@@ -628,19 +751,22 @@ fun FocusHarborApp(
                     },
                     onRecoveryRequested = {
                         activePinVerifyPurpose = null
-                        reopenProtectionPinAfterSetup =
-                            purpose == ActivePinVerifyPurpose.TURN_PROTECTION_OFF
+                        pinPurposeAfterSetup = purpose.takeUnless {
+                            it == ActivePinVerifyPurpose.CHANGE_SELF_LOCK_PIN
+                        }
                         showPinRecoveryOverlay = true
                     },
                 )
             }
 
             if (activePinSetupPurpose != null) {
-                val app = context.applicationContext as? FocusHarborApplication
+                val app = focusHarborApplication
                 val setupPurpose = activePinSetupPurpose!!
                 val setupSubtitle = when (setupPurpose) {
                     ActivePinSetupPurpose.PROTECTION_OFF_FIRST_SETUP ->
                         stringResource(R.string.protection_gate_title)
+                    ActivePinSetupPurpose.ALLOWANCE_FIRST_PIN_SETUP ->
+                        stringResource(R.string.allowance_pin_setup_subtitle)
                     ActivePinSetupPurpose.SETTINGS_SET_NEW_PIN,
                     ActivePinSetupPurpose.SETTINGS_CHANGE_PIN ->
                         stringResource(R.string.set_pin_subtitle)
@@ -649,10 +775,9 @@ fun FocusHarborApp(
                     subtitle = setupSubtitle,
                     onPinSaved = {
                         activePinSetupPurpose = null
-                        if (reopenProtectionPinAfterSetup) {
-                            reopenProtectionPinAfterSetup = false
-                            activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
-                        }
+                        val resumePurpose = pinPurposeAfterSetup
+                        pinPurposeAfterSetup = null
+                        if (resumePurpose != null) activePinVerifyPurpose = resumePurpose
                     },
                     onSavePin = { pin ->
                         onSavePinOverride?.invoke(pin)
@@ -660,21 +785,24 @@ fun FocusHarborApp(
                     },
                     onCancel = {
                         activePinSetupPurpose = null
-                        reopenProtectionPinAfterSetup = false
+                        val cancelledPurpose = pinPurposeAfterSetup
+                        pinPurposeAfterSetup = null
+                        if (cancelledPurpose == ActivePinVerifyPurpose.TEMPORARY_UNLOCK) {
+                            pendingAllowanceCommand = null
+                        }
                     },
                 )
             }
 
             if (showPinRecoveryOverlay) {
-                val app = context.applicationContext as? FocusHarborApplication
+                val app = focusHarborApplication
                 RecoveryOrSetPinFlow(
                     needsRecovery = true,
                     onPinSaved = {
                         showPinRecoveryOverlay = false
-                        if (reopenProtectionPinAfterSetup) {
-                            reopenProtectionPinAfterSetup = false
-                            activePinVerifyPurpose = ActivePinVerifyPurpose.TURN_PROTECTION_OFF
-                        }
+                        val resumePurpose = pinPurposeAfterSetup
+                        pinPurposeAfterSetup = null
+                        if (resumePurpose != null) activePinVerifyPurpose = resumePurpose
                     },
                     onSavePin = { pin ->
                         onSavePinOverride?.invoke(pin)
@@ -682,7 +810,11 @@ fun FocusHarborApp(
                     },
                     onCancelRecovery = {
                         showPinRecoveryOverlay = false
-                        reopenProtectionPinAfterSetup = false
+                        val cancelledPurpose = pinPurposeAfterSetup
+                        pinPurposeAfterSetup = null
+                        if (cancelledPurpose == ActivePinVerifyPurpose.TEMPORARY_UNLOCK) {
+                            pendingAllowanceCommand = null
+                        }
                     },
                 )
             }
@@ -769,6 +901,7 @@ fun FocusHarborApp(
 @Composable
 private fun HomeTabDestinationHost(
     preferences: AppPreferencesEntity,
+    protectionPaused: Boolean,
     environment: ProtectionEnvironmentStatus,
     usageSummary: HomeUsageSummary,
     onRequestUsageAccess: () -> Unit,
@@ -815,6 +948,7 @@ private fun HomeTabDestinationHost(
         Spacer(modifier = Modifier.height(16.dp))
         HomeProtectionSection(
             protectionEnabled = preferences.protectionEnabled,
+            protectionPaused = protectionPaused,
             tamperCause = tamperCause,
             environment = environment,
             onToggleProtection = onToggleProtection,

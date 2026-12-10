@@ -69,6 +69,30 @@ class AppBlockPolicyTest {
     }
 
     @Test
+    fun appBlockerTemporaryUnlockDoesNotLiftAnActiveFocusProfileBlock() {
+        val rule = TrackedAppEntity(
+            packageName = "com.instagram.android",
+            displayName = "Instagram",
+            blockMode = AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK,
+        )
+
+        val perAppDecision = AppBlockPolicy.evaluate(
+            rule = rule,
+            usedMinutesToday = 0,
+            tempUnlocked = true,
+        )
+
+        assertEquals(AppBlockDecision.None, perAppDecision)
+        assertEquals(
+            AppBlockDecision.Blocked(AppBlockReason.FOCUS_PROFILE),
+            AppBlockPolicy.applyFocusProfileBlock(
+                appBlockDecision = perAppDecision,
+                focusProfileBlocksPackage = true,
+            ),
+        )
+    }
+
+    @Test
     fun timeLimitBoundariesEvaluateNoneWarningAndBlocked() {
         val limitRule = TrackedAppEntity(
             packageName = "com.google.android.youtube",

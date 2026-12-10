@@ -49,6 +49,7 @@ fun PinModal(
     lockoutUntilMs: Long?,
     fingerprintEnabled: Boolean,
     unlockFirstMethod: String = PrototypeDefaults.PIN_UNLOCK_FIRST_METHOD,
+    allowBiometric: Boolean = true,
     testBiometricAvailabilityOverride: Boolean? = null,
     onDismiss: () -> Unit,
     onPinSuccess: () -> Unit,
@@ -97,12 +98,13 @@ fun PinModal(
             ) == BiometricManager.BIOMETRIC_SUCCESS
         }
     }
+    val biometricAllowedByFlow = fingerprintEnabled && allowBiometric
     val canUseBiometric = PinModalUnlockPolicy.canLaunchBiometric(
-        biometricEnabled = fingerprintEnabled,
+        biometricEnabled = biometricAllowedByFlow,
         canUseBiometricHardware = biometricHardwareAvailable,
         isLockedOut = isLocked,
     )
-    val showBiometricButton = fingerprintEnabled && biometricHardwareAvailable
+    val showBiometricButton = biometricAllowedByFlow && biometricHardwareAvailable
 
     fun launchBiometricPrompt() {
         if (isLocked || isSubmitting || !canUseBiometric) return
@@ -147,11 +149,11 @@ fun PinModal(
         biometricPrompt.authenticate(promptBuilder.build())
     }
 
-    LaunchedEffect(unlockFirstMethod, fingerprintEnabled, biometricHardwareAvailable, isLocked) {
+    LaunchedEffect(unlockFirstMethod, fingerprintEnabled, allowBiometric, biometricHardwareAvailable, isLocked) {
         if (!autoLaunchAttempted &&
             PinModalUnlockPolicy.shouldAutoLaunchBiometric(
                 firstMethod = unlockFirstMethod,
-                biometricEnabled = fingerprintEnabled,
+                biometricEnabled = fingerprintEnabled && allowBiometric,
                 canUseBiometricHardware = biometricHardwareAvailable,
                 isLockedOut = isLocked,
             )

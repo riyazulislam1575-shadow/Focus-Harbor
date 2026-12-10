@@ -80,4 +80,10 @@ interface AppPreferencesDao {
 
     @Query("UPDATE app_preferences SET websiteBlockerRedirectUrl = :url WHERE id = 1")
     suspend fun updateWebsiteBlockerRedirectUrl(url: String)
+
+    @Query("UPDATE app_preferences SET dailyPauseAllowanceMinutes = :minutes WHERE id = 1")
+    suspend fun updateDailyPauseAllowanceMinutes(minutes: Int)
+
+    @Query("UPDATE app_preferences SET emergencyAllowanceResetTime = :time WHERE id = 1")
+    suspend fun updateEmergencyAllowanceResetTime(time: String)
 }

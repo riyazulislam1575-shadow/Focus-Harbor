@@ -24,6 +24,19 @@ object AppBlockPolicy {
 
     const val WARNING_THRESHOLD_MINUTES = 5
 
+    /**
+     * App Blocker Temporary Unlock is scoped to its per-app rule. A separate active Focus Profile
+     * remains restrictive until its own bypass flow is wired (Task 2.7a).
+     */
+    fun applyFocusProfileBlock(
+        appBlockDecision: AppBlockDecision,
+        focusProfileBlocksPackage: Boolean,
+    ): AppBlockDecision = when {
+        appBlockDecision is AppBlockDecision.Blocked -> appBlockDecision
+        focusProfileBlocksPackage -> AppBlockDecision.Blocked(AppBlockReason.FOCUS_PROFILE)
+        else -> appBlockDecision
+    }
+
     fun evaluate(
         rule: TrackedAppEntity?,
         usedMinutesToday: Int,
