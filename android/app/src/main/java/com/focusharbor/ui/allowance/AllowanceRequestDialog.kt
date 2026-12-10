@@ -45,6 +45,7 @@ data class AllowanceRequestUiModel(
     val targetPackageName: String? = null,
     val targetId: String? = null,
     val fixedMinutes: Int? = null,
+    val expectedStudyBreakSegmentRowId: Long? = null,
 ) {
     companion object {
         fun focusProfile(profileId: String, profileName: String): AllowanceRequestUiModel? =
@@ -63,13 +64,19 @@ data class AllowanceRequestUiModel(
         /** Fixed-duration request used by the running Study break early-exit affordance. */
         fun studyBreakEarlyExit(
             remainingMinutes: Int,
+            expectedSegmentRowId: Long?,
             scopeDescription: String = "Study break",
         ): AllowanceRequestUiModel? =
-            if (remainingMinutes !in 1..180 || scopeDescription.isBlank()) null else AllowanceRequestUiModel(
-                sourceAction = PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT,
-                scopeDescription = scopeDescription,
-                fixedMinutes = remainingMinutes,
-            )
+            if (remainingMinutes !in 1..180 || expectedSegmentRowId == null || scopeDescription.isBlank()) {
+                null
+            } else {
+                AllowanceRequestUiModel(
+                    sourceAction = PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT,
+                    scopeDescription = scopeDescription,
+                    fixedMinutes = remainingMinutes,
+                    expectedStudyBreakSegmentRowId = expectedSegmentRowId,
+                )
+            }
     }
 }
 
