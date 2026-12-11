@@ -615,7 +615,7 @@
     <string name="enforce_profile_body_fallback">A Focus Profile is active right now. %1$s stays closed until the window ends.</string>
     <string name="enforce_profile_notif_muted"> Notifications are muted while it runs.</string>
     <string name="enforce_reels_paused_title">%1$s is paused</string>
-    <string name="enforce_reels_paused_body">Focus Harbor is protecting your focus. Reels &amp; Shorts stay closed — the rest of %1$s keeps working.</string>
+    <string name="enforce_reels_paused_body">Focus Harbor is protecting your focus. Reels &amp; Shorts stay closed, while the rest of %1$s keeps working.</string>
     <string name="enforce_tiktok_paused_body">Focus Harbor is protecting your focus. TikTok stays closed right now.</string>
     <string name="enforce_attempt_counter">Attempt %1$d of %2$d</string>
     <string name="enforce_yt_comments_title">YouTube Comments are off</string>
@@ -632,9 +632,9 @@
     <string name="enforce_hardlock_title_reels">Reels &amp; Shorts</string>
     <string name="enforce_hardlock_title_safety">Safety Mode</string>
     <string name="enforce_hardlock_body_reels">Third attempt. No other app can be used until the countdown ends.</string>
-    <string name="enforce_hardlock_body_safety">Safety Mode is on — the first attempt locks. No other app can be used until the countdown ends.</string>
+    <string name="enforce_hardlock_body_safety">Safety Mode is on, so the first attempt locks. No other app can be used until the countdown ends.</string>
     <string name="enforce_hardlock_no_dismiss">No skip · no dismiss</string>
-    <string name="enforce_hardlock_finished_toast">Lock finished — you\'re back on Home</string>
+    <string name="enforce_hardlock_finished_toast">Lock finished. You\'re back on Home</string>
 
 </resources>
 

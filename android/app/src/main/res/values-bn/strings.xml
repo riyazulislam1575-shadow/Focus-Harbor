@@ -615,7 +615,7 @@
     <string name="enforce_profile_body_fallback">এখন একটি Focus Profile চালু আছে। ওই সময় শেষ না হওয়া পর্যন্ত %1$s বন্ধ থাকবে।</string>
     <string name="enforce_profile_notif_muted"> এই সময়ে নোটিফিকেশন নীরব থাকবে।</string>
     <string name="enforce_reels_paused_title">%1$s এখন বিরতিতে</string>
-    <string name="enforce_reels_paused_body">Focus Harbor আপনার ফোকাস রক্ষা করছে। Reels ও Shorts বন্ধ থাকবে — %1$s-এর বাকি সব চলবে।</string>
+    <string name="enforce_reels_paused_body">Focus Harbor আপনার ফোকাস রক্ষা করছে। Reels ও Shorts বন্ধ থাকবে, তবে %1$s-এর বাকি সব চলবে।</string>
     <string name="enforce_tiktok_paused_body">Focus Harbor আপনার ফোকাস রক্ষা করছে। TikTok এখন বন্ধ থাকবে।</string>
     <string name="enforce_attempt_counter">চেষ্টা %1$d / %2$d</string>
     <string name="enforce_yt_comments_title">ইউটিউব কমেন্ট বন্ধ</string>
@@ -632,9 +632,9 @@
     <string name="enforce_hardlock_title_reels">Reels &amp; Shorts</string>
     <string name="enforce_hardlock_title_safety">Safety Mode</string>
     <string name="enforce_hardlock_body_reels">তৃতীয় চেষ্টা। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।</string>
-    <string name="enforce_hardlock_body_safety">Safety Mode চালু — প্রথম চেষ্টাতেই লক। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।</string>
+    <string name="enforce_hardlock_body_safety">Safety Mode চালু, তাই প্রথম চেষ্টাতেই লক। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।</string>
     <string name="enforce_hardlock_no_dismiss">স্কিপ বা বন্ধ করা যাবে না</string>
-    <string name="enforce_hardlock_finished_toast">লক শেষ — আপনি আবার হোমে</string>
+    <string name="enforce_hardlock_finished_toast">লক শেষ। আপনি আবার হোমে</string>
 
 </resources>
 
