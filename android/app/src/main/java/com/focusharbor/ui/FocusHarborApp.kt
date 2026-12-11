@@ -152,6 +152,7 @@ fun FocusHarborApp(
     var pinPurposeAfterSetup by rememberSaveable { mutableStateOf<ActivePinVerifyPurpose?>(null) }
     var pendingAllowanceRequest by remember { mutableStateOf<AllowanceRequestUiModel?>(null) }
     var pendingAllowanceCommand by remember { mutableStateOf<AllowanceStartCommand?>(null) }
+    var pendingStudyBreakSegmentRowId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val isPinFullScreenActive = activePinSetupPurpose != null || showPinRecoveryOverlay
     val showBottomBar = FocusHarborRoutes.shouldShowBottomBar(
@@ -363,6 +364,7 @@ fun FocusHarborApp(
             targetPackageName = request.targetPackageName,
             targetId = request.targetId,
         )
+        pendingStudyBreakSegmentRowId = request.expectedStudyBreakSegmentRowId
         pendingAllowanceRequest = null
         if (preferences.pinHash.isNullOrBlank()) {
             pinPurposeAfterSetup = ActivePinVerifyPurpose.ALLOWANCE_ACTION
@@ -694,10 +696,16 @@ fun FocusHarborApp(
                         },
                         onRequestStrictBypass = ::requestStrictFocusBypassPin,
                         onRequestBreakEarlyExit = { remainingMinutes, scopeDescription ->
-                            pendingAllowanceRequest = AllowanceRequestUiModel.studyBreakEarlyExit(
+                            val request = AllowanceRequestUiModel.studyBreakEarlyExit(
                                 remainingMinutes = remainingMinutes,
+                                expectedSegmentRowId = studySessionState.activeRowId,
                                 scopeDescription = scopeDescription,
                             )
+                            if (request == null) {
+                                showCapsuleToast(allowanceStartFailedText)
+                            } else {
+                                pendingAllowanceRequest = request
+                            }
                         },
                     )
                 }
@@ -831,6 +839,7 @@ fun FocusHarborApp(
                         activePinVerifyPurpose = null
                         if (purpose == ActivePinVerifyPurpose.ALLOWANCE_ACTION) {
                             pendingAllowanceCommand = null
+                            pendingStudyBreakSegmentRowId = null
                         }
                     },
                     onPinSuccess = {
@@ -847,24 +856,36 @@ fun FocusHarborApp(
                             }
                             ActivePinVerifyPurpose.ALLOWANCE_ACTION -> {
                                 val command = pendingAllowanceCommand
+                                val expectedBreakRowId = pendingStudyBreakSegmentRowId
                                 pendingAllowanceCommand = null
+                                pendingStudyBreakSegmentRowId = null
                                 if (command == null) {
                                     showCapsuleToast(allowanceStartFailedText)
                                 } else {
                                     coroutineScope.launch {
-                                        val result = allowanceRepository?.startRequest(command)
-                                            ?: AllowanceStartResult.InvalidRequest
-                                        if (
-                                            result is AllowanceStartResult.Started &&
-                                            command.sourceAction == PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT
-                                        ) {
-                                            val breakEnded = studySessionController
-                                                ?.completeBreakEarlyExitAfterAllowanceStarted() == true
-                                            if (breakEnded) {
-                                                showCapsuleToast(studyBreakEarlyExitDoneText)
+                                        val isBreakEarlyExit = command.sourceAction ==
+                                            PauseAllowanceRepository.SOURCE_FOCUS_SESSION_EARLY_EXIT
+                                        val result = if (isBreakEarlyExit) {
+                                            val expectedRowId = expectedBreakRowId
+                                            if (expectedRowId == null) {
+                                                AllowanceStartResult.InvalidRequest
                                             } else {
-                                                showAllowanceStartResult(result)
+                                                studySessionController?.startBreakEarlyExitWithAllowance(
+                                                    expectedSegmentRowId = expectedRowId,
+                                                    startAllowance = { remainingMinutes ->
+                                                        allowanceRepository?.startRequest(
+                                                            command.copy(durationMinutes = remainingMinutes),
+                                                        ) ?: AllowanceStartResult.InvalidRequest
+                                                    },
+                                                ) ?: AllowanceStartResult.InvalidRequest
                                             }
+                                        } else {
+                                            allowanceRepository?.startRequest(command)
+                                                ?: AllowanceStartResult.InvalidRequest
+                                        }
+
+                                        if (isBreakEarlyExit && result is AllowanceStartResult.Started) {
+                                            showCapsuleToast(studyBreakEarlyExitDoneText)
                                         } else {
                                             showAllowanceStartResult(result)
                                         }
@@ -942,6 +963,7 @@ fun FocusHarborApp(
                         pinPurposeAfterSetup = null
                         if (cancelledPurpose == ActivePinVerifyPurpose.ALLOWANCE_ACTION) {
                             pendingAllowanceCommand = null
+                            pendingStudyBreakSegmentRowId = null
                         }
                     },
                 )
@@ -967,6 +989,7 @@ fun FocusHarborApp(
                         pinPurposeAfterSetup = null
                         if (cancelledPurpose == ActivePinVerifyPurpose.ALLOWANCE_ACTION) {
                             pendingAllowanceCommand = null
+                            pendingStudyBreakSegmentRowId = null
                         }
                     },
                 )

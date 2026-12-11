@@ -41,7 +41,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-
+import androidx.compose.ui.test.onAllNodesWithText
 @RunWith(AndroidJUnit4::class)
 class PinAndProfileUiTest {
 

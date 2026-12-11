@@ -21,10 +21,10 @@ jobs:
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK" --licenses > /dev/null || true
           "$SDK" "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - name: Compile (assembleDebug) + unit tests (testDebugUnitTest)
+      - name: Compile app + unit tests + androidTest source
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain assembleDebug testDebugUnitTest 2>&1 | tee build-log.txt
+          gradle --no-daemon --console=plain assembleDebug testDebugUnitTest compileDebugAndroidTestKotlin 2>&1 | tee build-log.txt
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4

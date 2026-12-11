@@ -3,6 +3,9 @@ package com.focusharbor.study
 import com.focusharbor.data.db.entity.PomodoroSessionEntity
 import com.focusharbor.data.repository.AllowanceStartResult
 import com.focusharbor.data.repository.PrototypeDefaults
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,7 +16,7 @@ import org.junit.Test
 class StudySessionControllerTest {
 
     @Test
-    fun breakEarlyExitStaysRunningWhenCancelledOrAllowanceStartFails() = runTest {
+    fun breakEarlyExitRecalculatesRemainingCostAndEndsOnlyWhenAllowanceStarts() = runTest {
         val store = FakePomodoroSessionStore()
         val clock = FakeStudyClock()
         val controller = StudySessionController(store, clock)
@@ -26,32 +29,25 @@ class StudySessionControllerTest {
         assertTrue(controller.completeUnrestrictedFocusToBreak())
         assertEquals(PomodoroPhase.SHORT_BREAK, controller.state.value.phase)
         assertEquals(300, controller.state.value.remainingSeconds)
+        val breakRowId = controller.state.value.activeRowId ?: error("Break row should have an id")
 
         controller.tick(65) // 235s left -> ceil(235/60) = 4 min fixed draw
         assertEquals(4, controller.remainingBreakMinutesForEarlyExit())
 
-        // Simulate Cancel, PIN failure, or non-Started allowance result:
-        val nonStartedResults = listOf(
-            AllowanceStartResult.ProtectionOff,
-            AllowanceStartResult.ProtectionPaused,
-            AllowanceStartResult.InsufficientAllowance,
-            AllowanceStartResult.NoGrantAvailable,
-            AllowanceStartResult.InvalidRequest,
-            AllowanceStartResult.AlreadyActive,
-        )
-        for (ignored in nonStartedResults) {
-            // FocusHarborApp only invokes completeBreakEarlyExitAfterAllowanceStarted() on Started.
-            assertEquals(PomodoroPhase.SHORT_BREAK, controller.state.value.phase)
-            assertEquals(235, controller.state.value.remainingSeconds)
+        val denied = controller.startBreakEarlyExitWithAllowance(breakRowId) { remainingMinutes ->
+            assertEquals(4, remainingMinutes)
+            AllowanceStartResult.InsufficientAllowance
         }
+        assertEquals(AllowanceStartResult.InsufficientAllowance, denied)
+        assertEquals(PomodoroPhase.SHORT_BREAK, controller.state.value.phase)
+        assertEquals(235, controller.state.value.remainingSeconds)
 
-        // Only Started transitions Break -> IDLE and logs stopped_early break row
-        val started = AllowanceStartResult.Started(logId = 99L)
-        if (started is AllowanceStartResult.Started) {
-            clock.advanceSeconds(1)
-            assertTrue(controller.completeBreakEarlyExitAfterAllowanceStarted())
+        // A successful start ends the same break segment while the controller mutex is still held.
+        val started = controller.startBreakEarlyExitWithAllowance(breakRowId) { remainingMinutes ->
+            assertEquals(4, remainingMinutes)
+            AllowanceStartResult.Started(logId = 99L)
         }
-
+        assertEquals(AllowanceStartResult.Started(logId = 99L), started)
         assertEquals(PomodoroPhase.IDLE, controller.state.value.phase)
         assertNull(controller.remainingBreakMinutesForEarlyExit())
         val breakRow = store.rows.last()
@@ -59,6 +55,65 @@ class StudySessionControllerTest {
         assertEquals(StudySessionController.STATUS_STOPPED_EARLY, breakRow.status)
         assertEquals(65, breakRow.actualDurationSeconds)
         assertEquals(300, breakRow.plannedDurationSeconds)
+    }
+
+    @Test
+    fun staleBreakEarlyExitDoesNotStartAllowanceAfterBreakHasTransitioned() = runTest {
+        val store = FakePomodoroSessionStore()
+        val controller = StudySessionController(store, FakeStudyClock())
+        val prefs = PrototypeDefaults.defaultAppPreferencesEntity().copy(
+            pomodoroFocusMinutes = 10,
+            pomodoroShortBreakMinutes = 5,
+        )
+
+        assertTrue(controller.startFocusSession(prefs))
+        assertTrue(controller.completeUnrestrictedFocusToBreak())
+        val oldBreakRowId = controller.state.value.activeRowId ?: error("Break row should have an id")
+        controller.tick(300) // Break finishes and the next Focus segment starts while PIN is open.
+        assertEquals(PomodoroPhase.FOCUS, controller.state.value.phase)
+
+        var allowanceStarts = 0
+        val result = controller.startBreakEarlyExitWithAllowance(oldBreakRowId) {
+            allowanceStarts += 1
+            AllowanceStartResult.Started(logId = 100L)
+        }
+
+        assertNull(result)
+        assertEquals(0, allowanceStarts)
+        assertEquals(PomodoroPhase.FOCUS, controller.state.value.phase)
+    }
+
+    @Test
+    fun breakEarlyExitSerializesAllowanceStartAgainstTickerTransitions() = runTest {
+        val store = FakePomodoroSessionStore()
+        val controller = StudySessionController(store, FakeStudyClock())
+        val prefs = PrototypeDefaults.defaultAppPreferencesEntity().copy(
+            pomodoroFocusMinutes = 10,
+            pomodoroShortBreakMinutes = 5,
+        )
+
+        assertTrue(controller.startFocusSession(prefs))
+        assertTrue(controller.completeUnrestrictedFocusToBreak())
+        val breakRowId = controller.state.value.activeRowId ?: error("Break row should have an id")
+        val allowanceStarted = CompletableDeferred<AllowanceStartResult>()
+        val callbackEntered = CompletableDeferred<Int>()
+
+        val earlyExit = async {
+            controller.startBreakEarlyExitWithAllowance(breakRowId) { remainingMinutes ->
+                callbackEntered.complete(remainingMinutes)
+                allowanceStarted.await()
+            }
+        }
+        assertEquals(5, callbackEntered.await())
+
+        val tickerTransition = async { controller.tick(300) }
+        testScheduler.runCurrent()
+        assertFalse(tickerTransition.isCompleted)
+
+        allowanceStarted.complete(AllowanceStartResult.Started(logId = 101L))
+        assertEquals(AllowanceStartResult.Started(logId = 101L), earlyExit.await())
+        tickerTransition.await()
+        assertEquals(PomodoroPhase.IDLE, controller.state.value.phase)
     }
 
     @Test
