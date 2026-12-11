@@ -29,7 +29,7 @@ class RuntimeEnforcementPolicyTest {
         displayName = displayName,
         blockMode = blockMode,
         dailyLimitMinutes = dailyLimitMinutes,
-        category = AppBlockRulesRepository.CATEGORY_SOCIAL,
+        category = AppBlockRulesRepository.CATEGORY_GENERAL,
     )
 
     private fun schedule(
