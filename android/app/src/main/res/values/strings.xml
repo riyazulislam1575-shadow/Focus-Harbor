@@ -598,5 +598,43 @@
     <string name="study_strict_bypass_done_toast">Strict Focus ended with today\'s once-a-day bypass.</string>
     <string name="study_strict_pin_setup_subtitle">Set a Self-Lock PIN to verify today\'s once-a-day Strict Focus bypass.</string>
 
+    <!-- Runtime Enforcement Block Cards, Warnings & Hard Lock (Task 2.10) -->
+    <string name="enforce_got_it">Got it</string>
+    <string name="enforce_unlock_with_pin">Unlock with PIN</string>
+    <string name="enforce_bypass_with_pin">Bypass with PIN</string>
+    <string name="enforce_warning_title">%1$s · %2$d min left today</string>
+    <string name="enforce_warning_body">%1$d of %2$d min used today · daily limit ends soon</string>
+    <string name="enforce_warning_dismiss_cd">Dismiss warning</string>
+    <string name="enforce_app_full_title">Blocked by App Blocker</string>
+    <string name="enforce_app_full_body">%1$s is blocked entirely. Limits and blocks reset only when you change them.</string>
+    <string name="enforce_app_limit_title">Daily limit reached</string>
+    <string name="enforce_app_limit_body">%1$s · %2$d of %3$d min today. The limit resets at midnight.</string>
+    <string name="enforce_profile_title">Blocked by Focus Profile</string>
+    <string name="enforce_profile_end_tomorrow">%1$s (tomorrow)</string>
+    <string name="enforce_profile_body">“%1$s” is active until %2$s. %3$s stays closed until the window ends.</string>
+    <string name="enforce_profile_body_fallback">A Focus Profile is active right now. %1$s stays closed until the window ends.</string>
+    <string name="enforce_profile_notif_muted"> Notifications are muted while it runs.</string>
+    <string name="enforce_reels_paused_title">%1$s is paused</string>
+    <string name="enforce_reels_paused_body">Focus Harbor is protecting your focus. Reels &amp; Shorts stay closed — the rest of %1$s keeps working.</string>
+    <string name="enforce_tiktok_paused_body">Focus Harbor is protecting your focus. TikTok stays closed right now.</string>
+    <string name="enforce_attempt_counter">Attempt %1$d of %2$d</string>
+    <string name="enforce_yt_comments_title">YouTube Comments are off</string>
+    <string name="enforce_yt_comments_body">Focus Harbor is protecting your focus. Comments stay closed, the video keeps playing.</string>
+    <string name="enforce_surface_fb_short">Facebook Reels &amp; short videos</string>
+    <string name="enforce_surface_fb_full">Facebook full-length videos</string>
+    <string name="enforce_surface_fb_stories">Facebook Stories</string>
+    <string name="enforce_surface_fbl_short">Facebook Lite Reels &amp; short videos</string>
+    <string name="enforce_surface_fbl_full">Facebook Lite full-length videos</string>
+    <string name="enforce_surface_ig_reels">Instagram Reels</string>
+    <string name="enforce_surface_ig_stories">Instagram Stories</string>
+    <string name="enforce_surface_yt_shorts">YouTube Shorts</string>
+    <string name="enforce_surface_tiktok">TikTok</string>
+    <string name="enforce_hardlock_title_reels">Reels &amp; Shorts</string>
+    <string name="enforce_hardlock_title_safety">Safety Mode</string>
+    <string name="enforce_hardlock_body_reels">Third attempt. No other app can be used until the countdown ends.</string>
+    <string name="enforce_hardlock_body_safety">Safety Mode is on — the first attempt locks. No other app can be used until the countdown ends.</string>
+    <string name="enforce_hardlock_no_dismiss">No skip · no dismiss</string>
+    <string name="enforce_hardlock_finished_toast">Lock finished — you\'re back on Home</string>
+
 </resources>
 

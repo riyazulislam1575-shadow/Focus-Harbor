@@ -2,20 +2,24 @@ package com.focusharbor.service.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.format.DateFormat
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.focusharbor.FocusHarborApplication
+import com.focusharbor.MainActivity
 import com.focusharbor.data.db.entity.AppPreferencesEntity
 import com.focusharbor.data.db.entity.ScheduleEntity
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.PrototypeDefaults
 import com.focusharbor.platform.AccessibilityBlockingGuard
 import com.focusharbor.platform.BlockingGateDecision
+import com.focusharbor.platform.BlockingNoOpReason
 import com.focusharbor.platform.InstalledAppsResolver
 import com.focusharbor.platform.ProtectionEnvironmentStatus
 import java.time.Duration
@@ -33,16 +37,19 @@ import kotlinx.coroutines.launch
 
 /**
  * Accessibility service backbone with Task 1.8 fail-safe enforcement, Task 2.1 surface detection,
- * Task 2.4 App Blocker foreground policy evaluation, and Task 2.5 Website Blocker redirect-in-place:
+ * Task 2.4 App Blocker foreground policy evaluation, Task 2.5 Website Blocker redirect-in-place,
+ * and Task 2.10 runtime enforcement overlays & 10-second Hard Lock:
  * - Tracks live bind/connection state (`isConnected`) for `ProtectionStatusChecker` and `ProtectionMonitor`.
- * - Before evaluating any blocker trigger, consults [AccessibilityBlockingGuard];
- *   if Accessibility permission is revoked or the service was stopped, blocking strictly no-ops.
+ * - Before evaluating or rendering any blocker trigger, consults [AccessibilityBlockingGuard];
+ *   if Accessibility permission is revoked or the service was stopped, blocking strictly no-ops
+ *   and any active overlays are dismissed.
  * - Filters to candidate platforms or resolved browser packages before reading the node tree and
  *   throttles content-change bursts to keep navigation responsive (`07_BugFixes.md` §16a).
  */
 class FocusAccessibilityService : AccessibilityService() {
 
     private var serviceScope: CoroutineScope? = null
+    private var overlayController: FocusEnforcementOverlayController? = null
     private var prefsCollectorJob: Job? = null
     private var blockedWebsitesCollectorJob: Job? = null
     private var schedulesCollectorJob: Job? = null
@@ -50,6 +57,8 @@ class FocusAccessibilityService : AccessibilityService() {
     private var allowanceCollectorJob: Job? = null
     private var profileBoundaryJob: Job? = null
     private var websiteRedirectJob: Job? = null
+
+    private val warningDeduplicator = RuntimeWarningDeduplicator()
 
     private val _activeProfilePackages = MutableStateFlow<Set<String>>(emptySet())
     val activeProfilePackages: StateFlow<Set<String>> = _activeProfilePackages.asStateFlow()
@@ -82,6 +91,12 @@ class FocusAccessibilityService : AccessibilityService() {
     private var browserPackages: Set<String> = emptySet()
 
     @Volatile
+    private var launcherPackages: Set<String> = emptySet()
+
+    @Volatile
+    private var activeHardLockMeta: HardLockMeta? = null
+
+    @Volatile
     private var lastContentInspectAtMs: Long = 0L
 
     @Volatile
@@ -104,11 +119,17 @@ class FocusAccessibilityService : AccessibilityService() {
         _isConnected.value = true
 
         val app = applicationContext as? FocusHarborApplication ?: return
+        overlayController = FocusEnforcementOverlayController(this)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO).also { serviceScope = it }
         prefsCollectorJob = scope.launch {
             app.appPreferencesRepository.preferencesFlow.collect { prefs ->
                 latestPreferences = prefs
                 app.attemptCounter.onProtectionEnabledChanged(prefs.protectionEnabled)
+                overlayController?.updateThemeAndLanguage(prefs.theme, prefs.language)
+                if (!prefs.protectionEnabled) {
+                    activeHardLockMeta = null
+                    overlayController?.clearAll()
+                }
             }
         }
         allowanceCollectorJob = scope.launch {
@@ -135,7 +156,9 @@ class FocusAccessibilityService : AccessibilityService() {
                         previousProfileBypassIds != nextProfileBypassIds ||
                         previousReelsBypass != nextReelsBypass ||
                         previousProtectionPause != nextProtectionPause
-                if (allowancePolicyChanged && !nextProtectionPause) {
+                if (nextProtectionPause) {
+                    overlayController?.clearAll()
+                } else if (allowancePolicyChanged) {
                     val prefs = latestPreferences
                     val target = lastForegroundPackage
                     if (prefs?.protectionEnabled == true && !target.isNullOrBlank()) {
@@ -176,6 +199,7 @@ class FocusAccessibilityService : AccessibilityService() {
         }
         scope.launch {
             browserPackages = InstalledAppsResolver.resolveBrowserPackages(this@FocusAccessibilityService)
+            launcherPackages = resolveHomePackages()
             app.protectionMonitor.checkNow()
         }
     }
@@ -199,6 +223,10 @@ class FocusAccessibilityService : AccessibilityService() {
         val app = applicationContext as? FocusHarborApplication ?: return
         val env = app.protectionMonitor.environmentFlow.value
         val prefs = latestPreferences ?: return
+
+        if (enforceActiveHardLockIfNeeded(app = app, targetPackage = targetPackage, env = env, prefs = prefs)) {
+            return
+        }
 
         if (AccessibilitySurfaceDetector.isCandidatePackage(targetPackage)) {
             inspectReelsAndShortsSurface(
@@ -238,6 +266,54 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun enforceActiveHardLockIfNeeded(
+        app: FocusHarborApplication,
+        targetPackage: String,
+        env: ProtectionEnvironmentStatus,
+        prefs: AppPreferencesEntity,
+    ): Boolean {
+        val remainingSeconds = app.attemptCounter.hardLockRemainingSeconds()
+        if (remainingSeconds <= 0) {
+            activeHardLockMeta = null
+            return false
+        }
+
+        val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
+            protectionEnabled = prefs.protectionEnabled,
+            env = env,
+            isPaused = isProtectionTemporarilyPaused,
+            packageName = targetPackage,
+            systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
+        )
+        if (gate is BlockingGateDecision.NoOp) {
+            if (gate.reason == BlockingNoOpReason.SYSTEM_APP_EXEMPT) {
+                // Standing exempt system apps (Dialer, Contacts, Messages, Camera) stay unobstructed
+                // while preserving the active hard-lock countdown for non-exempt apps.
+                overlayController?.clearAll()
+                return true
+            }
+            activeHardLockMeta = null
+            overlayController?.clearAll()
+            return false
+        }
+
+        val action = RuntimeEnforcementPolicy.resolveOngoingHardLockAction(
+            remainingSeconds = remainingSeconds,
+            hardLockMeta = activeHardLockMeta,
+        ) ?: return false
+
+        if (targetPackage != SYSTEM_UI_PACKAGE) {
+            val homes = launcherPackages.ifEmpty {
+                resolveHomePackages().also { launcherPackages = it }
+            }
+            if (targetPackage !in homes) {
+                runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+            }
+            showHardLockOverlay(app, action)
+        }
+        return true
+    }
+
     private fun inspectReelsAndShortsSurface(
         event: AccessibilityEvent,
         targetPackage: String,
@@ -250,10 +326,18 @@ class FocusAccessibilityService : AccessibilityService() {
             env = env,
             isPaused = isProtectionTemporarilyPaused,
             packageName = targetPackage,
+            systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
         )
-        if (gate !is BlockingGateDecision.Enforce) {
+        if (gate is BlockingGateDecision.NoOp) {
             // Fail-safe no-op whenever permission is revoked, service is disconnected, or Protection is off.
             lastLoggedKey = null
+            if (gate.reason != BlockingNoOpReason.SYSTEM_APP_EXEMPT) {
+                overlayController?.clearAll()
+            }
+            return
+        }
+
+        if (overlayController?.isBlockingOverlayVisibleFor(targetPackage) == true) {
             return
         }
 
@@ -312,10 +396,36 @@ class FocusAccessibilityService : AccessibilityService() {
                                 safetyModeActive = safetyActive,
                             )
                             Log.d(TAG, AttemptCounter.formatLogLine(decision))
+                            if (decision is AttemptDecision.HardLockRequest) {
+                                activeHardLockMeta = HardLockMeta(
+                                    triggeredBySafetyMode = decision.triggeredBySafetyMode,
+                                    sourceLabel = decision.sourceLabel,
+                                )
+                            }
+                            val currentPrefs = latestPreferences ?: prefs
+                            val currentEnv = app.protectionMonitor.environmentFlow.value
+                            val currentGate = AccessibilityBlockingGuard.evaluateBlockingGate(
+                                protectionEnabled = currentPrefs.protectionEnabled,
+                                env = currentEnv,
+                                isPaused = isProtectionTemporarilyPaused,
+                                packageName = targetPackage,
+                                systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
+                            )
+                            if (currentGate !is BlockingGateDecision.Enforce) {
+                                return@launch
+                            }
+                            val action = RuntimeEnforcementPolicy.resolveReelsAction(
+                                decision = decision,
+                                appLabel = resolveAppLabel(app = app, packageName = targetPackage),
+                                hardLockMeta = activeHardLockMeta,
+                            )
+                            dispatchEnforcementAction(
+                                app = app,
+                                action = action,
+                            )
                         }
                     }
                 }
-                // TODO(Task 2.10): Force-exit app, launch block card, and show 10s hard-lock countdown UI.
             }
             is AccessibilityInspectionOutcome.NoMatch -> {
                 lastLoggedKey = null
@@ -351,6 +461,16 @@ class FocusAccessibilityService : AccessibilityService() {
         profileBoundaryJob = serviceScope?.launch {
             delay(delayMs)
             recomputeActiveProfilesAndScheduleBoundary(app)
+            val prefs = latestPreferences
+            val target = lastForegroundPackage
+            if (prefs?.protectionEnabled == true && !isProtectionTemporarilyPaused && !target.isNullOrBlank()) {
+                evaluateAppBlockerOnTransition(
+                    app = app,
+                    targetPackage = target,
+                    protectionEnabled = prefs.protectionEnabled,
+                    env = app.protectionMonitor.environmentFlow.value,
+                )
+            }
         }
     }
 
@@ -367,11 +487,12 @@ class FocusAccessibilityService : AccessibilityService() {
             packageName = targetPackage,
             systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
         )
-        if (gate !is BlockingGateDecision.Enforce) {
+        if (gate is BlockingGateDecision.NoOp) {
+            overlayController?.clearAll()
             return
         }
 
-        val activeProfileUnion = _activeProfilePackages.value
+        val systemPackages = app.appBlockRulesRepository.systemPackagesSnapshot()
         val isTikTok = targetPackage in AccessibilitySurfaceDetector.TIKTOK_PACKAGES
 
         serviceScope?.launch {
@@ -390,9 +511,18 @@ class FocusAccessibilityService : AccessibilityService() {
                     tempUnlocked = targetPackage in latestTemporaryUnlockPackages,
                 )
             }
+            val now = LocalDateTime.now()
+            val blockingSchedule = ActiveProfilePolicy.findBlockingSchedule(
+                packageName = targetPackage,
+                schedules = latestSchedules,
+                dateTime = now,
+                whitelistedPackages = latestWhitelistedPackages,
+                systemPackages = systemPackages,
+                bypassedProfileIds = latestFocusProfileBypassIds,
+            )
             val finalDecision = AppBlockPolicy.applyFocusProfileBlock(
                 appBlockDecision = perAppDecision,
-                focusProfileBlocksPackage = targetPackage in activeProfileUnion,
+                focusProfileBlocksPackage = blockingSchedule != null,
             )
             if (finalDecision !is AppBlockDecision.None || (rule != null && rule.blockMode != AppBlockRulesRepository.BLOCK_MODE_NONE)) {
                 Log.d(
@@ -400,8 +530,179 @@ class FocusAccessibilityService : AccessibilityService() {
                     "pkg=$targetPackage mode=${rule?.blockMode} usedMin=$usedMinutes decision=$finalDecision",
                 )
             }
-            // TODO(Task 2.10): Launch warning banner / block card when decision is Warning or Blocked.
+
+            if (lastForegroundPackage != targetPackage) {
+                return@launch
+            }
+            val currentPrefs = latestPreferences
+            val currentEnv = app.protectionMonitor.environmentFlow.value
+            val currentGate = AccessibilityBlockingGuard.evaluateBlockingGate(
+                protectionEnabled = currentPrefs?.protectionEnabled == true,
+                env = currentEnv,
+                isPaused = isProtectionTemporarilyPaused,
+                packageName = targetPackage,
+                systemExemptPackages = systemPackages,
+            )
+            if (currentGate !is BlockingGateDecision.Enforce) {
+                return@launch
+            }
+
+            val action = RuntimeEnforcementPolicy.resolveAppBlockerAction(
+                packageName = targetPackage,
+                appLabel = resolveAppLabel(app = app, packageName = targetPackage, fallback = rule?.displayName),
+                decision = finalDecision,
+                rule = rule,
+                usedMinutesToday = usedMinutes,
+                blockingSchedule = blockingSchedule,
+                now = now,
+                is24Hour = DateFormat.is24HourFormat(this@FocusAccessibilityService),
+                warningDeduplicator = warningDeduplicator,
+            )
+            dispatchEnforcementAction(
+                app = app,
+                action = action,
+            )
         }
+    }
+
+    private fun dispatchEnforcementAction(
+        app: FocusHarborApplication,
+        action: RuntimeEnforcementAction,
+    ) {
+        if (action is RuntimeEnforcementAction.None) return
+
+        val prefs = latestPreferences ?: return
+        val env = app.protectionMonitor.environmentFlow.value
+        val targetPackage = when (action) {
+            is RuntimeEnforcementAction.ShowWarningBanner -> action.packageName
+            is RuntimeEnforcementAction.ShowAppBlockCard -> action.packageName
+            is RuntimeEnforcementAction.ShowReelsBlockCard -> action.packageName
+            is RuntimeEnforcementAction.ShowHardLock -> null
+            RuntimeEnforcementAction.None -> null
+        }
+        val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
+            protectionEnabled = prefs.protectionEnabled,
+            env = env,
+            isPaused = isProtectionTemporarilyPaused,
+            packageName = targetPackage,
+            systemExemptPackages = app.appBlockRulesRepository.systemPackagesSnapshot(),
+        )
+        if (gate !is BlockingGateDecision.Enforce) {
+            overlayController?.clearAll()
+            return
+        }
+
+        if (RuntimeEnforcementPolicy.shouldExitAppForAction(action)) {
+            runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+        }
+
+        when (action) {
+            RuntimeEnforcementAction.None -> Unit
+            is RuntimeEnforcementAction.ShowWarningBanner -> {
+                overlayController?.showWarning(action)
+            }
+            is RuntimeEnforcementAction.ShowAppBlockCard,
+            is RuntimeEnforcementAction.ShowReelsBlockCard -> {
+                overlayController?.showBlockCard(
+                    action = action,
+                    onGotIt = { dismissedAction ->
+                        if (RuntimeEnforcementPolicy.shouldExitAppForAction(dismissedAction)) {
+                            lastLoggedKey = null
+                            if (targetPackage != null && lastForegroundPackage == targetPackage) {
+                                lastForegroundPackage = null
+                            }
+                            runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+                        }
+                    },
+                    onBypassPin = { payload ->
+                        lastLoggedKey = null
+                        if (targetPackage != null && lastForegroundPackage == targetPackage) {
+                            lastForegroundPackage = null
+                        }
+                        launchAllowanceHandoff(payload)
+                    },
+                )
+            }
+            is RuntimeEnforcementAction.ShowHardLock -> {
+                showHardLockOverlay(app, action)
+            }
+        }
+    }
+
+    private fun showHardLockOverlay(
+        app: FocusHarborApplication,
+        action: RuntimeEnforcementAction.ShowHardLock,
+    ) {
+        overlayController?.showHardLock(
+            initialAction = action,
+            remainingSecondsProvider = { app.attemptCounter.hardLockRemainingSeconds() },
+            canContinueHardLock = {
+                val p = latestPreferences
+                val env = app.protectionMonitor.environmentFlow.value
+                _isConnected.value &&
+                    AccessibilityBlockingGuard.canEnforceBlocking(
+                        protectionEnabled = p?.protectionEnabled == true,
+                        env = env,
+                        isPaused = isProtectionTemporarilyPaused,
+                    )
+            },
+            onHardLockExpired = {
+                activeHardLockMeta = null
+                lastLoggedKey = null
+                lastForegroundPackage = null
+                runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+            },
+        )
+    }
+
+    private fun launchAllowanceHandoff(payload: AllowanceHandoffPayload) {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            action = RuntimeEnforcementPolicy.ACTION_OPEN_ALLOWANCE_FROM_BLOCK
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP,
+            )
+            putExtra(RuntimeEnforcementPolicy.EXTRA_ALLOWANCE_SOURCE_ACTION, payload.sourceAction)
+            putExtra(RuntimeEnforcementPolicy.EXTRA_ALLOWANCE_SCOPE, payload.scopeDescription)
+            payload.targetPackageName?.let {
+                putExtra(RuntimeEnforcementPolicy.EXTRA_ALLOWANCE_TARGET_PACKAGE, it)
+            }
+            payload.targetId?.let {
+                putExtra(RuntimeEnforcementPolicy.EXTRA_ALLOWANCE_TARGET_ID, it)
+            }
+        }
+        runCatching { startActivity(intent) }
+    }
+
+    private fun resolveAppLabel(
+        app: FocusHarborApplication,
+        packageName: String,
+        fallback: String? = null,
+    ): String {
+        val cached = app.installedAppsCatalog.snapshot.value.allInstalledLabels[packageName]
+        if (!cached.isNullOrBlank()) return cached
+
+        val resolved = runCatching {
+            val info = packageManager.getApplicationInfo(
+                packageName,
+                PackageManager.ApplicationInfoFlags.of(0L),
+            )
+            packageManager.getApplicationLabel(info).toString().trim()
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+
+        return resolved ?: fallback?.takeIf { it.isNotBlank() } ?: packageName
+    }
+
+    private fun resolveHomePackages(): Set<String> {
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val infos = runCatching {
+            packageManager.queryIntentActivities(
+                homeIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()),
+            )
+        }.getOrDefault(emptyList())
+        return infos.mapNotNullTo(linkedSetOf()) { it.activityInfo?.packageName?.takeIf { pkg -> pkg.isNotBlank() } }
     }
 
     private fun inspectBrowserUrlBar(
@@ -560,17 +861,20 @@ class FocusAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         _isConnected.value = false
+        overlayController?.clearAll()
         clearRuntimeScope()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         _isConnected.value = false
+        overlayController?.clearAll()
         clearRuntimeScope()
         super.onDestroy()
     }
 
     private fun clearRuntimeScope() {
+        overlayController = null
         prefsCollectorJob?.cancel()
         prefsCollectorJob = null
         blockedWebsitesCollectorJob?.cancel()
@@ -587,6 +891,9 @@ class FocusAccessibilityService : AccessibilityService() {
         websiteRedirectJob = null
         serviceScope?.cancel()
         serviceScope = null
+        warningDeduplicator.clearAll()
+        activeHardLockMeta = null
+        launcherPackages = emptySet()
         latestPreferences = null
         latestBlockedDomains = emptyList()
         latestSchedules = emptyList()

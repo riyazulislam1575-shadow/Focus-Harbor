@@ -214,4 +214,64 @@ class ActiveProfilePolicyTest {
             ActiveProfilePolicy.nextBoundary(LocalDateTime.of(2026, 12, 7, 23, 0), listOf(monOvernight)),
         )
     }
+
+    @Test
+    fun findBlockingScheduleRespectsSortOrderBypassWhitelistAndSystemApps() {
+        val inWindow = LocalDateTime.of(2026, 12, 9, 10, 30)
+        val nightBuiltIn = regularSchedule(
+            id = ScheduleRepository.ID_NIGHT,
+            start = "09:00",
+            end = "17:00",
+            days = listOf(3),
+            apps = listOf("com.instagram.android", "com.android.dialer"),
+        )
+        val userWork = regularSchedule(
+            id = "custom-work",
+            start = "10:00",
+            end = "12:00",
+            days = listOf(3),
+            apps = listOf("com.instagram.android"),
+        )
+
+        // Built-ins sort deterministically ahead of user profiles in ScheduleRepository.sortProfiles
+        val primary = ActiveProfilePolicy.findBlockingSchedule(
+            packageName = "com.instagram.android",
+            schedules = listOf(userWork, nightBuiltIn),
+            dateTime = inWindow,
+            whitelistedPackages = emptySet(),
+            systemPackages = setOf("com.android.dialer"),
+        )
+        assertEquals(ScheduleRepository.ID_NIGHT, primary?.id)
+
+        // Bypassing the first active profile still returns the overlapping second blocking profile
+        val fallbackAfterBypass = ActiveProfilePolicy.findBlockingSchedule(
+            packageName = "com.instagram.android",
+            schedules = listOf(userWork, nightBuiltIn),
+            dateTime = inWindow,
+            whitelistedPackages = emptySet(),
+            systemPackages = setOf("com.android.dialer"),
+            bypassedProfileIds = setOf(ScheduleRepository.ID_NIGHT),
+        )
+        assertEquals("custom-work", fallbackAfterBypass?.id)
+
+        // Globally whitelisted or standing system-exempt packages are never blocked
+        assertNull(
+            ActiveProfilePolicy.findBlockingSchedule(
+                packageName = "com.instagram.android",
+                schedules = listOf(userWork, nightBuiltIn),
+                dateTime = inWindow,
+                whitelistedPackages = setOf("com.instagram.android"),
+                systemPackages = setOf("com.android.dialer"),
+            ),
+        )
+        assertNull(
+            ActiveProfilePolicy.findBlockingSchedule(
+                packageName = "com.android.dialer",
+                schedules = listOf(userWork, nightBuiltIn),
+                dateTime = inWindow,
+                whitelistedPackages = emptySet(),
+                systemPackages = setOf("com.android.dialer"),
+            ),
+        )
+    }
 }

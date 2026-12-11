@@ -139,6 +139,8 @@ fun FocusHarborApp(
     onBiometricSuccessOverride: (suspend () -> Unit)? = null,
     onSavePinOverride: (suspend (String) -> Result<Unit>)? = null,
     testPinModalBiometricAvailabilityOverride: Boolean? = null,
+    externalAllowanceRequest: AllowanceRequestUiModel? = null,
+    onConsumeExternalAllowanceRequest: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
@@ -153,6 +155,13 @@ fun FocusHarborApp(
     var pendingAllowanceRequest by remember { mutableStateOf<AllowanceRequestUiModel?>(null) }
     var pendingAllowanceCommand by remember { mutableStateOf<AllowanceStartCommand?>(null) }
     var pendingStudyBreakSegmentRowId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(externalAllowanceRequest) {
+        if (externalAllowanceRequest != null) {
+            pendingAllowanceRequest = externalAllowanceRequest
+            onConsumeExternalAllowanceRequest()
+        }
+    }
 
     val isPinFullScreenActive = activePinSetupPurpose != null || showPinRecoveryOverlay
     val showBottomBar = FocusHarborRoutes.shouldShowBottomBar(

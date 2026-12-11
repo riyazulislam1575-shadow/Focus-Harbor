@@ -91,6 +91,25 @@ object ActiveProfilePolicy {
         return union
     }
 
+    fun findBlockingSchedule(
+        packageName: String,
+        schedules: List<ScheduleEntity>,
+        dateTime: LocalDateTime,
+        whitelistedPackages: Set<String>,
+        systemPackages: Set<String> = emptySet(),
+        bypassedProfileIds: Set<String> = emptySet(),
+    ): ScheduleEntity? {
+        if (packageName.isBlank() || packageName in systemPackages || packageName in whitelistedPackages) {
+            return null
+        }
+        val active = ScheduleRepository.sortProfiles(
+            activeSchedules(schedules, dateTime, bypassedProfileIds),
+        )
+        return active.firstOrNull { schedule ->
+            packageName in ScheduleRepository.decodeApps(schedule.apps)
+        }
+    }
+
     fun isPackageBlockedByProfiles(
         packageName: String,
         schedules: List<ScheduleEntity>,
@@ -98,13 +117,14 @@ object ActiveProfilePolicy {
         whitelistedPackages: Set<String>,
         systemPackages: Set<String> = emptySet(),
         bypassedProfileIds: Set<String> = emptySet(),
-    ): Boolean {
-        if (packageName.isBlank() || packageName in systemPackages || packageName in whitelistedPackages) {
-            return false
-        }
-        val active = activeSchedules(schedules, dateTime, bypassedProfileIds)
-        return packageName in blockedPackageUnion(active, whitelistedPackages, systemPackages)
-    }
+    ): Boolean = findBlockingSchedule(
+        packageName = packageName,
+        schedules = schedules,
+        dateTime = dateTime,
+        whitelistedPackages = whitelistedPackages,
+        systemPackages = systemPackages,
+        bypassedProfileIds = bypassedProfileIds,
+    ) != null
 
     fun nextBoundary(
         dateTime: LocalDateTime,

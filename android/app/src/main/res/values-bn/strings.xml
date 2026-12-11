@@ -598,5 +598,43 @@
     <string name="study_strict_bypass_done_toast">আজকের একবারের বাইপাসে স্ট্রিক্ট ফোকাস শেষ হয়েছে।</string>
     <string name="study_strict_pin_setup_subtitle">আজকের একবারের স্ট্রিক্ট ফোকাস বাইপাস যাচাই করতে Self-Lock PIN সেট করুন।</string>
 
+    <!-- Runtime Enforcement Block Cards, Warnings & Hard Lock (Task 2.10) -->
+    <string name="enforce_got_it">বুঝেছি</string>
+    <string name="enforce_unlock_with_pin">PIN দিয়ে আনলক করুন</string>
+    <string name="enforce_bypass_with_pin">PIN দিয়ে এখনই খুলুন</string>
+    <string name="enforce_warning_title">%1$s · আজ আর %2$d মিনিট বাকি</string>
+    <string name="enforce_warning_body">আজ %2$d মিনিটের মধ্যে %1$d মিনিট ব্যবহার হয়েছে · দৈনিক লিমিট শীঘ্রই শেষ</string>
+    <string name="enforce_warning_dismiss_cd">সতর্কবার্তা সরান</string>
+    <string name="enforce_app_full_title">App Blocker এই অ্যাপ ব্লক করেছে</string>
+    <string name="enforce_app_full_body">%1$s পুরো ব্লক। লিমিট ও ব্লক শুধু আপনি বদলালে বদলায়।</string>
+    <string name="enforce_app_limit_title">আজকের লিমিট শেষ</string>
+    <string name="enforce_app_limit_body">%1$s · আজ %3$d মিনিটের মধ্যে %2$d মিনিট হয়েছে। লিমিট মাঝরাতে আবার শুরু হয়।</string>
+    <string name="enforce_profile_title">Focus Profile এই অ্যাপ ব্লক করেছে</string>
+    <string name="enforce_profile_end_tomorrow">%1$s (আগামীকাল)</string>
+    <string name="enforce_profile_body">“%1$s” চালু আছে %2$s পর্যন্ত। ওই সময় শেষ না হওয়া পর্যন্ত %3$s বন্ধ থাকবে।</string>
+    <string name="enforce_profile_body_fallback">এখন একটি Focus Profile চালু আছে। ওই সময় শেষ না হওয়া পর্যন্ত %1$s বন্ধ থাকবে।</string>
+    <string name="enforce_profile_notif_muted"> এই সময়ে নোটিফিকেশন নীরব থাকবে।</string>
+    <string name="enforce_reels_paused_title">%1$s এখন বিরতিতে</string>
+    <string name="enforce_reels_paused_body">Focus Harbor আপনার ফোকাস রক্ষা করছে। Reels ও Shorts বন্ধ থাকবে — %1$s-এর বাকি সব চলবে।</string>
+    <string name="enforce_tiktok_paused_body">Focus Harbor আপনার ফোকাস রক্ষা করছে। TikTok এখন বন্ধ থাকবে।</string>
+    <string name="enforce_attempt_counter">চেষ্টা %1$d / %2$d</string>
+    <string name="enforce_yt_comments_title">ইউটিউব কমেন্ট বন্ধ</string>
+    <string name="enforce_yt_comments_body">Focus Harbor আপনার ফোকাস রক্ষা করছে। কমেন্ট বন্ধ থাকবে, ভিডিও চলতে থাকবে।</string>
+    <string name="enforce_surface_fb_short">Facebook Reels ও শর্ট ভিডিও</string>
+    <string name="enforce_surface_fb_full">Facebook পুরো ভিডিও</string>
+    <string name="enforce_surface_fb_stories">Facebook Stories</string>
+    <string name="enforce_surface_fbl_short">Facebook Lite Reels ও শর্ট ভিডিও</string>
+    <string name="enforce_surface_fbl_full">Facebook Lite পুরো ভিডিও</string>
+    <string name="enforce_surface_ig_reels">Instagram Reels</string>
+    <string name="enforce_surface_ig_stories">Instagram Stories</string>
+    <string name="enforce_surface_yt_shorts">YouTube Shorts</string>
+    <string name="enforce_surface_tiktok">TikTok</string>
+    <string name="enforce_hardlock_title_reels">Reels &amp; Shorts</string>
+    <string name="enforce_hardlock_title_safety">Safety Mode</string>
+    <string name="enforce_hardlock_body_reels">তৃতীয় চেষ্টা। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।</string>
+    <string name="enforce_hardlock_body_safety">Safety Mode চালু — প্রথম চেষ্টাতেই লক। কাউন্টডাউন শেষ না হওয়া পর্যন্ত অন্য কোনো অ্যাপ ব্যবহার করা যাবে না।</string>
+    <string name="enforce_hardlock_no_dismiss">স্কিপ বা বন্ধ করা যাবে না</string>
+    <string name="enforce_hardlock_finished_toast">লক শেষ — আপনি আবার হোমে</string>
+
 </resources>
 
