@@ -3,9 +3,27 @@ package com.focusharbor.service.accessibility
 import com.focusharbor.data.db.entity.ScheduleEntity
 import com.focusharbor.data.db.entity.TrackedAppEntity
 import com.focusharbor.data.repository.PauseAllowanceRepository
+import com.focusharbor.data.repository.ReelsShortsToggles
+import com.focusharbor.platform.BlockingGateDecision
+import com.focusharbor.platform.BlockingNoOpReason
 import com.focusharbor.ui.allowance.AllowanceRequestUiModel
 import java.time.LocalDateTime
 import java.util.Locale
+
+enum class HardLockTargetDisposition {
+    FORCE_HOME_AND_SHOW_OVERLAY,
+    KEEP_AT_HOME_AND_SHOW_OVERLAY,
+    KEEP_OVERLAY_WITHOUT_HOME_ACTION,
+    ALLOW_SYSTEM_EXEMPT_APP,
+    ABORT_HARD_LOCK_AND_CLEAR_OVERLAY,
+}
+
+enum class ActiveOverlayReconcileResult {
+    KEEP,
+    DISMISS_BLOCK_CARD,
+    DISMISS_VISUAL_ONLY,
+    CLEAR_ALL_AND_RESET_HARD_LOCK,
+}
 
 sealed interface RuntimeEnforcementAction {
     data object None : RuntimeEnforcementAction
@@ -133,6 +151,7 @@ data class AllowanceHandoffPayload(
  */
 object RuntimeEnforcementPolicy {
 
+    const val SYSTEM_UI_PACKAGE = "com.android.systemui"
     const val ACTION_OPEN_ALLOWANCE_FROM_BLOCK = "com.focusharbor.action.OPEN_ALLOWANCE_FROM_BLOCK"
     const val EXTRA_ALLOWANCE_SOURCE_ACTION = "extra_allowance_source_action"
     const val EXTRA_ALLOWANCE_SCOPE = "extra_allowance_scope"
@@ -330,6 +349,110 @@ object RuntimeEnforcementPolicy {
         is RuntimeEnforcementAction.ShowWarningBanner,
         is RuntimeEnforcementAction.ShowHardLock,
         RuntimeEnforcementAction.None -> null
+    }
+
+    /**
+     * Dismisses a package's transient pre-limit warning banner when the user switches to a
+     * different foreground package (such as Launcher or another app), while preserving it
+     * across transient System UI overlays.
+     */
+    fun shouldDismissWarningOnPackageSwitch(
+        warningPackageName: String?,
+        newForegroundPackage: String?,
+    ): Boolean {
+        if (warningPackageName.isNullOrBlank() || newForegroundPackage.isNullOrBlank()) return false
+        if (newForegroundPackage == SYSTEM_UI_PACKAGE) return false
+        return newForegroundPackage != warningPackageName
+    }
+
+    /**
+     * Resolves how an active 10-second Hard Lock responds to events from [targetPackage]:
+     * - Expired timer or non-exempt fail-safe/off/paused gate aborts the lock & clears UI.
+     * - Standing exempt system apps (Dialer, Contacts, Messages, Camera) stay unobstructed
+     *   without clearing the active Hard Lock timer.
+     * - `com.android.systemui` (notification shade, volume, power dialog) keeps the Hard Lock UI
+     *   visible and skips downstream Reels/App Blocker inspection without firing `GLOBAL_ACTION_HOME`.
+     * - Home launchers stay at Home with the Hard Lock UI visible.
+     * - All other apps force `GLOBAL_ACTION_HOME` and show the Hard Lock UI.
+     */
+    fun resolveHardLockDisposition(
+        targetPackage: String,
+        gate: BlockingGateDecision,
+        launcherPackages: Set<String>,
+        remainingSeconds: Int,
+    ): HardLockTargetDisposition {
+        if (remainingSeconds <= 0) {
+            return HardLockTargetDisposition.ABORT_HARD_LOCK_AND_CLEAR_OVERLAY
+        }
+        return when (gate) {
+            is BlockingGateDecision.NoOp -> {
+                if (gate.reason == BlockingNoOpReason.SYSTEM_APP_EXEMPT) {
+                    HardLockTargetDisposition.ALLOW_SYSTEM_EXEMPT_APP
+                } else {
+                    HardLockTargetDisposition.ABORT_HARD_LOCK_AND_CLEAR_OVERLAY
+                }
+            }
+            BlockingGateDecision.Enforce -> when (targetPackage) {
+                SYSTEM_UI_PACKAGE -> HardLockTargetDisposition.KEEP_OVERLAY_WITHOUT_HOME_ACTION
+                in launcherPackages -> HardLockTargetDisposition.KEEP_AT_HOME_AND_SHOW_OVERLAY
+                else -> HardLockTargetDisposition.FORCE_HOME_AND_SHOW_OVERLAY
+            }
+        }
+    }
+
+    /**
+     * Reconciles an active full-screen blocking overlay against updated environment, preference,
+     * allowance, schedule, or tracked-app rule state.
+     */
+    fun reconcileBlockingOverlay(
+        currentAction: RuntimeEnforcementAction?,
+        gate: BlockingGateDecision,
+        reelsShortsBypassActive: Boolean = false,
+        reelsToggles: ReelsShortsToggles? = null,
+        appBlockerDecision: AppBlockDecision? = null,
+        hardLockRemainingSeconds: Int = 0,
+    ): ActiveOverlayReconcileResult {
+        if (currentAction == null ||
+            currentAction is RuntimeEnforcementAction.None ||
+            currentAction is RuntimeEnforcementAction.ShowWarningBanner
+        ) {
+            return ActiveOverlayReconcileResult.KEEP
+        }
+        if (gate is BlockingGateDecision.NoOp) {
+            return if (gate.reason == BlockingNoOpReason.SYSTEM_APP_EXEMPT) {
+                ActiveOverlayReconcileResult.DISMISS_VISUAL_ONLY
+            } else {
+                ActiveOverlayReconcileResult.CLEAR_ALL_AND_RESET_HARD_LOCK
+            }
+        }
+        return when (currentAction) {
+            is RuntimeEnforcementAction.ShowHardLock -> {
+                // Temporary bypasses and per-surface toggle edits cannot cancel an active Hard Lock.
+                if (hardLockRemainingSeconds <= 0) {
+                    ActiveOverlayReconcileResult.CLEAR_ALL_AND_RESET_HARD_LOCK
+                } else {
+                    ActiveOverlayReconcileResult.KEEP
+                }
+            }
+            is RuntimeEnforcementAction.ShowReelsBlockCard -> {
+                val surfaceStillEnabled = reelsToggles == null ||
+                    ReelsShortsConfigParser.isSurfaceEnabled(currentAction.surface, reelsToggles)
+                if (reelsShortsBypassActive || !surfaceStillEnabled) {
+                    ActiveOverlayReconcileResult.DISMISS_BLOCK_CARD
+                } else {
+                    ActiveOverlayReconcileResult.KEEP
+                }
+            }
+            is RuntimeEnforcementAction.ShowAppBlockCard -> {
+                if (appBlockerDecision != null && appBlockerDecision !is AppBlockDecision.Blocked) {
+                    ActiveOverlayReconcileResult.DISMISS_BLOCK_CARD
+                } else {
+                    ActiveOverlayReconcileResult.KEEP
+                }
+            }
+            is RuntimeEnforcementAction.ShowWarningBanner,
+            RuntimeEnforcementAction.None -> ActiveOverlayReconcileResult.KEEP
+        }
     }
 
     fun formatProfileEndTime(

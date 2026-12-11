@@ -3,6 +3,7 @@ package com.focusharbor.service.accessibility
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.graphics.PixelFormat
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.KeyEvent
@@ -31,6 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -52,8 +54,8 @@ class FocusEnforcementOverlayController(
         service.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
     }.getOrNull()
 
-    private var themeModeState by mutableStateOf(PrototypeDefaults.THEME_LIGHT)
-    private var languageState by mutableStateOf(PrototypeDefaults.LANGUAGE_EN)
+    private var themeModeState by mutableStateOf(PrototypeDefaults.THEME)
+    private var languageState by mutableStateOf(PrototypeDefaults.LANGUAGE)
     private var warningState by mutableStateOf<RuntimeEnforcementAction.ShowWarningBanner?>(null)
     private var blockingState by mutableStateOf<RuntimeEnforcementAction?>(null)
 
@@ -68,12 +70,21 @@ class FocusEnforcementOverlayController(
     private var currentGotItHandler: ((RuntimeEnforcementAction) -> Unit)? = null
     private var currentBypassHandler: ((AllowanceHandoffPayload) -> Unit)? = null
 
+    @Volatile
+    private var isDestroyed: Boolean = false
+
     fun updateThemeAndLanguage(themeMode: String, language: String) {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
+            if (isDestroyed) return@launch
             themeModeState = themeMode
             languageState = language
         }
     }
+
+    fun currentWarningAction(): RuntimeEnforcementAction.ShowWarningBanner? = warningState
+
+    fun currentBlockingAction(): RuntimeEnforcementAction? = blockingState
 
     fun isFullScreenOverlayVisible(): Boolean = blockingState != null
 
@@ -87,11 +98,15 @@ class FocusEnforcementOverlayController(
     }
 
     fun showWarning(action: RuntimeEnforcementAction.ShowWarningBanner) {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
-            if (blockingState != null) return@launch
+            if (isDestroyed || blockingState != null) return@launch
             warningDismissJob?.cancel()
             warningState = action
-            ensureWarningWindowAttached()
+            if (!ensureWarningWindowAttached()) {
+                dismissWarningInternal()
+                return@launch
+            }
             warningDismissJob = mainScope.launch {
                 delay(WARNING_AUTO_DISMISS_MS)
                 dismissWarningInternal()
@@ -104,15 +119,18 @@ class FocusEnforcementOverlayController(
         onGotIt: (RuntimeEnforcementAction) -> Unit,
         onBypassPin: (AllowanceHandoffPayload) -> Unit,
     ) {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
-            if (isHardLockOverlayVisible()) return@launch
+            if (isDestroyed || isHardLockOverlayVisible()) return@launch
             dismissWarningInternal()
             hardLockTickJob?.cancel()
             hardLockTickJob = null
             currentGotItHandler = onGotIt
             currentBypassHandler = onBypassPin
             blockingState = action
-            ensureBlockingWindowAttached()
+            if (!ensureBlockingWindowAttached()) {
+                dismissBlockingInternal()
+            }
         }
     }
 
@@ -122,18 +140,30 @@ class FocusEnforcementOverlayController(
         canContinueHardLock: () -> Boolean,
         onHardLockExpired: () -> Unit,
     ) {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
+            if (isDestroyed) return@launch
+            if (!canContinueHardLock() || remainingSecondsProvider() <= 0) {
+                dismissBlockingInternal()
+                onHardLockExpired()
+                return@launch
+            }
             dismissWarningInternal()
             currentGotItHandler = null
             currentBypassHandler = null
-            blockingState = initialAction
-            ensureBlockingWindowAttached()
+            if (blockingState != initialAction) {
+                blockingState = initialAction
+            }
+            if (!ensureBlockingWindowAttached()) {
+                dismissBlockingInternal()
+                return@launch
+            }
 
             if (hardLockTickJob?.isActive == true) {
                 return@launch
             }
             hardLockTickJob = mainScope.launch {
-                while (isActive) {
+                while (isActive && !isDestroyed) {
                     if (!canContinueHardLock()) {
                         dismissBlockingInternal()
                         break
@@ -163,21 +193,47 @@ class FocusEnforcementOverlayController(
     }
 
     fun dismissWarning() {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
             dismissWarningInternal()
         }
     }
 
     fun dismissBlockingOverlay() {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
             dismissBlockingInternal()
         }
     }
 
     fun clearAll() {
+        if (isDestroyed || !mainScope.isActive) return
         mainScope.launch {
             dismissWarningInternal()
             dismissBlockingInternal()
+        }
+    }
+
+    fun destroy() {
+        if (isDestroyed) return
+        isDestroyed = true
+        val isOnMainThread = runCatching {
+            val mainLooper = Looper.getMainLooper()
+            mainLooper != null && Looper.myLooper() == mainLooper
+        }.getOrDefault(false)
+        if (isOnMainThread) {
+            dismissWarningInternal()
+            dismissBlockingInternal()
+            mainScope.cancel()
+        } else if (mainScope.isActive) {
+            mainScope.launch {
+                dismissWarningInternal()
+                dismissBlockingInternal()
+            }.invokeOnCompletion {
+                mainScope.cancel()
+            }
+        } else {
+            mainScope.cancel()
         }
     }
 
@@ -207,9 +263,16 @@ class FocusEnforcementOverlayController(
         blockingContainer = null
     }
 
-    private fun ensureWarningWindowAttached() {
-        val wm = windowManager ?: return
-        if (warningContainer != null) return
+    private fun ensureWarningWindowAttached(): Boolean {
+        val wm = windowManager ?: return false
+        val existing = warningContainer
+        if (existing != null) {
+            if (existing.isAttachedToWindow) return true
+            runCatching { wm.removeViewImmediate(existing) }
+            warningLifecycleOwner?.destroy()
+            warningLifecycleOwner = null
+            warningContainer = null
+        }
 
         val owner = OverlayLifecycleOwner().apply { createAndResume() }
         val composeView = ComposeView(service).apply {
@@ -239,17 +302,26 @@ class FocusEnforcementOverlayController(
         val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-        if (addOverlayViewWithFallback(wm, container, WindowManager.LayoutParams.WRAP_CONTENT, flags, Gravity.TOP or Gravity.CENTER_HORIZONTAL)) {
+        return if (addOverlayViewWithFallback(wm, container, WindowManager.LayoutParams.WRAP_CONTENT, flags, Gravity.TOP or Gravity.CENTER_HORIZONTAL)) {
             warningContainer = container
             warningLifecycleOwner = owner
+            true
         } else {
             owner.destroy()
+            false
         }
     }
 
-    private fun ensureBlockingWindowAttached() {
-        val wm = windowManager ?: return
-        if (blockingContainer != null) return
+    private fun ensureBlockingWindowAttached(): Boolean {
+        val wm = windowManager ?: return false
+        val existing = blockingContainer
+        if (existing != null) {
+            if (existing.isAttachedToWindow) return true
+            runCatching { wm.removeViewImmediate(existing) }
+            blockingLifecycleOwner?.destroy()
+            blockingLifecycleOwner = null
+            blockingContainer = null
+        }
 
         val owner = OverlayLifecycleOwner().apply { createAndResume() }
         val composeView = ComposeView(service).apply {
@@ -314,11 +386,13 @@ class FocusEnforcementOverlayController(
 
         val flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        if (addOverlayViewWithFallback(wm, container, WindowManager.LayoutParams.MATCH_PARENT, flags, Gravity.CENTER)) {
+        return if (addOverlayViewWithFallback(wm, container, WindowManager.LayoutParams.MATCH_PARENT, flags, Gravity.CENTER)) {
             blockingContainer = container
             blockingLifecycleOwner = owner
+            true
         } else {
             owner.destroy()
+            false
         }
     }
 

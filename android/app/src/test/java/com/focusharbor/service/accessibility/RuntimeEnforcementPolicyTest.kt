@@ -5,7 +5,10 @@ import com.focusharbor.data.db.entity.TrackedAppEntity
 import com.focusharbor.data.repository.AppBlockRulesRepository
 import com.focusharbor.data.repository.PauseAllowanceRepository
 import com.focusharbor.data.repository.ProfileTemplates
+import com.focusharbor.data.repository.ReelsShortsToggles
 import com.focusharbor.data.repository.ScheduleRepository
+import com.focusharbor.platform.BlockingGateDecision
+import com.focusharbor.platform.BlockingNoOpReason
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -321,6 +324,212 @@ class RuntimeEnforcementPolicyTest {
                 sourceAction = "unknown_source",
                 scopeDescription = "Scope",
             ).toUiModel(),
+        )
+    }
+
+    @Test
+    fun systemUiAndTargetDispositionsDuringHardLockAvoidHomeLoopsAndProtectExemptApps() {
+        val launchers = setOf("com.google.android.apps.nexuslauncher")
+
+        // System UI notification shade / volume / power events keep Hard Lock visible without firing Home
+        assertEquals(
+            HardLockTargetDisposition.KEEP_OVERLAY_WITHOUT_HOME_ACTION,
+            RuntimeEnforcementPolicy.resolveHardLockDisposition(
+                targetPackage = RuntimeEnforcementPolicy.SYSTEM_UI_PACKAGE,
+                gate = BlockingGateDecision.Enforce,
+                launcherPackages = launchers,
+                remainingSeconds = 8,
+            ),
+        )
+
+        // Launcher keeps user on Home with Hard Lock overlay visible
+        assertEquals(
+            HardLockTargetDisposition.KEEP_AT_HOME_AND_SHOW_OVERLAY,
+            RuntimeEnforcementPolicy.resolveHardLockDisposition(
+                targetPackage = "com.google.android.apps.nexuslauncher",
+                gate = BlockingGateDecision.Enforce,
+                launcherPackages = launchers,
+                remainingSeconds = 8,
+            ),
+        )
+
+        // Any other non-exempt app triggers GLOBAL_ACTION_HOME + Hard Lock overlay
+        assertEquals(
+            HardLockTargetDisposition.FORCE_HOME_AND_SHOW_OVERLAY,
+            RuntimeEnforcementPolicy.resolveHardLockDisposition(
+                targetPackage = "com.instagram.android",
+                gate = BlockingGateDecision.Enforce,
+                launcherPackages = launchers,
+                remainingSeconds = 8,
+            ),
+        )
+
+        // Standing exempt system apps (Dialer, Contacts, Messages, Camera) stay unobstructed
+        assertEquals(
+            HardLockTargetDisposition.ALLOW_SYSTEM_EXEMPT_APP,
+            RuntimeEnforcementPolicy.resolveHardLockDisposition(
+                targetPackage = "com.android.dialer",
+                gate = BlockingGateDecision.NoOp(BlockingNoOpReason.SYSTEM_APP_EXEMPT),
+                launcherPackages = launchers,
+                remainingSeconds = 8,
+            ),
+        )
+
+        // Fail-safe / Protection OFF / Paused abort Hard Lock even for System UI events
+        assertEquals(
+            HardLockTargetDisposition.ABORT_HARD_LOCK_AND_CLEAR_OVERLAY,
+            RuntimeEnforcementPolicy.resolveHardLockDisposition(
+                targetPackage = RuntimeEnforcementPolicy.SYSTEM_UI_PACKAGE,
+                gate = BlockingGateDecision.NoOp(BlockingNoOpReason.ACCESSIBILITY_REVOKED),
+                launcherPackages = launchers,
+                remainingSeconds = 8,
+            ),
+        )
+        assertEquals(
+            HardLockTargetDisposition.ABORT_HARD_LOCK_AND_CLEAR_OVERLAY,
+            RuntimeEnforcementPolicy.resolveHardLockDisposition(
+                targetPackage = RuntimeEnforcementPolicy.SYSTEM_UI_PACKAGE,
+                gate = BlockingGateDecision.Enforce,
+                launcherPackages = launchers,
+                remainingSeconds = 0,
+            ),
+        )
+    }
+
+    @Test
+    fun reconcileBlockingOverlayRespondsToAllowancesTogglesGatesAndHardLockRules() {
+        val appBlockCard = RuntimeEnforcementAction.ShowAppBlockCard(
+            packageName = "com.instagram.android",
+            appLabel = "Instagram",
+            reason = AppBlockReason.FULL_BLOCK,
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.KEEP,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = appBlockCard,
+                gate = BlockingGateDecision.Enforce,
+                appBlockerDecision = AppBlockDecision.Blocked(AppBlockReason.FULL_BLOCK),
+            ),
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.DISMISS_BLOCK_CARD,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = appBlockCard,
+                gate = BlockingGateDecision.Enforce,
+                appBlockerDecision = AppBlockDecision.None,
+            ),
+        )
+
+        val reelsCard = RuntimeEnforcementAction.ShowReelsBlockCard(
+            packageName = "com.instagram.android",
+            appLabel = "Instagram",
+            platform = AppPlatform.INSTAGRAM,
+            surface = DetectedSurface.INSTAGRAM_REELS,
+            attemptNumber = 1,
+            maxAttempts = 3,
+            countsTowardLock = true,
+            isFullAppBlock = false,
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.DISMISS_BLOCK_CARD,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = reelsCard,
+                gate = BlockingGateDecision.Enforce,
+                reelsShortsBypassActive = true,
+                reelsToggles = ReelsShortsToggles(ig_reels = true),
+            ),
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.DISMISS_BLOCK_CARD,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = reelsCard,
+                gate = BlockingGateDecision.Enforce,
+                reelsShortsBypassActive = false,
+                reelsToggles = ReelsShortsToggles(ig_reels = false),
+            ),
+        )
+
+        val commentsCard = RuntimeEnforcementAction.ShowReelsBlockCard(
+            packageName = "com.google.android.youtube",
+            appLabel = "YouTube",
+            platform = AppPlatform.YOUTUBE,
+            surface = DetectedSurface.YOUTUBE_COMMENTS,
+            attemptNumber = null,
+            maxAttempts = 3,
+            countsTowardLock = false,
+            isFullAppBlock = false,
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.DISMISS_BLOCK_CARD,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = commentsCard,
+                gate = BlockingGateDecision.Enforce,
+                reelsToggles = ReelsShortsToggles(yt_comments = false),
+            ),
+        )
+
+        val hardLock = RuntimeEnforcementAction.ShowHardLock(
+            remainingSeconds = 6,
+            untilElapsedRealtimeMs = 16_000L,
+            triggeredBySafetyMode = false,
+            sourceLabel = AttemptDecision.SOURCE_REELS_SHORTS,
+        )
+        // Hard Lock cannot be bypassed by temporary allowances or surface toggle edits
+        assertEquals(
+            ActiveOverlayReconcileResult.KEEP,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = hardLock,
+                gate = BlockingGateDecision.Enforce,
+                reelsShortsBypassActive = true,
+                reelsToggles = ReelsShortsToggles(ig_reels = false),
+                hardLockRemainingSeconds = 6,
+            ),
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.DISMISS_VISUAL_ONLY,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = hardLock,
+                gate = BlockingGateDecision.NoOp(BlockingNoOpReason.SYSTEM_APP_EXEMPT),
+                hardLockRemainingSeconds = 6,
+            ),
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.CLEAR_ALL_AND_RESET_HARD_LOCK,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = hardLock,
+                gate = BlockingGateDecision.NoOp(BlockingNoOpReason.PROTECTION_OFF),
+                hardLockRemainingSeconds = 6,
+            ),
+        )
+        assertEquals(
+            ActiveOverlayReconcileResult.CLEAR_ALL_AND_RESET_HARD_LOCK,
+            RuntimeEnforcementPolicy.reconcileBlockingOverlay(
+                currentAction = hardLock,
+                gate = BlockingGateDecision.Enforce,
+                hardLockRemainingSeconds = 0,
+            ),
+        )
+    }
+
+    @Test
+    fun warningBannerDismissesOnLauncherOrOtherAppSwitchButNotTransientSystemUi() {
+        assertTrue(
+            RuntimeEnforcementPolicy.shouldDismissWarningOnPackageSwitch(
+                warningPackageName = "com.instagram.android",
+                newForegroundPackage = "com.google.android.apps.nexuslauncher",
+            ),
+        )
+        assertFalse(
+            RuntimeEnforcementPolicy.shouldDismissWarningOnPackageSwitch(
+                warningPackageName = "com.instagram.android",
+                newForegroundPackage = "com.instagram.android",
+            ),
+        )
+        assertFalse(
+            RuntimeEnforcementPolicy.shouldDismissWarningOnPackageSwitch(
+                warningPackageName = "com.instagram.android",
+                newForegroundPackage = RuntimeEnforcementPolicy.SYSTEM_UI_PACKAGE,
+            ),
         )
     }
 }
