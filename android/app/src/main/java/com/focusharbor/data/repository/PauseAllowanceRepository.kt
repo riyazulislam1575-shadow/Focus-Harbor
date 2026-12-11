@@ -397,6 +397,29 @@ class PauseAllowanceRepository(
         }
         val legacyResetDue = legacyResetBoundary?.let { now.wallTimeMs >= it } == true
 
+        val storedScheduleBoundary = if (!legacyClockState) {
+            val storedResetTime = AllowanceTimeRules.normaliseResetTime(state.resetTimeSnapshot)
+            val storedZoneId = runCatching { ZoneId.of(state.resetZoneId) }.getOrDefault(now.zoneId)
+            AllowanceTimeRules.nextResetAt(
+                anchorAtEpochMs = state.resetScheduleAnchorAt,
+                resetTime = storedResetTime,
+                zoneId = storedZoneId,
+            )
+        } else {
+            null
+        }
+        val storedScheduleDue = storedScheduleBoundary?.let { boundary ->
+            AllowanceTimeRules.isResetDue(
+                nowWallTimeMs = now.wallTimeMs,
+                nowElapsedRealtimeMs = now.elapsedRealtimeMs,
+                currentBootCount = now.bootCount,
+                scheduledBoundaryWallTimeMs = boundary,
+                scheduleAnchorWallTimeMs = state.resetScheduleAnchorAt,
+                scheduleAnchorElapsedRealtimeMs = state.resetScheduleAnchorElapsedRealtimeMs,
+                scheduleAnchorBootCount = state.resetScheduleAnchorBootCount,
+            )
+        } == true
+
         if (legacyClockState) {
             // v2 persisted the last reset wall time but not clock/zone anchors. Catch an overdue
             // reset once from that boundary; otherwise establish fresh dual-clock anchors now.
@@ -417,7 +440,7 @@ class PauseAllowanceRepository(
                     resetScheduleAnchorBootCount = now.bootCount,
                 )
             }
-        } else if (scheduleChanged) {
+        } else if (scheduleChanged && !storedScheduleDue) {
             state = state.copy(
                 resetTimeSnapshot = resetTime,
                 resetZoneId = zoneId,
@@ -428,25 +451,16 @@ class PauseAllowanceRepository(
         }
 
         var active = logDao.getActive()
-        val scheduledResetAt = legacyResetBoundary?.takeIf { legacyResetDue } ?:
-            AllowanceTimeRules.nextResetAt(
+        val scheduledResetAt = if (legacyClockState) {
+            legacyResetBoundary?.takeIf { legacyResetDue } ?: AllowanceTimeRules.nextResetAt(
                 anchorAtEpochMs = state.resetScheduleAnchorAt,
                 resetTime = resetTime,
                 zoneId = now.zoneId,
             )
-        val resetDue = if (legacyClockState) {
-            legacyResetDue
         } else {
-            !scheduleChanged && AllowanceTimeRules.isResetDue(
-                nowWallTimeMs = now.wallTimeMs,
-                nowElapsedRealtimeMs = now.elapsedRealtimeMs,
-                currentBootCount = now.bootCount,
-                scheduledBoundaryWallTimeMs = scheduledResetAt,
-                scheduleAnchorWallTimeMs = state.resetScheduleAnchorAt,
-                scheduleAnchorElapsedRealtimeMs = state.resetScheduleAnchorElapsedRealtimeMs,
-                scheduleAnchorBootCount = state.resetScheduleAnchorBootCount,
-            )
+            storedScheduleBoundary!!
         }
+        val resetDue = if (legacyClockState) legacyResetDue else storedScheduleDue
 
         val oldBootEntries = active.filter { !isOnCurrentBoot(it, now.bootCount) }
         if (oldBootEntries.isNotEmpty()) {
@@ -556,19 +570,39 @@ class PauseAllowanceRepository(
         }
 
         if (resetDue) {
-            state = state.copy(
-                remainingSecondsToday = preferences.dailyPauseAllowanceMinutes.coerceIn(1, 180) * SECONDS_PER_MINUTE,
-                extraGrant1UsedToday = false,
-                extraGrant2UsedToday = false,
-                lastResetAt = scheduledResetAt,
-                lastMeteredWallTime = scheduledResetAt,
-                lastMeteredElapsedRealtimeMs = boundaryElapsed,
-                lastMeteredBootCount = now.bootCount,
-                lastMeteredRemainderMs = 0,
-                resetScheduleAnchorAt = scheduledResetAt,
-                resetScheduleAnchorElapsedRealtimeMs = boundaryElapsed,
-                resetScheduleAnchorBootCount = now.bootCount,
-            )
+            state = if (scheduleChanged) {
+                // Reconciled the overdue old boundary first; adopt the changed schedule anchored
+                // at observation time so repeated reconciliation does not reset twice.
+                state.copy(
+                    remainingSecondsToday = preferences.dailyPauseAllowanceMinutes.coerceIn(1, 180) * SECONDS_PER_MINUTE,
+                    extraGrant1UsedToday = false,
+                    extraGrant2UsedToday = false,
+                    lastResetAt = scheduledResetAt,
+                    lastMeteredWallTime = now.wallTimeMs,
+                    lastMeteredElapsedRealtimeMs = now.elapsedRealtimeMs,
+                    lastMeteredBootCount = now.bootCount,
+                    lastMeteredRemainderMs = 0,
+                    resetTimeSnapshot = resetTime,
+                    resetZoneId = zoneId,
+                    resetScheduleAnchorAt = now.wallTimeMs,
+                    resetScheduleAnchorElapsedRealtimeMs = now.elapsedRealtimeMs,
+                    resetScheduleAnchorBootCount = now.bootCount,
+                )
+            } else {
+                state.copy(
+                    remainingSecondsToday = preferences.dailyPauseAllowanceMinutes.coerceIn(1, 180) * SECONDS_PER_MINUTE,
+                    extraGrant1UsedToday = false,
+                    extraGrant2UsedToday = false,
+                    lastResetAt = scheduledResetAt,
+                    lastMeteredWallTime = scheduledResetAt,
+                    lastMeteredElapsedRealtimeMs = boundaryElapsed,
+                    lastMeteredBootCount = now.bootCount,
+                    lastMeteredRemainderMs = 0,
+                    resetScheduleAnchorAt = scheduledResetAt,
+                    resetScheduleAnchorElapsedRealtimeMs = boundaryElapsed,
+                    resetScheduleAnchorBootCount = now.bootCount,
+                )
+            }
         } else if (logDao.getActive().none { it.drawnFrom == DRAWN_FROM_SHARED_POOL }) {
             state = state.copy(
                 lastMeteredWallTime = now.wallTimeMs,
