@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -92,7 +93,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * App Blocker, Website Blocker & Whitelist screen (`02_AppFlow.md` §6, `03_UI_Spec.md` §8a, `views2.js` L257–302).
- * - Three segments: Apps · Websites · Whitelist.
+ * - Four segments: Apps · Websites · Whitelist · Rules (full-block and daily-limit apps).
  * - Per-app bottom sheet for Block entirely, Daily limit with stepper (5..600, step 5, default 30), Whitelist, Remove rule.
  * - Four system apps rendered as fixed non-tappable rows.
  * - Websites segment: distracting sites list, Adult content DNS card, in-place redirect URL editor.
@@ -118,6 +119,10 @@ fun AppBlockerRouteScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     var activeSegment by remember { mutableStateOf(AppBlockerSegment.APPS) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(activeSegment) {
+        listState.scrollToItem(0)
+    }
     val rulesRepo = app?.appBlockRulesRepository
     val websiteRepo = app?.blockedWebsiteRepository
     val usageMeter = app?.dailyUsageMeter
@@ -228,6 +233,13 @@ fun AppBlockerRouteScreen(
                 )
             }
     }
+    val configuredApps = remember(rules, usageMap, q) {
+        AppBlockerUiBuilder.buildConfiguredApps(
+            rules = rules,
+            usageMinutesByPackage = usageMap,
+            searchQuery = q,
+        )
+    }
 
     val pickerApps = remember(installedSnapshot.launchableApps, rulesMap) {
         installedSnapshot.launchableApps.filter { appInfo ->
@@ -326,12 +338,14 @@ fun AppBlockerRouteScreen(
                         color = colors.secondaryText,
                     )
                 }
-                AppBlockerSegment.WHITELIST -> Spacer(modifier = Modifier.width(34.dp))
+                AppBlockerSegment.WHITELIST,
+                AppBlockerSegment.RULES -> Spacer(modifier = Modifier.width(34.dp))
             }
         }
 
-        // Scrollable Body (one LazyColumn per segment so only visible rows compose)
+        // Scrollable Body (one LazyColumn so only visible rows compose)
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
@@ -354,7 +368,7 @@ fun AppBlockerRouteScreen(
                         )
                     }
 
-                    if (activeSegment == AppBlockerSegment.APPS) {
+                    if (activeSegment == AppBlockerSegment.APPS || activeSegment == AppBlockerSegment.RULES) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -390,7 +404,7 @@ fun AppBlockerRouteScreen(
                         }
                     }
 
-                    // Segmented Control (Apps · Websites · Whitelist)
+                    // Segmented Control (Apps · Websites · Whitelist · Rules)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -415,6 +429,12 @@ fun AppBlockerRouteScreen(
                             title = stringResource(R.string.segment_whitelist),
                             isSelected = activeSegment == AppBlockerSegment.WHITELIST,
                             onClick = { activeSegment = AppBlockerSegment.WHITELIST },
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppBlockerSegmentButton(
+                            title = stringResource(R.string.segment_rules),
+                            isSelected = activeSegment == AppBlockerSegment.RULES,
+                            onClick = { activeSegment = AppBlockerSegment.RULES },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -475,7 +495,7 @@ fun AppBlockerRouteScreen(
 
                         itemsIndexed(
                             items = systemApps,
-                            key = { _, sys -> "sys-${sys.packageName ?: sys.slot}" },
+                            key = { _, sys -> AppBlockerUiBuilder.systemAppLazyKey(sys) },
                         ) { index, sys ->
                             val isFirstSys = index == 0
                             GroupedCardRow(
@@ -578,6 +598,53 @@ fun AppBlockerRouteScreen(
                                 style = typography.xs.copy(lineHeight = 16.5.sp),
                                 color = colors.secondaryText,
                             )
+                        }
+                    }
+                }
+
+                AppBlockerSegment.RULES -> {
+                    if (configuredApps.isEmpty()) {
+                        item(key = "rules_empty") {
+                            GroupedCardRow(
+                                isFirst = true,
+                                isLast = true,
+                                showTopDivider = false,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.block_rules_empty),
+                                    style = typography.sm,
+                                    color = colors.secondaryText,
+                                    modifier = Modifier.padding(16.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        itemsIndexed(
+                            items = configuredApps,
+                            key = { _, item -> item.packageName },
+                        ) { index, item ->
+                            GroupedCardRow(
+                                isFirst = index == 0,
+                                isLast = index == configuredApps.lastIndex,
+                                showTopDivider = index > 0,
+                                cornerRadius = metrics.cardCornerRadius,
+                            ) {
+                                BlockableAppRow(
+                                    item = item,
+                                    onClick = { selectedAppPackageForSheet = item.packageName },
+                                    onToggleSwitch = {
+                                        coroutineScope.launch {
+                                            rulesRepo?.setAppRule(
+                                                packageName = item.packageName,
+                                                displayName = item.displayName,
+                                                blockMode = AppBlockRulesRepository.BLOCK_MODE_NONE,
+                                            )
+                                            onShowToast(toastRuleRemoved)
+                                        }
+                                    },
+                                )
+                            }
                         }
                     }
                 }

@@ -157,6 +157,16 @@ object RuntimeEnforcementPolicy {
     const val EXTRA_ALLOWANCE_SCOPE = "extra_allowance_scope"
     const val EXTRA_ALLOWANCE_TARGET_PACKAGE = "extra_allowance_target_package"
     const val EXTRA_ALLOWANCE_TARGET_ID = "extra_allowance_target_id"
+    const val BLOCK_CARD_MIN_VISIBLE_MS = 1_000L
+
+    fun shouldProcessHardLock(
+        remainingSeconds: Int,
+        hardLockMetadataPresent: Boolean,
+        hardLockOverlayVisible: Boolean,
+    ): Boolean = remainingSeconds > 0 || hardLockMetadataPresent || hardLockOverlayVisible
+
+    fun isBlockCardUserActionAllowed(visibleForMs: Long): Boolean =
+        visibleForMs >= BLOCK_CARD_MIN_VISIBLE_MS
 
     fun resolveAppBlockerAction(
         packageName: String,

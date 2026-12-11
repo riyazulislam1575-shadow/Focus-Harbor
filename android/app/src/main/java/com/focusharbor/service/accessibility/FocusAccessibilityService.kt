@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Accessibility service backbone with Task 1.8 fail-safe enforcement, Task 2.1 surface detection,
@@ -73,6 +74,9 @@ class FocusAccessibilityService : AccessibilityService() {
 
     @Volatile
     private var latestSchedules: List<ScheduleEntity> = emptyList()
+
+    @Volatile
+    private var latestTrackedAppsByPackage: Map<String, TrackedAppEntity>? = null
 
     @Volatile
     private var latestWhitelistedPackages: Set<String> = emptySet()
@@ -205,6 +209,7 @@ class FocusAccessibilityService : AccessibilityService() {
         }
         trackedAppsCollectorJob = scope.launch {
             app.appBlockRulesRepository.trackedAppsFlow.collect { rules ->
+                latestTrackedAppsByPackage = rules.associateBy { it.packageName }
                 latestWhitelistedPackages = rules
                     .filter { it.blockMode == AppBlockRulesRepository.BLOCK_MODE_WHITELIST }
                     .mapTo(mutableSetOf()) { it.packageName }
@@ -213,8 +218,19 @@ class FocusAccessibilityService : AccessibilityService() {
             }
         }
         scope.launch {
+            val browserLookupStartedAt = SystemClock.uptimeMillis()
             browserPackages = InstalledAppsResolver.resolveBrowserPackages(this@FocusAccessibilityService)
+            Log.d(
+                APP_BLOCK_TAG,
+                "browser_packages_loaded count=${browserPackages.size} " +
+                    "elapsedMs=${SystemClock.uptimeMillis() - browserLookupStartedAt}",
+            )
             launcherPackages = resolveHomePackages()
+            Log.i(
+                OVERLAY_PROBE_TAG,
+                "service_ready launchers=${launcherPackages.sorted().joinToString()} " +
+                    "trackedRulesReady=${latestTrackedAppsByPackage != null} uptimeMs=${SystemClock.uptimeMillis()}",
+            )
             app.protectionMonitor.checkNow()
         }
     }
@@ -228,8 +244,20 @@ class FocusAccessibilityService : AccessibilityService() {
             event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
                 targetPackage != RuntimeEnforcementPolicy.SYSTEM_UI_PACKAGE &&
                 targetPackage != lastForegroundPackage
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            Log.d(
+                APP_BLOCK_TAG,
+                "window_state pkg=$targetPackage foregroundTransition=$isForegroundTransition " +
+                    "browserMatch=${targetPackage in browserPackages} " +
+                    "uptimeMs=${SystemClock.uptimeMillis()}",
+            )
+        }
 
         if (isForegroundTransition) {
+            Log.i(
+                OVERLAY_PROBE_TAG,
+                "foreground_transition pkg=$targetPackage uptimeMs=${SystemClock.uptimeMillis()}",
+            )
             lastForegroundPackage = targetPackage
             lastLoggedKey = null
             lastLoggedBlockedUrl = null
@@ -245,6 +273,29 @@ class FocusAccessibilityService : AccessibilityService() {
         val app = applicationContext as? FocusHarborApplication ?: return
         val env = app.protectionMonitor.environmentFlow.value
         val prefs = latestPreferences ?: return
+
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED &&
+            (targetPackage in launcherPackages || targetPackage.contains("launcher", ignoreCase = true))
+        ) {
+            val clickedLabels = collectLauncherClickLabels(event)
+            val clickAction = resolveFullBlockActionFromLauncherClick(event, clickedLabels)
+            Log.i(
+                OVERLAY_PROBE_TAG,
+                "launcher_click pkg=$targetPackage knownLauncher=${targetPackage in launcherPackages} " +
+                    "labels=${clickedLabels.joinToString("|").take(240)} " +
+                    "ruleCount=${latestTrackedAppsByPackage?.size ?: -1} match=${clickAction?.packageName ?: "none"} " +
+                    "uptimeMs=${SystemClock.uptimeMillis()}",
+            )
+            if (clickAction != null) {
+                serviceScope?.launch(Dispatchers.Main.immediate) {
+                    Log.i(
+                        OVERLAY_PROBE_TAG,
+                        "launcher_click_dispatch_start pkg=${clickAction.packageName} uptimeMs=${SystemClock.uptimeMillis()}",
+                    )
+                    dispatchEnforcementAction(app = app, action = clickAction)
+                }
+            }
+        }
 
         if (enforceActiveHardLockIfNeeded(app = app, targetPackage = targetPackage, env = env, prefs = prefs)) {
             return
@@ -270,20 +321,30 @@ class FocusAccessibilityService : AccessibilityService() {
             )
         }
 
-        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-            event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+        if (
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
         ) {
-            val browsers = browserPackages.ifEmpty {
-                InstalledAppsResolver.resolveBrowserPackages(this).also { browserPackages = it }
-            }
-            if (targetPackage in browsers) {
-                inspectBrowserUrlBar(
-                    event = event,
-                    targetPackage = targetPackage,
-                    app = app,
-                    env = env,
-                    prefs = prefs,
-                )
+            val isBrowserPackage = targetPackage in browserPackages
+            if (isBrowserPackage) {
+                if (overlayController?.isBlockingOverlayVisibleFor(targetPackage) == true) {
+                    Log.d(APP_BLOCK_TAG, "browser_inspection_skipped_blocked_overlay pkg=$targetPackage")
+                } else {
+                    val inspectStartedAt = SystemClock.uptimeMillis()
+                    Log.d(APP_BLOCK_TAG, "browser_inspection_start pkg=$targetPackage")
+                    inspectBrowserUrlBar(
+                        event = event,
+                        targetPackage = targetPackage,
+                        app = app,
+                        env = env,
+                        prefs = prefs,
+                    )
+                    Log.d(
+                        APP_BLOCK_TAG,
+                        "browser_inspection_end pkg=$targetPackage " +
+                            "elapsedMs=${SystemClock.uptimeMillis() - inspectStartedAt}",
+                    )
+                }
             }
         }
     }
@@ -295,6 +356,15 @@ class FocusAccessibilityService : AccessibilityService() {
         prefs: AppPreferencesEntity,
     ): Boolean {
         val remainingSeconds = app.attemptCounter.hardLockRemainingSeconds()
+        if (!RuntimeEnforcementPolicy.shouldProcessHardLock(
+                remainingSeconds = remainingSeconds,
+                hardLockMetadataPresent = activeHardLockMeta != null,
+                hardLockOverlayVisible = overlayController?.isHardLockOverlayVisible() == true,
+            )
+        ) {
+            // Do not let an idle Hard Lock check clear an unrelated App Blocker/Reels block card.
+            return false
+        }
         val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
             protectionEnabled = prefs.protectionEnabled,
             env = env,
@@ -338,7 +408,7 @@ class FocusAccessibilityService : AccessibilityService() {
                     remainingSeconds = remainingSeconds,
                     hardLockMeta = activeHardLockMeta,
                 ) ?: return false
-                runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+                requestHomeActionWithoutBlockingUi()
                 showHardLockOverlay(app, action)
                 true
             }
@@ -521,7 +591,12 @@ class FocusAccessibilityService : AccessibilityService() {
         systemPackages: Set<String> = app.appBlockRulesRepository.systemPackagesSnapshot(),
     ): EvaluatedAppBlockerState {
         val isTikTok = targetPackage in AccessibilitySurfaceDetector.TIKTOK_PACKAGES
-        val rule = if (isTikTok) null else app.appBlockRulesRepository.getRule(targetPackage)
+        val cachedRules = latestTrackedAppsByPackage
+        val rule = when {
+            isTikTok -> null
+            cachedRules == null -> app.appBlockRulesRepository.getRule(targetPackage)
+            else -> cachedRules[targetPackage] ?: app.appBlockRulesRepository.getRule(targetPackage)
+        }
         val usedMinutes = if (rule?.blockMode == AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT) {
             app.dailyUsageMeter.usedMinutesToday(targetPackage)
         } else {
@@ -637,12 +712,76 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun collectLauncherClickLabels(event: AccessibilityEvent): List<String> {
+        val labels = linkedSetOf<String>()
+        fun addLabel(value: CharSequence?) {
+            val label = value?.toString()?.trim().orEmpty()
+            if (label.isNotEmpty()) labels += label
+        }
+
+        event.text.forEach(::addLabel)
+        addLabel(event.contentDescription)
+
+        var node = runCatching { event.source }.getOrNull()
+        var depth = 0
+        while (node != null && depth < 5) {
+            val current = node ?: break
+            addLabel(current.text)
+            addLabel(current.contentDescription)
+            val parent = runCatching { current.parent }.getOrNull()
+            runCatching { current.recycle() }
+            node = parent
+            depth++
+        }
+        runCatching { node?.recycle() }
+        return labels.toList()
+    }
+
+    private fun resolveFullBlockActionFromLauncherClick(
+        event: AccessibilityEvent,
+        clickedLabels: List<String>,
+    ): RuntimeEnforcementAction.ShowAppBlockCard? {
+        val sourcePackage = event.packageName?.toString() ?: return null
+        if (sourcePackage !in launcherPackages && !sourcePackage.contains("launcher", ignoreCase = true)) return null
+        if (clickedLabels.isEmpty()) return null
+
+        val candidates = latestTrackedAppsByPackage?.values.orEmpty().filter { candidate ->
+            candidate.blockMode == AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK &&
+                candidate.category != AppBlockRulesRepository.CATEGORY_SYSTEM &&
+                candidate.packageName !in latestTemporaryUnlockPackages &&
+                candidate.displayName.isNotBlank()
+        }
+        val exactRule = candidates.firstOrNull { candidate ->
+            val name = candidate.displayName.trim()
+            clickedLabels.any { label -> label.equals(name, ignoreCase = true) }
+        }
+        val rule = exactRule ?: candidates
+            .filter { candidate ->
+                val name = candidate.displayName.trim()
+                clickedLabels.any { label -> label.contains(name, ignoreCase = true) }
+            }
+            .maxByOrNull { it.displayName.trim().length }
+            ?: return null
+
+        return RuntimeEnforcementAction.ShowAppBlockCard(
+            packageName = rule.packageName,
+            appLabel = rule.displayName.ifBlank { rule.packageName },
+            reason = AppBlockReason.FULL_BLOCK,
+        )
+    }
+
     private fun evaluateAppBlockerOnTransition(
         app: FocusHarborApplication,
         targetPackage: String,
         protectionEnabled: Boolean,
         env: ProtectionEnvironmentStatus,
     ) {
+        val transitionStartedAt = SystemClock.uptimeMillis()
+        Log.i(
+            OVERLAY_PROBE_TAG,
+            "block_eval_start pkg=$targetPackage rulesReady=${latestTrackedAppsByPackage != null} " +
+                "uptimeMs=$transitionStartedAt",
+        )
         val gate = AccessibilityBlockingGuard.evaluateBlockingGate(
             protectionEnabled = protectionEnabled,
             env = env,
@@ -655,10 +794,53 @@ class FocusAccessibilityService : AccessibilityService() {
             return
         }
 
+        // Full-block rules are already in the service's tracked-app cache. Show their card directly
+        // from the foreground transition instead of waiting for a Room lookup on the IO dispatcher.
+        val cachedRule = latestTrackedAppsByPackage?.get(targetPackage)
+        Log.i(
+            OVERLAY_PROBE_TAG,
+            "block_cache_lookup pkg=$targetPackage rulePresent=${cachedRule != null} " +
+                "mode=${cachedRule?.blockMode} category=${cachedRule?.category} " +
+                "elapsedSinceTransitionMs=${SystemClock.uptimeMillis() - transitionStartedAt}",
+        )
+        if (
+            cachedRule != null &&
+            cachedRule.category != AppBlockRulesRepository.CATEGORY_SYSTEM &&
+            cachedRule.blockMode == AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK &&
+            targetPackage !in latestTemporaryUnlockPackages &&
+            targetPackage !in AccessibilitySurfaceDetector.TIKTOK_PACKAGES
+        ) {
+            val action = RuntimeEnforcementAction.ShowAppBlockCard(
+                packageName = targetPackage,
+                appLabel = cachedRule.displayName.takeIf { it.isNotBlank() } ?: targetPackage,
+                reason = AppBlockReason.FULL_BLOCK,
+            )
+            Log.d(
+                APP_BLOCK_TAG,
+                "fast_cached_full_block pkg=$targetPackage uptimeMs=${SystemClock.uptimeMillis()}",
+            )
+            Log.i(
+                OVERLAY_PROBE_TAG,
+                "block_cache_hit pkg=$targetPackage elapsedSinceTransitionMs=${SystemClock.uptimeMillis() - transitionStartedAt}",
+            )
+            serviceScope?.launch(Dispatchers.Main.immediate) {
+                if (lastForegroundPackage == targetPackage) {
+                    dispatchEnforcementAction(app = app, action = action)
+                }
+            }
+            return
+        }
+
         serviceScope?.launch {
+            val stateLookupStartedAt = SystemClock.uptimeMillis()
             val evaluated = evaluateAppBlockerState(
                 app = app,
                 targetPackage = targetPackage,
+            )
+            Log.i(
+                OVERLAY_PROBE_TAG,
+                "block_state_lookup_done pkg=$targetPackage elapsedMs=${SystemClock.uptimeMillis() - stateLookupStartedAt} " +
+                    "elapsedSinceTransitionMs=${SystemClock.uptimeMillis() - transitionStartedAt}",
             )
             val rule = evaluated.rule
             val finalDecision = evaluated.decision
@@ -703,13 +885,13 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun dispatchEnforcementAction(
+    private suspend fun dispatchEnforcementAction(
         app: FocusHarborApplication,
         action: RuntimeEnforcementAction,
-    ) {
-        if (action is RuntimeEnforcementAction.None) return
+    ) = withContext(Dispatchers.Main.immediate) {
+        if (action is RuntimeEnforcementAction.None) return@withContext
 
-        val prefs = latestPreferences ?: return
+        val prefs = latestPreferences ?: return@withContext
         val env = app.protectionMonitor.environmentFlow.value
         val targetPackage = when (action) {
             is RuntimeEnforcementAction.ShowWarningBanner -> action.packageName
@@ -727,11 +909,7 @@ class FocusAccessibilityService : AccessibilityService() {
         )
         if (gate !is BlockingGateDecision.Enforce) {
             overlayController?.clearAll()
-            return
-        }
-
-        if (RuntimeEnforcementPolicy.shouldExitAppForAction(action)) {
-            runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+            return@withContext
         }
 
         when (action) {
@@ -749,7 +927,7 @@ class FocusAccessibilityService : AccessibilityService() {
                             if (targetPackage != null && lastForegroundPackage == targetPackage) {
                                 lastForegroundPackage = null
                             }
-                            runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+                            requestHomeActionWithoutBlockingUi()
                         }
                     },
                     onBypassPin = { payload ->
@@ -764,6 +942,30 @@ class FocusAccessibilityService : AccessibilityService() {
             is RuntimeEnforcementAction.ShowHardLock -> {
                 showHardLockOverlay(app, action)
             }
+        }
+
+        // Keep an App Block card directly over the blocked app. Sending Home at the same time
+        // can make some OEMs postpone that accessibility overlay until the launcher transition
+        // finishes; the card already blocks input, and Got it still sends the user Home.
+        val shouldSendHomeImmediately =
+            RuntimeEnforcementPolicy.shouldExitAppForAction(action) &&
+                action !is RuntimeEnforcementAction.ShowAppBlockCard
+        if (shouldSendHomeImmediately) {
+            requestHomeActionWithoutBlockingUi()
+        }
+    }
+
+    private fun requestHomeActionWithoutBlockingUi() {
+        serviceScope?.launch(Dispatchers.IO) {
+            val threadName = Thread.currentThread().name
+            val startedAt = SystemClock.uptimeMillis()
+            Log.d(APP_BLOCK_TAG, "home_action_start thread=$threadName uptimeMs=$startedAt")
+            val succeeded = runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }.getOrDefault(false)
+            Log.d(
+                APP_BLOCK_TAG,
+                "home_action_return succeeded=$succeeded " +
+                    "elapsedMs=${SystemClock.uptimeMillis() - startedAt} thread=$threadName",
+            )
         }
     }
 
@@ -788,7 +990,7 @@ class FocusAccessibilityService : AccessibilityService() {
                 activeHardLockMeta = null
                 lastLoggedKey = null
                 lastForegroundPackage = null
-                runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }
+                requestHomeActionWithoutBlockingUi()
             },
         )
     }
@@ -1037,6 +1239,7 @@ class FocusAccessibilityService : AccessibilityService() {
         latestPreferences = null
         latestBlockedDomains = emptyList()
         latestSchedules = emptyList()
+        latestTrackedAppsByPackage = null
         latestWhitelistedPackages = emptySet()
         latestTemporaryUnlockPackages = emptySet()
         latestFocusProfileBypassIds = emptySet()
@@ -1053,6 +1256,7 @@ class FocusAccessibilityService : AccessibilityService() {
     companion object {
         private const val TAG = "FocusSurfaceDetect"
         private const val APP_BLOCK_TAG = "FocusAppBlock"
+        private const val OVERLAY_PROBE_TAG = "FHOverlayProbe"
         private const val WEBSITE_BLOCK_TAG = "FocusWebsiteBlock"
         private const val CONTENT_EVENT_THROTTLE_MS = 250L
         private const val WEBSITE_REDIRECT_FALLBACK_DELAY_MS = 800L

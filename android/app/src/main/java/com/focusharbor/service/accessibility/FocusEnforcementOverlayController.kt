@@ -3,10 +3,15 @@ package com.focusharbor.service.accessibility
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.graphics.PixelFormat
+import android.os.Build
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -40,8 +45,10 @@ import kotlinx.coroutines.launch
 /**
  * Owns WindowManager enforcement overlays rendered from [FocusAccessibilityService]:
  * - Non-blocking floating pre-limit warning banner (auto-dismissed after 4s or on tap).
- * - Full-screen Block Card overlay (App Blocker / Focus Profile / Reels & Shorts / YouTube Comments).
+ * - Full-screen Block Card overlay (App Blocker / Focus Profile / Reels & Shorts / YouTube Comments)
+ *   with a one-second reading window, then dismissal only by user action or policy reconciliation.
  * - Non-dismissible 10-second Hard Lock countdown overlay backed by [AttemptCounter.hardLockRemainingSeconds].
+ * - Restores an active blocking window if the system detaches it while its blocking state remains active.
  *
  * Uses [WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY] when overlay permission is granted and
  * falls back to [WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY] on the accessibility token.
@@ -66,6 +73,9 @@ class FocusEnforcementOverlayController(
     private var blockingContainer: FrameLayout? = null
     private var blockingLifecycleOwner: OverlayLifecycleOwner? = null
     private var hardLockTickJob: Job? = null
+    private var blockCardActionEnableJob: Job? = null
+    private var blockingWindowWatchdogJob: Job? = null
+    private var blockCardActionsEnabled by mutableStateOf(false)
 
     private var currentGotItHandler: ((RuntimeEnforcementAction) -> Unit)? = null
     private var currentBypassHandler: ((AllowanceHandoffPayload) -> Unit)? = null
@@ -127,9 +137,45 @@ class FocusEnforcementOverlayController(
             hardLockTickJob = null
             currentGotItHandler = onGotIt
             currentBypassHandler = onBypassPin
+            val isNewBlockCard = blockingState != action
+            val shouldStartActionEnableTimer =
+                isNewBlockCard || (!blockCardActionsEnabled && blockCardActionEnableJob?.isActive != true)
             blockingState = action
+            if (shouldStartActionEnableTimer) {
+                blockCardActionEnableJob?.cancel()
+                blockCardActionsEnabled = false
+            }
             if (!ensureBlockingWindowAttached()) {
+                Log.w(TAG, "block_card_attach_failed")
                 dismissBlockingInternal()
+            } else {
+                Log.d(TAG, "block_card_attached uptimeMs=${SystemClock.uptimeMillis()}")
+                if (shouldStartActionEnableTimer) {
+                    // Start the one-second reading window only after the blocking window is attached.
+                    val shownAtUptimeMs = SystemClock.uptimeMillis()
+                    Log.d(TAG, "block_card_action_timer_started uptimeMs=$shownAtUptimeMs")
+                    blockCardActionEnableJob = mainScope.launch {
+                        while (isActive && !isDestroyed && blockingState == action) {
+                            val visibleForMs =
+                                (SystemClock.uptimeMillis() - shownAtUptimeMs).coerceAtLeast(0L)
+                            if (RuntimeEnforcementPolicy.isBlockCardUserActionAllowed(visibleForMs)) {
+                                blockCardActionsEnabled = true
+                                Log.d(
+                                    TAG,
+                                    "block_card_actions_enabled visibleForMs=$visibleForMs " +
+                                        "uptimeMs=${SystemClock.uptimeMillis()}",
+                                )
+                                break
+                            }
+                            delay(
+                                (RuntimeEnforcementPolicy.BLOCK_CARD_MIN_VISIBLE_MS - visibleForMs)
+                                    .coerceAtLeast(1L),
+                            )
+                        }
+                        blockCardActionEnableJob = null
+                    }
+                }
+                startBlockingWindowWatchdog()
             }
         }
     }
@@ -151,6 +197,9 @@ class FocusEnforcementOverlayController(
             dismissWarningInternal()
             currentGotItHandler = null
             currentBypassHandler = null
+            blockCardActionEnableJob?.cancel()
+            blockCardActionEnableJob = null
+            blockCardActionsEnabled = false
             if (blockingState != initialAction) {
                 blockingState = initialAction
             }
@@ -158,6 +207,7 @@ class FocusEnforcementOverlayController(
                 dismissBlockingInternal()
                 return@launch
             }
+            startBlockingWindowWatchdog()
 
             if (hardLockTickJob?.isActive == true) {
                 return@launch
@@ -252,6 +302,11 @@ class FocusEnforcementOverlayController(
     private fun dismissBlockingInternal() {
         hardLockTickJob?.cancel()
         hardLockTickJob = null
+        blockCardActionEnableJob?.cancel()
+        blockCardActionEnableJob = null
+        blockingWindowWatchdogJob?.cancel()
+        blockingWindowWatchdogJob = null
+        blockCardActionsEnabled = false
         currentGotItHandler = null
         currentBypassHandler = null
         blockingState = null
@@ -312,6 +367,18 @@ class FocusEnforcementOverlayController(
         }
     }
 
+    private fun startBlockingWindowWatchdog() {
+        if (blockingWindowWatchdogJob?.isActive == true) return
+        blockingWindowWatchdogJob = mainScope.launch {
+            while (isActive && !isDestroyed && blockingState != null) {
+                delay(BLOCKING_WINDOW_RECOVERY_INTERVAL_MS)
+                if (!isDestroyed && blockingState != null && blockingContainer?.isAttachedToWindow != true) {
+                    ensureBlockingWindowAttached()
+                }
+            }
+        }
+    }
+
     private fun ensureBlockingWindowAttached(): Boolean {
         val wm = windowManager ?: return false
         val existing = blockingContainer
@@ -340,15 +407,20 @@ class FocusEnforcementOverlayController(
                             is RuntimeEnforcementAction.ShowReelsBlockCard ->
                                 EnforcementBlockCardOverlay(
                                     action = currentAction,
+                                    actionsEnabled = blockCardActionsEnabled,
                                     onGotIt = {
-                                        val handler = currentGotItHandler
-                                        dismissBlockingInternal()
-                                        handler?.invoke(currentAction)
+                                        if (blockCardActionsEnabled) {
+                                            val handler = currentGotItHandler
+                                            dismissBlockingInternal()
+                                            handler?.invoke(currentAction)
+                                        }
                                     },
                                     onUnlockOrBypassPin = { payload ->
-                                        val handler = currentBypassHandler
-                                        dismissBlockingInternal()
-                                        handler?.invoke(payload)
+                                        if (blockCardActionsEnabled) {
+                                            val handler = currentBypassHandler
+                                            dismissBlockingInternal()
+                                            handler?.invoke(payload)
+                                        }
                                     },
                                 )
                             else -> Unit
@@ -365,7 +437,7 @@ class FocusEnforcementOverlayController(
                         return true
                     }
                     if (active != null) {
-                        if (event.action == KeyEvent.ACTION_UP) {
+                        if (event.action == KeyEvent.ACTION_UP && blockCardActionsEnabled) {
                             val handler = currentGotItHandler
                             dismissBlockingInternal()
                             handler?.invoke(active)
@@ -377,6 +449,10 @@ class FocusEnforcementOverlayController(
             }
         }.apply {
             isFocusableInTouchMode = true
+            systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             setViewTreeLifecycleOwner(owner)
             setViewTreeViewModelStoreOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
@@ -384,9 +460,18 @@ class FocusEnforcementOverlayController(
             requestFocus()
         }
 
-        val flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+        val flags = WindowManager.LayoutParams.FLAG_FULLSCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        return if (addOverlayViewWithFallback(wm, container, WindowManager.LayoutParams.MATCH_PARENT, flags, Gravity.CENTER)) {
+        return if (addOverlayViewWithFallback(
+                wm = wm,
+                view = container,
+                height = WindowManager.LayoutParams.MATCH_PARENT,
+                flags = flags,
+                gravity = Gravity.CENTER,
+                preferAccessibilityOverlay = true,
+            )
+        ) {
             blockingContainer = container
             blockingLifecycleOwner = owner
             true
@@ -402,11 +487,13 @@ class FocusEnforcementOverlayController(
         height: Int,
         flags: Int,
         gravity: Int,
+        preferAccessibilityOverlay: Boolean = false,
     ): Boolean {
-        val preferredType = if (Settings.canDrawOverlays(service)) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
+        val canDrawApplicationOverlay = Settings.canDrawOverlays(service)
+        val preferredType = if (preferAccessibilityOverlay || !canDrawApplicationOverlay) {
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+        } else {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -416,15 +503,108 @@ class FocusEnforcementOverlayController(
             PixelFormat.TRANSLUCENT,
         ).apply {
             this.gravity = gravity
+            if (preferAccessibilityOverlay) {
+                // Extend the accessibility overlay through system-bar and display-cutout insets;
+                // the block surface itself already applies safe padding to its controls.
+                setFitInsetsTypes(0)
+                setFitInsetsSides(0)
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            }
         }
-        if (runCatching { wm.addView(view, params) }.isSuccess) {
+        fun add(type: Int): Boolean {
+            params.type = type
+            val addResult = runCatching { wm.addView(view, params) }
+            if (addResult.isFailure) {
+                Log.i(
+                    PROBE_TAG,
+                    "window_add_failed type=${overlayTypeName(type)} " +
+                        "error=${addResult.exceptionOrNull()?.javaClass?.simpleName ?: "unknown"}",
+                )
+                return false
+            }
+            Log.i(
+                PROBE_TAG,
+                "window_add_ok type=${overlayTypeName(type)} attached=${view.isAttachedToWindow} " +
+                    "fitTypes=${params.fitInsetsTypes} fitSides=${params.fitInsetsSides} " +
+                    "cutoutMode=${params.layoutInDisplayCutoutMode}",
+            )
+            if (preferAccessibilityOverlay) {
+                val systemUiFlags = View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                params.systemUiVisibility = systemUiFlags
+                runCatching { wm.updateViewLayout(view, params) }
+                view.systemUiVisibility = systemUiFlags
+                val hideStatusBar = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        runCatching {
+                            view.windowInsetsController?.let { controller ->
+                                controller.systemBarsBehavior =
+                                    android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                                controller.hide(WindowInsets.Type.statusBars())
+                            }
+                        }
+                    }
+                }
+                val statusBarVisibleBeforeRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    view.rootWindowInsets?.isVisible(WindowInsets.Type.statusBars())
+                } else {
+                    null
+                }
+                val insetsControllerAvailable = view.windowInsetsController != null
+                hideStatusBar()
+                Log.i(
+                    PROBE_TAG,
+                    "statusbar_hide_request type=${overlayTypeName(type)} " +
+                        "controllerAvailable=$insetsControllerAvailable visibleBefore=$statusBarVisibleBeforeRequest " +
+                        "uptimeMs=${SystemClock.uptimeMillis()}",
+                )
+                Log.d(
+                    TAG,
+                    "block_overlay_window_added accessibilityType=${type == WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY} " +
+                        "insetsControllerAvailable=$insetsControllerAvailable flags=$systemUiFlags",
+                )
+                view.post {
+                    val postStartedAt = SystemClock.uptimeMillis()
+                    view.systemUiVisibility = systemUiFlags
+                    // Do not repeat the hide binder call here: it stalled this OEM's UI loop in
+                    // earlier tests. This post only reapplies layout flags and refreshes insets.
+                    view.requestApplyInsets()
+                    val statusBarVisibleAfterPost = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        view.rootWindowInsets?.isVisible(WindowInsets.Type.statusBars())
+                    } else {
+                        null
+                    }
+                    Log.i(
+                        PROBE_TAG,
+                        "overlay_post type=${overlayTypeName(type)} attached=${view.isAttachedToWindow} " +
+                            "statusBarVisible=$statusBarVisibleAfterPost elapsedMs=${SystemClock.uptimeMillis() - postStartedAt}",
+                    )
+                }
+            }
             return true
         }
+
+        if (add(preferredType)) return true
         if (preferredType != WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY) {
-            params.type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-            return runCatching { wm.addView(view, params) }.isSuccess
+            if (add(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)) return true
+        }
+        if (preferAccessibilityOverlay && canDrawApplicationOverlay) {
+            return add(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
         }
         return false
+    }
+
+    private fun overlayTypeName(type: Int): String = when (type) {
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY -> "accessibility"
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY -> "application"
+        else -> type.toString()
     }
 
     private class OverlayLifecycleOwner :
@@ -467,7 +647,10 @@ class FocusEnforcementOverlayController(
     }
 
     companion object {
+        private const val TAG = "FocusAppBlock"
+        private const val PROBE_TAG = "FHOverlayProbe"
         private const val WARNING_AUTO_DISMISS_MS = 4_000L
         private const val HARD_LOCK_POLL_INTERVAL_MS = 250L
+        private const val BLOCKING_WINDOW_RECOVERY_INTERVAL_MS = 250L
     }
 }

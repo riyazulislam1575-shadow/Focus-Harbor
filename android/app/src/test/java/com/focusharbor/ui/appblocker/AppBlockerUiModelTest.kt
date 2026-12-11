@@ -61,6 +61,77 @@ class AppBlockerUiModelTest {
     }
 
     @Test
+    fun systemAppLazyKeysRemainUniqueWhenMultipleSlotsResolveToTheSamePackage() {
+        val sharedDefaultPackage = "com.example.default-app"
+        val systemApps = listOf(
+            SystemAppItemUi(
+                slot = "phone",
+                packageName = sharedDefaultPackage,
+                displayName = "Phone",
+                fallbackAbbr = "PH",
+            ),
+            SystemAppItemUi(
+                slot = "contacts",
+                packageName = sharedDefaultPackage,
+                displayName = "Contacts",
+                fallbackAbbr = "CT",
+            ),
+        )
+
+        assertEquals(
+            listOf("sys-phone", "sys-contacts"),
+            systemApps.map { AppBlockerUiBuilder.systemAppLazyKey(it) },
+        )
+    }
+
+    @Test
+    fun configuredAppsShowsFullBlocksAndDailyLimitsButExcludesWhitelistAndNoRule() {
+        val rules = listOf(
+            TrackedAppEntity(
+                packageName = "com.youtube.app",
+                displayName = "YouTube",
+                blockMode = AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK,
+            ),
+            TrackedAppEntity(
+                packageName = "com.instagram.android",
+                displayName = "Instagram",
+                blockMode = AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT,
+                dailyLimitMinutes = 60,
+            ),
+            TrackedAppEntity(
+                packageName = "com.google.android.gm",
+                displayName = "Gmail",
+                blockMode = AppBlockRulesRepository.BLOCK_MODE_WHITELIST,
+            ),
+            TrackedAppEntity(
+                packageName = "com.example.notes",
+                displayName = "Notes",
+                blockMode = AppBlockRulesRepository.BLOCK_MODE_NONE,
+            ),
+        )
+
+        val configured = AppBlockerUiBuilder.buildConfiguredApps(
+            rules = rules,
+            usageMinutesByPackage = mapOf("com.instagram.android" to 15),
+        )
+
+        assertEquals(
+            listOf("com.instagram.android", "com.youtube.app"),
+            configured.map { it.packageName },
+        )
+        assertEquals(15, configured.first().usedMinutesToday)
+        assertEquals(60, configured.first().dailyLimitMinutes)
+        assertEquals(25, configured.first().progressPercent)
+
+        val searched = AppBlockerUiBuilder.buildConfiguredApps(
+            rules = rules,
+            usageMinutesByPackage = emptyMap(),
+            searchQuery = "YOU",
+        )
+        assertEquals(listOf("com.youtube.app"), searched.map { it.packageName })
+    }
+
+    @Test
     fun timeFormattingHandlesHoursAndMinutes() {
         assertEquals("0m", AppBlockerUiBuilder.formatUsedTime(0))
         assertEquals("45m", AppBlockerUiBuilder.formatUsedTime(45))

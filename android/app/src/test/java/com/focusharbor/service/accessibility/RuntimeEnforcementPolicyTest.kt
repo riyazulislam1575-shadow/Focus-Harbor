@@ -55,6 +55,38 @@ class RuntimeEnforcementPolicyTest {
     )
 
     @Test
+    fun idleHardLockCheckDoesNotClaimOrClearOtherBlockingOverlays() {
+        assertFalse(
+            RuntimeEnforcementPolicy.shouldProcessHardLock(
+                remainingSeconds = 0,
+                hardLockMetadataPresent = false,
+                hardLockOverlayVisible = false,
+            ),
+        )
+        assertTrue(
+            RuntimeEnforcementPolicy.shouldProcessHardLock(
+                remainingSeconds = 10,
+                hardLockMetadataPresent = false,
+                hardLockOverlayVisible = false,
+            ),
+        )
+        assertTrue(
+            RuntimeEnforcementPolicy.shouldProcessHardLock(
+                remainingSeconds = 0,
+                hardLockMetadataPresent = true,
+                hardLockOverlayVisible = false,
+            ),
+        )
+        assertTrue(
+            RuntimeEnforcementPolicy.shouldProcessHardLock(
+                remainingSeconds = 0,
+                hardLockMetadataPresent = false,
+                hardLockOverlayVisible = true,
+            ),
+        )
+    }
+
+    @Test
     fun warningDecisionProducesNonBlockingBannerAndDeduplicatesWithinSameMinuteAndDay() {
         val dedup = RuntimeWarningDeduplicator()
         val time = LocalDateTime.of(2026, 12, 11, 14, 0)
@@ -509,6 +541,14 @@ class RuntimeEnforcementPolicyTest {
                 hardLockRemainingSeconds = 0,
             ),
         )
+    }
+
+    @Test
+    fun blockCardUserActionsAreHeldForOneSecondThenRemainAvailable() {
+        assertFalse(RuntimeEnforcementPolicy.isBlockCardUserActionAllowed(0L))
+        assertFalse(RuntimeEnforcementPolicy.isBlockCardUserActionAllowed(999L))
+        assertTrue(RuntimeEnforcementPolicy.isBlockCardUserActionAllowed(1_000L))
+        assertTrue(RuntimeEnforcementPolicy.isBlockCardUserActionAllowed(5_000L))
     }
 
     @Test

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.focusharbor.R
 import com.focusharbor.data.repository.PauseAllowanceRepository
+import com.focusharbor.ui.components.AppIcon
 import com.focusharbor.ui.theme.FocusHarborIcon
 import com.focusharbor.ui.theme.FocusHarborIcons
 import com.focusharbor.ui.theme.FocusHarborPalette
@@ -163,6 +164,7 @@ fun EnforcementBlockCardOverlay(
     action: RuntimeEnforcementAction,
     onGotIt: () -> Unit,
     onUnlockOrBypassPin: (AllowanceHandoffPayload) -> Unit,
+    actionsEnabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val colors = FocusHarborTheme.colors
@@ -276,19 +278,30 @@ fun EnforcementBlockCardOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(colors.protectionOffBackground),
-                contentAlignment = Alignment.Center,
-            ) {
-                FocusHarborIcon(
-                    key = iconKey,
-                    contentDescription = null,
-                    size = 44.dp,
-                    tint = colors.protectionOffGlyph,
+            if (action is RuntimeEnforcementAction.ShowAppBlockCard) {
+                AppIcon(
+                    packageName = action.packageName,
+                    size = 84.dp,
+                    cornerRadius = 26.dp,
+                    fallbackAbbr = action.appLabel.take(2).uppercase(),
+                    contentDescription = action.appLabel,
+                    modifier = Modifier.testTag("enforcement_block_app_icon"),
                 )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(colors.protectionOffBackground),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FocusHarborIcon(
+                        key = iconKey,
+                        contentDescription = null,
+                        size = 44.dp,
+                        tint = colors.protectionOffGlyph,
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -338,6 +351,7 @@ fun EnforcementBlockCardOverlay(
                 if (allowancePayload != null && pinButtonLabel != null) {
                     Button(
                         onClick = { onUnlockOrBypassPin(allowancePayload) },
+                        enabled = actionsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -359,6 +373,7 @@ fun EnforcementBlockCardOverlay(
 
                     OutlinedButton(
                         onClick = onGotIt,
+                        enabled = actionsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(46.dp)
@@ -378,6 +393,7 @@ fun EnforcementBlockCardOverlay(
                 } else {
                     Button(
                         onClick = onGotIt,
+                        enabled = actionsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)

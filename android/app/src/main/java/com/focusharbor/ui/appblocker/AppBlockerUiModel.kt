@@ -13,6 +13,7 @@ enum class AppBlockerSegment {
     APPS,
     WEBSITES,
     WHITELIST,
+    RULES,
 }
 
 enum class AppBlockerHeaderStatus {
@@ -59,6 +60,7 @@ data class AppBlockerUiState(
     val blockableApps: List<BlockableAppItemUi> = emptyList(),
     val systemApps: List<SystemAppItemUi> = emptyList(),
     val whitelistedApps: List<BlockableAppItemUi> = emptyList(),
+    val configuredApps: List<BlockableAppItemUi> = emptyList(),
     val blockedWebsites: List<WebsiteItemUi> = emptyList(),
     val adultContentDnsBadge: AdultContentDnsBadge = AdultContentDnsBadge.DNS_OFF,
     val selectedAppForSheet: BlockableAppItemUi? = null,
@@ -118,6 +120,32 @@ object AppBlockerUiBuilder {
             isLimitReached = limitReached,
             formattedUsedTime = formatUsedTime(usedMinutes),
         )
+    }
+
+    fun systemAppLazyKey(item: SystemAppItemUi): String = "sys-${item.slot}"
+
+    fun buildConfiguredApps(
+        rules: List<TrackedAppEntity>,
+        usageMinutesByPackage: Map<String, Int>,
+        searchQuery: String = "",
+    ): List<BlockableAppItemUi> {
+        val query = searchQuery.trim().lowercase()
+        return rules.asSequence()
+            .filter {
+                it.blockMode == AppBlockRulesRepository.BLOCK_MODE_FULL_BLOCK ||
+                    it.blockMode == AppBlockRulesRepository.BLOCK_MODE_TIME_LIMIT
+            }
+            .filter { query.isEmpty() || it.displayName.lowercase().contains(query) }
+            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayName })
+            .map { rule ->
+                buildBlockableItem(
+                    packageName = rule.packageName,
+                    displayName = rule.displayName,
+                    rule = rule,
+                    usedMinutes = usageMinutesByPackage[rule.packageName] ?: 0,
+                )
+            }
+            .toList()
     }
 }
 

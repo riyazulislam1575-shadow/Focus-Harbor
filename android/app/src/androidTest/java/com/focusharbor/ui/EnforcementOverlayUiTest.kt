@@ -2,6 +2,7 @@ package com.focusharbor.ui
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -90,6 +91,27 @@ class EnforcementOverlayUiTest {
 
         composeRule.onNodeWithTag("enforcement_block_secondary_btn").assertIsDisplayed().performClick()
         assertEquals(1, gotItClicks)
+    }
+
+    @Test
+    fun blockCardActionsAreDisabledDuringThreeSecondReadingWindow() {
+        composeRule.setContent {
+            FocusHarborTheme(language = "en") {
+                EnforcementBlockCardOverlay(
+                    action = RuntimeEnforcementAction.ShowAppBlockCard(
+                        packageName = "com.instagram.android",
+                        appLabel = "Instagram",
+                        reason = AppBlockReason.FULL_BLOCK,
+                    ),
+                    onGotIt = {},
+                    onUnlockOrBypassPin = {},
+                    actionsEnabled = false,
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("enforcement_block_primary_btn").assertIsNotEnabled()
+        composeRule.onNodeWithTag("enforcement_block_secondary_btn").assertIsNotEnabled()
     }
 
     @Test
