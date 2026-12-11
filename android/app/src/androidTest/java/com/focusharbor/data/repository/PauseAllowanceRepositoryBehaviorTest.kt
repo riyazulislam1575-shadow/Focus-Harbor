@@ -468,16 +468,32 @@ class PauseAllowanceRepositoryBehaviorTest {
                 ),
             ),
         )
-        val grantId = startedId(
+        val grant1Id = startedId(
             repository.startRequest(
                 appBlocker(
-                    "com.example.overdue-edit-grant",
+                    "com.example.overdue-edit-grant-1",
+                    durationMinutes = 10,
+                    fundingSource = AllowanceFundingSource.EXTRA_GRANT,
+                ),
+            ),
+        )
+        val grant2Id = startedId(
+            repository.startRequest(
+                focusProfile(
+                    "overdue-edit-grant-2",
                     durationMinutes = 10,
                     fundingSource = AllowanceFundingSource.EXTRA_GRANT,
                 ),
             ),
         )
         preferencesRepository.setDailyPauseAllowanceMinutes(45)
+
+        val beforeReset = repository.reconcileNow()
+        assertEquals(30 * 60, beforeReset.state.remainingSecondsToday)
+        assertEquals(0, beforeReset.grantsAvailable)
+        assertTrue(beforeReset.state.extraGrant1UsedToday)
+        assertTrue(beforeReset.state.extraGrant2UsedToday)
+        assertEquals(3, beforeReset.activePauses.size)
 
         // Advance both clocks past the stored 00:00 boundary, then edit reset time to 00:01
         // (which is already between midnight and 00:03) before reconciling.
@@ -500,16 +516,20 @@ class PauseAllowanceRepositoryBehaviorTest {
         assertFalse(resetSnapshot.state.extraGrant1UsedToday)
         assertFalse(resetSnapshot.state.extraGrant2UsedToday)
         assertTrue(resetSnapshot.activePauses.isEmpty())
-        assertEquals(2, logs.size)
+        assertEquals(3, logs.size)
         assertEquals(midnight, logs.getValue(poolId).endedAt)
         assertEquals(2 * 60, logs.getValue(poolId).actualUsedSeconds)
-        assertEquals(midnight, logs.getValue(grantId).endedAt)
-        assertEquals(2 * 60, logs.getValue(grantId).actualUsedSeconds)
+        assertEquals(midnight, logs.getValue(grant1Id).endedAt)
+        assertEquals(2 * 60, logs.getValue(grant1Id).actualUsedSeconds)
+        assertEquals(midnight, logs.getValue(grant2Id).endedAt)
+        assertEquals(2 * 60, logs.getValue(grant2Id).actualUsedSeconds)
 
         // Repeated reconciliation must stay idempotent and must not trigger a second reset at 00:01.
         assertEquals(45 * 60, repeatedSnapshot.state.remainingSecondsToday)
         assertEquals(midnight, repeatedSnapshot.state.lastResetAt)
         assertEquals(2, repeatedSnapshot.grantsAvailable)
+        assertFalse(repeatedSnapshot.state.extraGrant1UsedToday)
+        assertFalse(repeatedSnapshot.state.extraGrant2UsedToday)
 
         startedId(
             repository.startRequest(
@@ -547,16 +567,32 @@ class PauseAllowanceRepositoryBehaviorTest {
                 ),
             ),
         )
-        val grantId = startedId(
+        val grant1Id = startedId(
+            repository.startRequest(
+                appBlocker(
+                    "com.example.overdue-zone-grant-1",
+                    durationMinutes = 10,
+                    fundingSource = AllowanceFundingSource.EXTRA_GRANT,
+                ),
+            ),
+        )
+        val grant2Id = startedId(
             repository.startRequest(
                 focusProfile(
-                    "overdue-zone-grant",
+                    "overdue-zone-grant-2",
                     durationMinutes = 10,
                     fundingSource = AllowanceFundingSource.EXTRA_GRANT,
                 ),
             ),
         )
         preferencesRepository.setDailyPauseAllowanceMinutes(45)
+
+        val beforeReset = repository.reconcileNow()
+        assertEquals(30 * 60, beforeReset.state.remainingSecondsToday)
+        assertEquals(0, beforeReset.grantsAvailable)
+        assertTrue(beforeReset.state.extraGrant1UsedToday)
+        assertTrue(beforeReset.state.extraGrant2UsedToday)
+        assertEquals(3, beforeReset.activePauses.size)
 
         // Advance both clocks 30s past UTC midnight, then switch timezone before reconciling.
         clock.advanceBy(2 * MINUTE_MS + 30_000L)
@@ -578,21 +614,103 @@ class PauseAllowanceRepositoryBehaviorTest {
         assertFalse(resetSnapshot.state.extraGrant1UsedToday)
         assertFalse(resetSnapshot.state.extraGrant2UsedToday)
         assertTrue(resetSnapshot.activePauses.isEmpty())
-        assertEquals(2, logs.size)
+        assertEquals(3, logs.size)
         assertEquals(midnight, logs.getValue(poolId).endedAt)
         assertEquals(2 * 60, logs.getValue(poolId).actualUsedSeconds)
-        assertEquals(midnight, logs.getValue(grantId).endedAt)
-        assertEquals(2 * 60, logs.getValue(grantId).actualUsedSeconds)
+        assertEquals(midnight, logs.getValue(grant1Id).endedAt)
+        assertEquals(2 * 60, logs.getValue(grant1Id).actualUsedSeconds)
+        assertEquals(midnight, logs.getValue(grant2Id).endedAt)
+        assertEquals(2 * 60, logs.getValue(grant2Id).actualUsedSeconds)
 
         assertEquals(45 * 60, repeatedSnapshot.state.remainingSecondsToday)
         assertEquals(midnight, repeatedSnapshot.state.lastResetAt)
         assertEquals(2, repeatedSnapshot.grantsAvailable)
+        assertFalse(repeatedSnapshot.state.extraGrant1UsedToday)
+        assertFalse(repeatedSnapshot.state.extraGrant2UsedToday)
 
         startedId(repository.startRequest(appBlocker("com.example.post-zone-use", durationMinutes = 1)))
         clock.advanceBy(MINUTE_MS)
         val afterPostResetUse = repository.reconcileNow()
         assertEquals(44 * 60, afterPostResetUse.state.remainingSecondsToday)
         assertEquals(midnight, afterPostResetUse.state.lastResetAt)
+    }
+
+    @Test
+    fun forwardWallClockJumpFollowedByRebootRollbackPastOldBoundaryDoesNotRefill() = runBlocking {
+        val midnight = Instant.parse("2026-12-02T00:00:00Z").toEpochMilli()
+        clock.set(
+            AllowanceClockReading(
+                wallTimeMs = Instant.parse("2026-12-01T23:58:00Z").toEpochMilli(),
+                elapsedRealtimeMs = 8_000_000L,
+                bootCount = 7,
+                zoneId = ZoneId.of("UTC"),
+            ),
+        )
+        preferencesRepository.setEmergencyAllowanceResetTime("00:00")
+
+        val poolId = startedId(
+            repository.startRequest(
+                command(
+                    sourceAction = PauseAllowanceRepository.SOURCE_REELS_SHORTS,
+                    durationMinutes = 5,
+                ),
+            ),
+        )
+        val grant1Id = startedId(
+            repository.startRequest(
+                appBlocker(
+                    "com.example.rollback-grant-1",
+                    durationMinutes = 5,
+                    fundingSource = AllowanceFundingSource.EXTRA_GRANT,
+                ),
+            ),
+        )
+        val grant2Id = startedId(
+            repository.startRequest(
+                focusProfile(
+                    "rollback-grant-2",
+                    durationMinutes = 5,
+                    fundingSource = AllowanceFundingSource.EXTRA_GRANT,
+                ),
+            ),
+        )
+        clock.advanceBy(MINUTE_MS)
+        val beforeJump = repository.reconcileNow()
+        assertEquals(29 * 60, beforeJump.state.remainingSecondsToday)
+        assertEquals(0, beforeJump.grantsAvailable)
+        assertTrue(beforeJump.state.extraGrant1UsedToday)
+        assertTrue(beforeJump.state.extraGrant2UsedToday)
+
+        // Jump wall clock +5h past midnight without monotonic time reaching midnight, then
+        // reboot and roll wall clock back -4h so wall time is < lastObservedWallTime yet still
+        // past the old midnight boundary (with a setting edit also attempted on the new boot).
+        clock.jumpWallBy(5 * 60 * MINUTE_MS)
+        val afterJump = repository.reconcileNow()
+        assertEquals(29 * 60, afterJump.state.remainingSecondsToday)
+        assertEquals(0, afterJump.grantsAvailable)
+
+        clock.reboot(downtimeMs = 1_000L)
+        clock.jumpWallBy(-4 * 60 * MINUTE_MS)
+        preferencesRepository.setEmergencyAllowanceResetTime("01:00")
+
+        val afterRollback = repository.reconcileNow()
+        val repeated = repository.reconcileNow()
+        val logs = database.pauseLogDao().getAll().associateBy { it.id }
+
+        assertEquals(29 * 60, afterRollback.state.remainingSecondsToday)
+        assertEquals(0, afterRollback.grantsAvailable)
+        assertTrue(afterRollback.state.extraGrant1UsedToday)
+        assertTrue(afterRollback.state.extraGrant2UsedToday)
+        assertTrue(afterRollback.activePauses.isEmpty())
+        assertTrue(afterRollback.state.lastResetAt < midnight)
+        assertEquals(60, logs.getValue(poolId).actualUsedSeconds)
+        assertEquals(60, logs.getValue(grant1Id).actualUsedSeconds)
+        assertEquals(60, logs.getValue(grant2Id).actualUsedSeconds)
+
+        assertEquals(29 * 60, repeated.state.remainingSecondsToday)
+        assertEquals(0, repeated.grantsAvailable)
+        assertTrue(repeated.state.extraGrant1UsedToday)
+        assertTrue(repeated.state.extraGrant2UsedToday)
     }
 
     @Test

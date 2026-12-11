@@ -384,11 +384,10 @@ class PauseAllowanceRepository(
             state.lastObservedBootCount != -1 &&
             state.lastObservedBootCount != now.bootCount &&
             now.wallTimeMs < state.lastObservedWallTime
-        val scheduleChanged = !legacyClockState && (
-            state.resetTimeSnapshot != resetTime ||
-                state.resetZoneId != zoneId ||
-                crossedBootAndClockMovedBack
-            )
+        val resetTimeChanged = !legacyClockState && state.resetTimeSnapshot != resetTime
+        val resetZoneChanged = !legacyClockState && state.resetZoneId != zoneId
+        val settingsChanged = resetTimeChanged || resetZoneChanged
+        val scheduleChanged = settingsChanged || crossedBootAndClockMovedBack
         val legacyResetBoundary = if (legacyClockState) {
             val legacyAnchor = state.lastResetAt.takeIf { it > 0L } ?: now.wallTimeMs
             AllowanceTimeRules.nextResetAt(legacyAnchor, resetTime, now.zoneId)
@@ -397,7 +396,7 @@ class PauseAllowanceRepository(
         }
         val legacyResetDue = legacyResetBoundary?.let { now.wallTimeMs >= it } == true
 
-        val storedScheduleBoundary = if (!legacyClockState) {
+        val storedScheduleBoundary = if (!legacyClockState && !crossedBootAndClockMovedBack) {
             val storedResetTime = AllowanceTimeRules.normaliseResetTime(state.resetTimeSnapshot)
             val storedZoneId = runCatching { ZoneId.of(state.resetZoneId) }.getOrDefault(now.zoneId)
             AllowanceTimeRules.nextResetAt(
@@ -419,6 +418,7 @@ class PauseAllowanceRepository(
                 scheduleAnchorBootCount = state.resetScheduleAnchorBootCount,
             )
         } == true
+        val honorOverdueStoredBoundary = settingsChanged && !crossedBootAndClockMovedBack && storedScheduleDue
 
         if (legacyClockState) {
             // v2 persisted the last reset wall time but not clock/zone anchors. Catch an overdue
@@ -440,7 +440,7 @@ class PauseAllowanceRepository(
                     resetScheduleAnchorBootCount = now.bootCount,
                 )
             }
-        } else if (scheduleChanged && !storedScheduleDue) {
+        } else if (scheduleChanged && !honorOverdueStoredBoundary) {
             state = state.copy(
                 resetTimeSnapshot = resetTime,
                 resetZoneId = zoneId,
@@ -451,16 +451,26 @@ class PauseAllowanceRepository(
         }
 
         var active = logDao.getActive()
-        val scheduledResetAt = if (legacyClockState) {
-            legacyResetBoundary?.takeIf { legacyResetDue } ?: AllowanceTimeRules.nextResetAt(
+        val scheduledResetAt = when {
+            legacyClockState -> legacyResetBoundary?.takeIf { legacyResetDue }
+                ?: AllowanceTimeRules.nextResetAt(
+                    anchorAtEpochMs = state.resetScheduleAnchorAt,
+                    resetTime = resetTime,
+                    zoneId = now.zoneId,
+                )
+            honorOverdueStoredBoundary -> storedScheduleBoundary!!
+            else -> AllowanceTimeRules.nextResetAt(
                 anchorAtEpochMs = state.resetScheduleAnchorAt,
                 resetTime = resetTime,
                 zoneId = now.zoneId,
             )
-        } else {
-            storedScheduleBoundary!!
         }
-        val resetDue = if (legacyClockState) legacyResetDue else storedScheduleDue
+        val resetDue = when {
+            legacyClockState -> legacyResetDue
+            honorOverdueStoredBoundary -> true
+            scheduleChanged -> false
+            else -> storedScheduleDue
+        }
 
         val oldBootEntries = active.filter { !isOnCurrentBoot(it, now.bootCount) }
         if (oldBootEntries.isNotEmpty()) {
@@ -570,7 +580,7 @@ class PauseAllowanceRepository(
         }
 
         if (resetDue) {
-            state = if (scheduleChanged) {
+            state = if (honorOverdueStoredBoundary) {
                 // Reconciled the overdue old boundary first; adopt the changed schedule anchored
                 // at observation time so repeated reconciliation does not reset twice.
                 state.copy(
